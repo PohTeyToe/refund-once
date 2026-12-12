@@ -1,0 +1,162 @@
+{
+  "label": "Analysis, written after the runs. Numbers on the page come from results.json, not from this file.",
+  "issuesCheckedOn": "2026-12-12",
+  "issues": {
+    "25780": {
+      "title": "Make interrupted tool recovery depend on an explicit replay-safety declaration",
+      "state": "open",
+      "url": "https://github.com/mastra-ai/mastra/issues/25780"
+    },
+    "33137": {
+      "title": "Split workers on Redis/Valkey Streams permanently fail workflows on brief (~50-150ms) API blips due to 0ms nack() retry loop",
+      "state": "open",
+      "url": "https://github.com/mastra-ai/mastra/issues/33137"
+    },
+    "31256": {
+      "title": "DurableAgent recovery hangs forever: restart() dispatches an already-running successor step, which the step guard rejects as stale",
+      "state": "open",
+      "url": "https://github.com/mastra-ai/mastra/issues/31256"
+    },
+    "32588": {
+      "title": "DurableAgent: run-completed is published before the run's snapshots are deleted",
+      "state": "open",
+      "url": "https://github.com/mastra-ai/mastra/issues/32588"
+    }
+  },
+  "statusLines": [
+    {
+      "point": "K1",
+      "config": "single",
+      "what": "Recovered. After the restart, issue_refund ran again with the same tool call id. Nothing had been paid before the kill, so one refund.",
+      "where": "durable agent recovery on boot, recovery.durableAgents: 'auto'",
+      "issue": null,
+      "relation": "Expected behaviour",
+      "evidence": [
+        "data/raw/single-unguarded-K0K1",
+        "data/raw/single-guarded-K0K1"
+      ]
+    },
+    {
+      "point": "K2",
+      "config": "single",
+      "what": "Paid twice when unguarded. Recovery replays issue_refund from the last snapshot with the same tool call id, and the first refund was never recorded as a result.",
+      "where": "durable agent recovery replays a tool call whose result is not in the snapshot",
+      "issue": "25780",
+      "relation": "Matches the open design question. Documented under 'Make tools safe to repeat'.",
+      "evidence": [
+        "data/raw/single-unguarded-K2",
+        "data/raw/single-guarded-K2"
+      ]
+    },
+    {
+      "point": "K2W",
+      "config": "split",
+      "what": "Paid twice when unguarded. The API finished issue_refund, but the worker that sent the step died before it got the answer. Another worker reclaimed the event after reclaimIdleMs and the API ran the tool again, same tool call id.",
+      "where": "RedisStreamsPubSub reclaim, then step execution over MASTRA_STEP_EXECUTION_URL",
+      "issue": "25780",
+      "relation": "Matches. The docs list this case ('an evented worker stops before it publishes the tool's result').",
+      "evidence": [
+        "data/raw/split-unguarded-K0K2W",
+        "data/raw/split-guarded-K0K2W"
+      ]
+    },
+    {
+      "point": "K1, K2, K3",
+      "config": "split",
+      "what": "Run dropped when the API dies mid-step. The workers retried the step back to back while the API was still restarting, then gave up. No run state was left for recovery. At K2 and K3 the customer was refunded and never told.",
+      "where": "consumer-group nack() with 0 ms backoff, then the evented run fails",
+      "issue": "33137",
+      "relation": "Same root cause as the open issue, which covers a 150 ms blip. A crash is the harder case: no backoff that short covers a process restart. Write-up: findings/split-api-crash-drops-run.md",
+      "evidence": [
+        "data/raw/split-unguarded-K1",
+        "data/raw/split-guarded-K1",
+        "data/raw/split-unguarded-K2",
+        "data/raw/split-guarded-K2",
+        "data/raw/split-unguarded-K3",
+        "data/raw/split-guarded-K3"
+      ]
+    },
+    {
+      "point": "K3",
+      "config": "single",
+      "what": "Recovered with one refund. The refund result was in the snapshot, so recovery went straight to the reply.",
+      "where": "durable agent recovery on boot",
+      "issue": null,
+      "relation": "Expected behaviour",
+      "evidence": [
+        "data/raw/single-unguarded-K3",
+        "data/raw/single-guarded-K3"
+      ]
+    },
+    {
+      "point": "K4",
+      "config": "split",
+      "what": "Failed on a 150 ms 503 window whenever all three step attempts landed inside it, and got through whenever one landed after it. The guard plays no part here; its ledger writes make the tool a few ms slower, so more of the guarded runs' retries fell after the window (an inference from the timestamps).",
+      "where": "consumer-group nack() with 0 ms backoff",
+      "issue": "33137",
+      "relation": "Reproduces the open issue inside an agent run, not only a one-step workflow.",
+      "evidence": [
+        "data/raw/split-unguarded-K4",
+        "data/raw/split-guarded-K4"
+      ]
+    }
+  ],
+  "ship": [
+    {
+      "policy": "Reuse a committed terminal result instead of running the tool again",
+      "guard": "Ledger row marked done with the result after the payment. On replay, return it.",
+      "evidence": "reuse",
+      "framework": "Record the tool result keyed by run id and tool call id before acknowledging the step, and check it before execute(). The runs show the tool call id is stable across both replay paths, so the key holds."
+    },
+    {
+      "policy": "Reattach to an existing durable external operation",
+      "guard": "Ledger row started but not done: ask the payment service by idempotency key and return what it already did.",
+      "evidence": "reconciled",
+      "framework": "An optional reconcile(toolCallId, input) hook on createTool, called instead of execute() when a started call has no committed result."
+    },
+    {
+      "policy": "Re-run an interrupted call only when the tool declares it safe",
+      "guard": "lookup_order is read only and simply re-runs. issue_refund is not declared safe, so it never re-runs blind.",
+      "evidence": null,
+      "framework": "A recovery: 'replay-safe' declaration on createTool. Default stays as today, opt-in as the issue asks."
+    },
+    {
+      "policy": "Otherwise return an interrupted outcome to the model",
+      "guard": "If the payment service can't settle it, the tool returns 'refund outcome unknown' and the model tells the customer a person will check.",
+      "evidence": "unknown",
+      "framework": "A typed interrupted result the model sees, with whatever output was committed. Cost: someone has to resolve it. The bench never hit this path because the mock payment service never went down."
+    }
+  ],
+  "notes": [
+    {
+      "title": "mastra worker build fails where mastra build passes",
+      "body": "Same project, same imports. `mastra worker build` (CLI 1.43.0) stops with \"We couldn't load supports-color from ioredis\". Adding `bundler: { externals: ['supports-color'] }` fixes it. No open or closed issue found for it.",
+      "version": "mastra 1.43.0, @mastra/redis 1.4.16, ioredis 5.11.1",
+      "filed": "Not filed. Write-up: findings/worker-build-supports-color.md"
+    },
+    {
+      "title": "In the documented split setup the API runs the tools, not the worker",
+      "body": "With MASTRA_STEP_EXECUTION_URL set, as the Workers Docker Compose example does, every agent step (model call and tools) ran in the API process. The workers only pulled events and called the API. I planned to kill workers mid-tool and found no tool running on them. The Workers page says it; the 'Evented agent worker takeover' section of the Redis Streams page reads as if the worker runs the step.",
+      "version": "@mastra/core 1.89.0, @mastra/redis-streams 0.10.0",
+      "filed": "Docs note, not filed"
+    },
+    {
+      "title": "Lowering reclaimIdleMs means replacing the default worker",
+      "body": "reclaimIdleMs must stay above the worker heartbeat (leaseRenewIntervalMs, 10 s default), and that setting lives on OrchestrationWorker, not on the pubsub. To lower both I passed `workers: [new OrchestrationWorker({ leaseRenewIntervalMs: 2000 })]`, which replaces the worker Mastra would create.",
+      "version": "@mastra/core 1.89.0",
+      "filed": "Not filed"
+    },
+    {
+      "title": "Finished, failed and dropped runs look alike in storage",
+      "body": "Mastra deletes a run's snapshot rows when it ends, and a run dropped after its retries left none either. The harness tells them apart by the final assistant message in memory, which only works because the agent has memory.",
+      "version": "@mastra/core 1.89.0, @mastra/pg 1.40.1",
+      "filed": "Not filed"
+    },
+    {
+      "title": "VercelDeployer build points at the wrong folder",
+      "body": "With VercelDeployer, `mastra build` writes .vercel/output but its last log line says to deploy the .mastra/output directory.",
+      "version": "mastra 1.43.0, @mastra/deployer-vercel 1.2.48",
+      "filed": "Not filed (cosmetic)"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.mastra/
+.vercel/
+.env*
+_review_screenshots/
+bench/runs/
+BRIEF.md
+*.log
+!data/raw/**/*.log
+.playwright-cli/
+*.tsbuildinfo

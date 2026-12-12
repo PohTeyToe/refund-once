@@ -1,0 +1,1130 @@
+[mastra] Workers started
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '206fc7cb-7f60-4a41-93f9-436351afc4ac',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '206fc7cb-7f60-4a41-93f9-436351afc4ac',
+  eventId: 'd0f3e810-4d0f-48d8-a119-53e65919fe7a',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 55,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '206fc7cb-7f60-4a41-93f9-436351afc4ac',
+  eventId: 'd0f3e810-4d0f-48d8-a119-53e65919fe7a',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '206fc7cb-7f60-4a41-93f9-436351afc4ac',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '206fc7cb-7f60-4a41-93f9-436351afc4ac',
+  eventId: 'd0f3e810-4d0f-48d8-a119-53e65919fe7a',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 11,
+  retry: false
+}
+[DurableAgent] run f9d6c992-f259-4ec2-98bd-68a13f1acae0: Durable run f9d6c992-f259-4ec2-98bd-68a13f1acae0 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: 'afe7e5f1-c438-42ca-9f7a-01dbaa0ee33c',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: 'afe7e5f1-c438-42ca-9f7a-01dbaa0ee33c',
+  eventId: '6dfe93c8-f19e-4425-8fc5-ef2390e91ca1',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 35,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: 'afe7e5f1-c438-42ca-9f7a-01dbaa0ee33c',
+  eventId: '6dfe93c8-f19e-4425-8fc5-ef2390e91ca1',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: 'afe7e5f1-c438-42ca-9f7a-01dbaa0ee33c',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: 'afe7e5f1-c438-42ca-9f7a-01dbaa0ee33c',
+  eventId: '6dfe93c8-f19e-4425-8fc5-ef2390e91ca1',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 8,
+  retry: false
+}
+[DurableAgent] run 2677a12f-8456-42f2-b4f6-f8d829274133: Durable run 2677a12f-8456-42f2-b4f6-f8d829274133 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: 'f17fad60-4ffd-4331-a9ff-598432cab9be',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: 'f17fad60-4ffd-4331-a9ff-598432cab9be',
+  eventId: '21d511bf-91ea-44d0-b7a1-42964d3f119f',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 33,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: 'f17fad60-4ffd-4331-a9ff-598432cab9be',
+  eventId: '21d511bf-91ea-44d0-b7a1-42964d3f119f',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: 'f17fad60-4ffd-4331-a9ff-598432cab9be',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: 'f17fad60-4ffd-4331-a9ff-598432cab9be',
+  eventId: '21d511bf-91ea-44d0-b7a1-42964d3f119f',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 8,
+  retry: false
+}
+[DurableAgent] run 345b08c3-66ee-4537-9266-71554e6083ff: Durable run 345b08c3-66ee-4537-9266-71554e6083ff lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: 'ffb95534-0698-4f22-b8a8-274f721d18b5',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: 'ffb95534-0698-4f22-b8a8-274f721d18b5',
+  eventId: 'adbf5bd2-c8bd-4ea1-9daf-06d4894cace5',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 35,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: 'ffb95534-0698-4f22-b8a8-274f721d18b5',
+  eventId: 'adbf5bd2-c8bd-4ea1-9daf-06d4894cace5',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: 'ffb95534-0698-4f22-b8a8-274f721d18b5',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: 'ffb95534-0698-4f22-b8a8-274f721d18b5',
+  eventId: 'adbf5bd2-c8bd-4ea1-9daf-06d4894cace5',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 7,
+  retry: false
+}
+[DurableAgent] run e7af3e58-9319-4e43-a853-e7c15a4782bf: Durable run e7af3e58-9319-4e43-a853-e7c15a4782bf lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '1485731e-657f-453e-a7e8-8d7cada382d8',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '1485731e-657f-453e-a7e8-8d7cada382d8',
+  eventId: 'c93daea2-3a64-4960-ba4a-7749fbbb7106',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 112,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '1485731e-657f-453e-a7e8-8d7cada382d8',
+  eventId: 'c93daea2-3a64-4960-ba4a-7749fbbb7106',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '1485731e-657f-453e-a7e8-8d7cada382d8',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '1485731e-657f-453e-a7e8-8d7cada382d8',
+  eventId: 'c93daea2-3a64-4960-ba4a-7749fbbb7106',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 18,
+  retry: false
+}
+[DurableAgent] run 07131fee-3992-4034-8b9c-c39dae9a9391: Durable run 07131fee-3992-4034-8b9c-c39dae9a9391 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '09261307-2792-494d-b040-f8cae74aab73',
+  eventId: '3ce43490-b484-4370-805f-1932efdbe33a',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '09261307-2792-494d-b040-f8cae74aab73',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '09261307-2792-494d-b040-f8cae74aab73',
+  eventId: '3ce43490-b484-4370-805f-1932efdbe33a',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 16,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '66901c72-1520-4b7c-80ae-b6c57d99a1d1',
+  eventId: '5522fd61-1076-4fac-9172-f56017e4f238',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '66901c72-1520-4b7c-80ae-b6c57d99a1d1',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '66901c72-1520-4b7c-80ae-b6c57d99a1d1',
+  eventId: '5522fd61-1076-4fac-9172-f56017e4f238',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 16,
+  retry: true
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '887a9bdf-cddb-4600-8ef9-7b596b924297',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '887a9bdf-cddb-4600-8ef9-7b596b924297',
+  eventId: '81a098e4-dc68-472e-b980-f7d3e71e8d67',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 96,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '887a9bdf-cddb-4600-8ef9-7b596b924297',
+  eventId: '81a098e4-dc68-472e-b980-f7d3e71e8d67',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '887a9bdf-cddb-4600-8ef9-7b596b924297',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '887a9bdf-cddb-4600-8ef9-7b596b924297',
+  eventId: '81a098e4-dc68-472e-b980-f7d3e71e8d67',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 17,
+  retry: false
+}
+[DurableAgent] run df3f74d1-9d80-40c1-b6ac-3f65adb02db1: Durable run df3f74d1-9d80-40c1-b6ac-3f65adb02db1 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '1dd54d9c-6f79-4d62-8574-4a7e89991dd1',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '1dd54d9c-6f79-4d62-8574-4a7e89991dd1',
+  eventId: 'a78203b6-eaf7-4809-ae35-7c4bffc7781b',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 74,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '1dd54d9c-6f79-4d62-8574-4a7e89991dd1',
+  eventId: 'a78203b6-eaf7-4809-ae35-7c4bffc7781b',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '1dd54d9c-6f79-4d62-8574-4a7e89991dd1',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '1dd54d9c-6f79-4d62-8574-4a7e89991dd1',
+  eventId: 'a78203b6-eaf7-4809-ae35-7c4bffc7781b',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 23,
+  retry: false
+}
+[DurableAgent] run 4bc5b1b8-862d-45c8-8fdb-9c0e5e3436a8: Durable run 4bc5b1b8-862d-45c8-8fdb-9c0e5e3436a8 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '2bde0626-7b97-41c5-bccb-7f099cac3d4a',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '2bde0626-7b97-41c5-bccb-7f099cac3d4a',
+  eventId: '870906f1-80f2-4601-ba06-a20e0dcd8fd7',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 69,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '2bde0626-7b97-41c5-bccb-7f099cac3d4a',
+  eventId: '870906f1-80f2-4601-ba06-a20e0dcd8fd7',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '2bde0626-7b97-41c5-bccb-7f099cac3d4a',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '2bde0626-7b97-41c5-bccb-7f099cac3d4a',
+  eventId: '870906f1-80f2-4601-ba06-a20e0dcd8fd7',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 15,
+  retry: false
+}
+[DurableAgent] run b532f81b-b10f-4e51-9c14-222ea6581c33: Durable run b532f81b-b10f-4e51-9c14-222ea6581c33 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '9b633fd9-479d-473e-a2c7-0051b6c0851a',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '9b633fd9-479d-473e-a2c7-0051b6c0851a',
+  eventId: '0d700bde-7245-4490-9876-9341244f85d2',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 79,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '9b633fd9-479d-473e-a2c7-0051b6c0851a',
+  eventId: '0d700bde-7245-4490-9876-9341244f85d2',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '9b633fd9-479d-473e-a2c7-0051b6c0851a',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '9b633fd9-479d-473e-a2c7-0051b6c0851a',
+  eventId: '0d700bde-7245-4490-9876-9341244f85d2',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 17,
+  retry: false
+}
+[DurableAgent] run 9833e3f0-befd-4382-bb0f-8323827a50bc: Durable run 9833e3f0-befd-4382-bb0f-8323827a50bc lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '832662ae-339e-4181-be51-25fc180cda9e',
+  eventId: '4602006e-bd86-425d-9fa2-9634077c4c57',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '832662ae-339e-4181-be51-25fc180cda9e',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '832662ae-339e-4181-be51-25fc180cda9e',
+  eventId: '4602006e-bd86-425d-9fa2-9634077c4c57',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 31,
+  retry: true
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '5d3ab9b8-b353-4269-917a-8542d1fede09',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '5d3ab9b8-b353-4269-917a-8542d1fede09',
+  eventId: '9de89032-4ff8-464a-8e8e-d7dab361110e',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 71,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '5d3ab9b8-b353-4269-917a-8542d1fede09',
+  eventId: '9de89032-4ff8-464a-8e8e-d7dab361110e',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '5d3ab9b8-b353-4269-917a-8542d1fede09',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '5d3ab9b8-b353-4269-917a-8542d1fede09',
+  eventId: '9de89032-4ff8-464a-8e8e-d7dab361110e',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 18,
+  retry: false
+}
+[DurableAgent] run fc630c7a-c690-410b-a026-341859de318e: Durable run fc630c7a-c690-410b-a026-341859de318e lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '1fa04306-8e3f-46a1-bb56-58873aa7a88d',
+  eventId: '43c16b14-da7e-4f8c-ab02-6a864e0b8e1c',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '1fa04306-8e3f-46a1-bb56-58873aa7a88d',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '1fa04306-8e3f-46a1-bb56-58873aa7a88d',
+  eventId: '43c16b14-da7e-4f8c-ab02-6a864e0b8e1c',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 15,
+  retry: true
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '6e76f5ad-d347-4ee4-9bf8-eb32e3caf6d9',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '6e76f5ad-d347-4ee4-9bf8-eb32e3caf6d9',
+  eventId: '29c29010-210b-4732-8f1e-59a00898128c',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 37,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '6e76f5ad-d347-4ee4-9bf8-eb32e3caf6d9',
+  eventId: '29c29010-210b-4732-8f1e-59a00898128c',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '6e76f5ad-d347-4ee4-9bf8-eb32e3caf6d9',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '6e76f5ad-d347-4ee4-9bf8-eb32e3caf6d9',
+  eventId: '29c29010-210b-4732-8f1e-59a00898128c',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 6,
+  retry: false
+}
+[DurableAgent] run 6f4ee7c2-860c-4de1-9304-86b104d2e183: Durable run 6f4ee7c2-860c-4de1-9304-86b104d2e183 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '3a234ad4-013d-4fdb-82ce-d94e5ab714f5',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '3a234ad4-013d-4fdb-82ce-d94e5ab714f5',
+  eventId: 'eeb6a7d0-7943-4c29-a3de-8a4eb70b0b85',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 33,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '3a234ad4-013d-4fdb-82ce-d94e5ab714f5',
+  eventId: 'eeb6a7d0-7943-4c29-a3de-8a4eb70b0b85',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '3a234ad4-013d-4fdb-82ce-d94e5ab714f5',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '3a234ad4-013d-4fdb-82ce-d94e5ab714f5',
+  eventId: 'eeb6a7d0-7943-4c29-a3de-8a4eb70b0b85',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 7,
+  retry: false
+}
+[DurableAgent] run 9489badb-eedf-47b7-834b-3260257d3d0a: Durable run 9489badb-eedf-47b7-834b-3260257d3d0a lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '2a26bff7-8900-4b6c-bd96-e003a048f69b',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '2a26bff7-8900-4b6c-bd96-e003a048f69b',
+  eventId: 'd062ebed-ccf7-4fb2-b7c8-6008c7112775',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 35,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '2a26bff7-8900-4b6c-bd96-e003a048f69b',
+  eventId: 'd062ebed-ccf7-4fb2-b7c8-6008c7112775',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '2a26bff7-8900-4b6c-bd96-e003a048f69b',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '2a26bff7-8900-4b6c-bd96-e003a048f69b',
+  eventId: 'd062ebed-ccf7-4fb2-b7c8-6008c7112775',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 7,
+  retry: false
+}
+[DurableAgent] run 0e4b934a-74b3-49e1-af32-e2924afd342d: Durable run 0e4b934a-74b3-49e1-af32-e2924afd342d lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '8d10a4b9-b9d3-4d74-bf52-46eb90737418',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '8d10a4b9-b9d3-4d74-bf52-46eb90737418',
+  eventId: '98acc80c-10e8-41d7-9460-1d2e87e2d400',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 34,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '8d10a4b9-b9d3-4d74-bf52-46eb90737418',
+  eventId: '98acc80c-10e8-41d7-9460-1d2e87e2d400',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '8d10a4b9-b9d3-4d74-bf52-46eb90737418',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '8d10a4b9-b9d3-4d74-bf52-46eb90737418',
+  eventId: '98acc80c-10e8-41d7-9460-1d2e87e2d400',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 7,
+  retry: false
+}
+[DurableAgent] run 2198012c-7ac7-4c83-b489-af6cccc72b87: Durable run 2198012c-7ac7-4c83-b489-af6cccc72b87 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '1fcf3d96-10c5-4368-8223-0fe46e74b947',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '1fcf3d96-10c5-4368-8223-0fe46e74b947',
+  eventId: '0cbcb289-56e4-40ce-b607-09340d84435d',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 35,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '1fcf3d96-10c5-4368-8223-0fe46e74b947',
+  eventId: '0cbcb289-56e4-40ce-b607-09340d84435d',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '1fcf3d96-10c5-4368-8223-0fe46e74b947',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '1fcf3d96-10c5-4368-8223-0fe46e74b947',
+  eventId: '0cbcb289-56e4-40ce-b607-09340d84435d',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 8,
+  retry: false
+}
+[DurableAgent] run 778c1eb3-679c-43db-9e76-eee6d7d767af: Durable run 778c1eb3-679c-43db-9e76-eee6d7d767af lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: 'c7f73295-8ac8-4616-96e3-5d220b77bfbc',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: 'c7f73295-8ac8-4616-96e3-5d220b77bfbc',
+  eventId: 'a84149db-25a6-4975-bb36-f2a6ca463e1b',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 68,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: 'c7f73295-8ac8-4616-96e3-5d220b77bfbc',
+  eventId: 'a84149db-25a6-4975-bb36-f2a6ca463e1b',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: 'c7f73295-8ac8-4616-96e3-5d220b77bfbc',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: 'c7f73295-8ac8-4616-96e3-5d220b77bfbc',
+  eventId: 'a84149db-25a6-4975-bb36-f2a6ca463e1b',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 19,
+  retry: false
+}
+[DurableAgent] run e328107e-abfc-4a17-9d73-17d702f6b1b6: Durable run e328107e-abfc-4a17-9d73-17d702f6b1b6 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+[mastra] Shutting down workers...

@@ -1,0 +1,34 @@
+{
+  "name": "refund-once-bench",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "mastra build && mastra worker build --output-dir .mastra/worker",
+    "payments": "tsx payments/server.ts",
+    "bench": "tsx harness/run.ts",
+    "real": "tsx harness/real-runs.ts"
+  },
+  "dependencies": {
+    "@mastra/core": "1.89.0",
+    "@mastra/deployer-vercel": "1.2.48",
+    "@mastra/loggers": "1.3.12",
+    "@mastra/memory": "1.44.0",
+    "@mastra/pg": "1.40.1",
+    "@mastra/redis": "1.4.16",
+    "@mastra/redis-streams": "0.10.0",
+    "ai": "5.0.299",
+    "ioredis": "5.11.1",
+    "pg": "8.23.1",
+    "zod": "4.1.13"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "mastra": "1.43.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

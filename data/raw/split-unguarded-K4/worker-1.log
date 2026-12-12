@@ -1,0 +1,890 @@
+[mastra] Workers started
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: 'df71c089-2581-46b1-9ac1-313c4f10c154',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: 'df71c089-2581-46b1-9ac1-313c4f10c154',
+  eventId: 'c469e303-5865-4f47-88a3-4204f2ed8091',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 40,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: 'df71c089-2581-46b1-9ac1-313c4f10c154',
+  eventId: 'c469e303-5865-4f47-88a3-4204f2ed8091',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: 'df71c089-2581-46b1-9ac1-313c4f10c154',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: 'df71c089-2581-46b1-9ac1-313c4f10c154',
+  eventId: 'c469e303-5865-4f47-88a3-4204f2ed8091',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 13,
+  retry: false
+}
+[DurableAgent] run da252a4a-8ef4-40c2-93aa-0a5b4a9941e6: Durable run da252a4a-8ef4-40c2-93aa-0a5b4a9941e6 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '499e33d0-6aa7-4fac-a098-57d2d49531b9',
+  eventId: '53772e3a-4115-45c4-b202-6325c3786e43',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '499e33d0-6aa7-4fac-a098-57d2d49531b9',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '499e33d0-6aa7-4fac-a098-57d2d49531b9',
+  eventId: '53772e3a-4115-45c4-b202-6325c3786e43',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 11,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '563d3a1a-1b36-415a-aa32-982da91a2f33',
+  eventId: 'b609df95-bd71-4d82-82c1-1fa43bcde157',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '563d3a1a-1b36-415a-aa32-982da91a2f33',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '563d3a1a-1b36-415a-aa32-982da91a2f33',
+  eventId: 'b609df95-bd71-4d82-82c1-1fa43bcde157',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 13,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: 'b3dcaa47-1679-45d2-85db-6806c2ff12ed',
+  eventId: '50b19b75-7a07-4562-aa58-316e5b49042e',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: 'b3dcaa47-1679-45d2-85db-6806c2ff12ed',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: 'b3dcaa47-1679-45d2-85db-6806c2ff12ed',
+  eventId: '50b19b75-7a07-4562-aa58-316e5b49042e',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 10,
+  retry: true
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '3b6b938b-e5ba-44f5-a637-1c7321c191de',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '3b6b938b-e5ba-44f5-a637-1c7321c191de',
+  eventId: 'e01f9346-bbcb-49f0-aef0-537fa23d8156',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 40,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '3b6b938b-e5ba-44f5-a637-1c7321c191de',
+  eventId: 'e01f9346-bbcb-49f0-aef0-537fa23d8156',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '723b9e59-477c-4570-bada-2254c5843c63',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '723b9e59-477c-4570-bada-2254c5843c63',
+  eventId: 'b7935f8e-489e-49cc-aee6-9f43414827ed',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 28,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '723b9e59-477c-4570-bada-2254c5843c63',
+  eventId: 'b7935f8e-489e-49cc-aee6-9f43414827ed',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '723b9e59-477c-4570-bada-2254c5843c63',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '723b9e59-477c-4570-bada-2254c5843c63',
+  eventId: 'b7935f8e-489e-49cc-aee6-9f43414827ed',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 24,
+  retry: false
+}
+[DurableAgent] run cbc5066a-17cf-413c-ad60-2e46a216b527: Durable run cbc5066a-17cf-413c-ad60-2e46a216b527 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '1666e29e-cb83-413f-b563-6bd05765dd8d',
+  eventId: 'bc58dc7c-77b3-46fb-9b33-0f68604d08a9',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '1666e29e-cb83-413f-b563-6bd05765dd8d',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '1666e29e-cb83-413f-b563-6bd05765dd8d',
+  eventId: 'bc58dc7c-77b3-46fb-9b33-0f68604d08a9',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 22,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '4bb8521e-767d-443a-a2dc-5fb8c2fc47be',
+  eventId: '05ef72f0-bddb-4a3c-bcb5-3c4857fbbf4f',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '4bb8521e-767d-443a-a2dc-5fb8c2fc47be',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '4bb8521e-767d-443a-a2dc-5fb8c2fc47be',
+  eventId: '05ef72f0-bddb-4a3c-bcb5-3c4857fbbf4f',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 41,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '8d8185e9-194f-4a95-b08e-bcbeb44ea990',
+  eventId: '16d74f64-1b0e-4e79-881b-7a3d884871ac',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '8d8185e9-194f-4a95-b08e-bcbeb44ea990',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '8d8185e9-194f-4a95-b08e-bcbeb44ea990',
+  eventId: '16d74f64-1b0e-4e79-881b-7a3d884871ac',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 23,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '6cf2ad3e-a764-44be-9a0a-cc9b1c248250',
+  eventId: 'a5d4a85e-07b3-46c5-8833-fde87554d648',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '6cf2ad3e-a764-44be-9a0a-cc9b1c248250',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '6cf2ad3e-a764-44be-9a0a-cc9b1c248250',
+  eventId: 'a5d4a85e-07b3-46c5-8833-fde87554d648',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 37,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '78d41872-b75b-46f3-b9ab-1f9e84edad6f',
+  eventId: '4b9e6dc5-9b4a-436d-a0c1-6e31ace7e61f',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '78d41872-b75b-46f3-b9ab-1f9e84edad6f',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '78d41872-b75b-46f3-b9ab-1f9e84edad6f',
+  eventId: '4b9e6dc5-9b4a-436d-a0c1-6e31ace7e61f',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 22,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '616d43cf-8ce5-485b-b872-920dd98955ef',
+  eventId: 'f7a20ac2-765d-4ce8-af26-8b7b5629761a',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '616d43cf-8ce5-485b-b872-920dd98955ef',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '616d43cf-8ce5-485b-b872-920dd98955ef',
+  eventId: 'f7a20ac2-765d-4ce8-af26-8b7b5629761a',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 26,
+  retry: true
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '6478f92f-e55c-4c79-8273-1719921e4e46',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '6478f92f-e55c-4c79-8273-1719921e4e46',
+  eventId: '2888323a-84d2-4e15-9181-3a767b59e3ed',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 24,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '6478f92f-e55c-4c79-8273-1719921e4e46',
+  eventId: '2888323a-84d2-4e15-9181-3a767b59e3ed',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '6478f92f-e55c-4c79-8273-1719921e4e46',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '6478f92f-e55c-4c79-8273-1719921e4e46',
+  eventId: '2888323a-84d2-4e15-9181-3a767b59e3ed',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 28,
+  retry: false
+}
+[DurableAgent] run b09f5b95-48fd-40db-bef0-ac7634be5d90: Durable run b09f5b95-48fd-40db-bef0-ac7634be5d90 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '63c22684-6c66-4b5e-9870-4f90bae4c20b',
+  attempts: 1,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '63c22684-6c66-4b5e-9870-4f90bae4c20b',
+  eventId: '496eae81-953c-4277-8ab8-7bf2623259a8',
+  deliveryAttempt: 1,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 24,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '63c22684-6c66-4b5e-9870-4f90bae4c20b',
+  eventId: '496eae81-953c-4277-8ab8-7bf2623259a8',
+  deliveryAttempt: 3,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '63c22684-6c66-4b5e-9870-4f90bae4c20b',
+  attempts: 3,
+  maxAttempts: 3,
+  terminal: true,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '63c22684-6c66-4b5e-9870-4f90bae4c20b',
+  eventId: '496eae81-953c-4277-8ab8-7bf2623259a8',
+  deliveryAttempt: 3,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 32,
+  retry: false
+}
+[DurableAgent] run e9200f79-7957-4b78-84bf-28cf48e381e8: Durable run e9200f79-7957-4b78-84bf-28cf48e381e8 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '52569da4-9c36-4e76-a524-9387578fda88',
+  eventId: 'f09f873c-eee8-4996-a6e4-44c547343f4d',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '52569da4-9c36-4e76-a524-9387578fda88',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '52569da4-9c36-4e76-a524-9387578fda88',
+  eventId: 'f09f873c-eee8-4996-a6e4-44c547343f4d',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 17,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '8ff9fa06-c5b7-4c8b-8065-37f0d0a808b2',
+  eventId: '6c145d1d-fd0a-44e9-b1c2-8760dda1c4f5',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '8ff9fa06-c5b7-4c8b-8065-37f0d0a808b2',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '8ff9fa06-c5b7-4c8b-8065-37f0d0a808b2',
+  eventId: '6c145d1d-fd0a-44e9-b1c2-8760dda1c4f5',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 11,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '0dbbd7ea-2aa3-43d3-a252-d8f4d2c3c002',
+  eventId: 'bb32ad5f-1b98-4f99-9168-ec4d3da46607',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '0dbbd7ea-2aa3-43d3-a252-d8f4d2c3c002',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '0dbbd7ea-2aa3-43d3-a252-d8f4d2c3c002',
+  eventId: 'bb32ad5f-1b98-4f99-9168-ec4d3da46607',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 10,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '18d7b45d-fce5-4ca7-9a75-193e857d7e28',
+  eventId: 'ce0f19a2-99d1-4a42-b5ae-41138bf78ef8',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '18d7b45d-fce5-4ca7-9a75-193e857d7e28',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '18d7b45d-fce5-4ca7-9a75-193e857d7e28',
+  eventId: 'ce0f19a2-99d1-4a42-b5ae-41138bf78ef8',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 11,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: 'a26a4d34-37dd-4192-9ac2-a323f043e14d',
+  eventId: 'beb35799-5ed6-489c-8004-abbcb46fd8a3',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: 'a26a4d34-37dd-4192-9ac2-a323f043e14d',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: 'a26a4d34-37dd-4192-9ac2-a323f043e14d',
+  eventId: 'beb35799-5ed6-489c-8004-abbcb46fd8a3',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 9,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '10f10b95-101e-4e81-99b8-18198a01bb9b',
+  eventId: '53cb305b-d413-4799-91cc-e89c430d6c71',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '10f10b95-101e-4e81-99b8-18198a01bb9b',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: StepExecutionError: Step execution failed with status 503: blip
+      at HttpRemoteStrategy.executeStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:338846:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async WorkflowEventProcessor.runLeafStep (file:///srv/refund-once/.mastra/worker/mastra.mjs:252604:18)
+      at async #dispatchInScope (file:///srv/refund-once/.mastra/worker/mastra.mjs:254213:5)
+      at async #handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253897:4)
+      at async execute (file:///srv/refund-once/.mastra/worker/mastra.mjs:253797:20)
+      at async participateInDurableExecution (file:///srv/refund-once/.mastra/worker/mastra.mjs:247432:10)
+      at async WorkflowEventProcessor.handle (file:///srv/refund-once/.mastra/worker/mastra.mjs:253804:11)
+      at async #runEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339129:13)
+      at async #processEvent (file:///srv/refund-once/.mastra/worker/mastra.mjs:339088:20) {
+    status: 503,
+    body: 'blip'
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '10f10b95-101e-4e81-99b8-18198a01bb9b',
+  eventId: '53cb305b-d413-4799-91cc-e89c430d6c71',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 11,
+  retry: true
+}
+[mastra] Shutting down workers...

@@ -1,0 +1,4 @@
+{"t":1797084402901,"refundId":"re_57b1289c-1","orderId":"A-1043","amountCents":8900,"toolCallId":"call_8e69b0a2-d96","idempotencyKey":"refund:A-1043:call_8e69b0a2-d96","outcome":"paid","runTag":"split-guarded-capture-K2W-01"}
+{"t":1797084425954,"refundId":"re_451d8c8a-3","orderId":"A-1044","amountCents":3200,"toolCallId":"call_a3379a9f-eba","idempotencyKey":"refund:A-1044:call_a3379a9f-eba","outcome":"paid","runTag":"split-guarded-capture-K2W-02"}
+{"t":1797084448780,"refundId":"re_91b10bbd-3","orderId":"A-1043","amountCents":8900,"toolCallId":"call_75ba9101-9ce","idempotencyKey":"refund:A-1043:call_75ba9101-9ce","outcome":"paid","runTag":"split-guarded-capture-K2-01"}
+{"t":1797084504261,"refundId":"re_2fbea92a-c","orderId":"A-1044","amountCents":3200,"toolCallId":"call_fece954f-a50","idempotencyKey":"refund:A-1044:call_fece954f-a50","outcome":"paid","runTag":"split-guarded-capture-K2-02"}

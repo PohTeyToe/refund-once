@@ -1,0 +1,2 @@
+{"t":1797084346805,"refundId":"re_50b4c545-f","orderId":"A-1043","amountCents":8900,"toolCallId":"call_f67ffa69-5b9","idempotencyKey":"refund:A-1043:call_f67ffa69-5b9","outcome":"paid","runTag":"single-guarded-capture-K2-01"}
+{"t":1797084368454,"refundId":"re_0a8e85c8-9","orderId":"A-1044","amountCents":3200,"toolCallId":"call_d9f9c778-2be","idempotencyKey":"refund:A-1044:call_d9f9c778-2be","outcome":"paid","runTag":"single-guarded-capture-K2-02"}

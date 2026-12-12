@@ -1,0 +1,71 @@
+[mastra] Workers started
+[DurableAgent] run b3b9354e-a525-4dbf-bb5d-a2cd699996f5: Durable run b3b9354e-a525-4dbf-bb5d-a2cd699996f5 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '669199f5-7ce1-4ca4-b1ef-04790b35fd76',
+  eventId: 'c16db80e-ed30-4b84-a303-26e532779110',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '669199f5-7ce1-4ca4-b1ef-04790b35fd76',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '669199f5-7ce1-4ca4-b1ef-04790b35fd76',
+  eventId: 'c16db80e-ed30-4b84-a303-26e532779110',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 20,
+  retry: true
+}
+OrchestrationWorker: redelivered event {
+  type: 'workflow.step.run',
+  runId: '7f17ad4b-188d-4a3e-8b21-c190820e582b',
+  eventId: '4b5d717a-b97d-452e-a8aa-8142c4a07795',
+  deliveryAttempt: 2,
+  stepIndex: undefined
+}
+WorkflowEventProcessor.handle: error processing event {
+  type: 'workflow.step.run',
+  runId: '7f17ad4b-188d-4a3e-8b21-c190820e582b',
+  attempts: 2,
+  maxAttempts: 3,
+  terminal: false,
+  error: [TypeError: fetch failed] {
+    [cause]: SocketError: other side closed
+        at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7894:26)
+        at Socket.emit (node:events:526:24)
+        at endReadableNT (node:internal/streams/readable:1965:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+      code: 'UND_ERR_SOCKET',
+      socket: [Object]
+    }
+  }
+}
+OrchestrationWorker: error processing event {
+  type: 'workflow.step.run',
+  runId: '7f17ad4b-188d-4a3e-8b21-c190820e582b',
+  eventId: '4b5d717a-b97d-452e-a8aa-8142c4a07795',
+  deliveryAttempt: 2,
+  stepIndex: undefined,
+  resolveMs: 0,
+  durationMs: 15,
+  retry: true
+}
+[mastra] Shutting down workers...

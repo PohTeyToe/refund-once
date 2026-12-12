@@ -1,0 +1,48 @@
+{
+  "mock": true,
+  "note": "Made-up store and orders. No real customer, store or payment.",
+  "orders": [
+    {
+      "orderId": "A-1042",
+      "customer": "cus_mira",
+      "item": "Ceramic pour-over set",
+      "amountCents": 6400,
+      "status": "delivered"
+    },
+    {
+      "orderId": "A-1043",
+      "customer": "cus_tomas",
+      "item": "Walnut cutting board",
+      "amountCents": 8900,
+      "status": "delivered"
+    },
+    {
+      "orderId": "A-1044",
+      "customer": "cus_ada",
+      "item": "Linen apron",
+      "amountCents": 3200,
+      "status": "delivered"
+    },
+    {
+      "orderId": "A-1045",
+      "customer": "cus_jun",
+      "item": "Cast iron skillet",
+      "amountCents": 5500,
+      "status": "delivered"
+    },
+    {
+      "orderId": "A-1046",
+      "customer": "cus_lena",
+      "item": "Stoneware mug, pair",
+      "amountCents": 2800,
+      "status": "delivered"
+    },
+    {
+      "orderId": "A-1047",
+      "customer": "cus_omar",
+      "item": "Chef knife, 8 inch",
+      "amountCents": 12900,
+      "status": "delivered"
+    }
+  ]
+}

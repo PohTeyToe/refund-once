@@ -1,0 +1,22 @@
+[mastra] Workers started
+[DurableAgent] run 3047468c-753e-4260-b745-bde12f01d1a0: Durable run 3047468c-753e-4260-b745-bde12f01d1a0 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+[DurableAgent] run 62a8257f-ae24-43aa-83c7-5b78d2f99b09: Durable run 62a8257f-ae24-43aa-83c7-5b78d2f99b09 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+[DurableAgent] run 4aa1729c-f810-4a48-87af-6ca523805556: Durable run 4aa1729c-f810-4a48-87af-6ca523805556 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+[mastra] Workers started
+[mastra] Workers started
+[mastra] Workers started
+[DurableAgent] run a57657c5-02b8-490f-aaab-225102fa619f: Durable run a57657c5-02b8-490f-aaab-225102fa619f lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+[mastra] Workers started
+[DurableAgent] run c92727b8-8bde-4f53-b8ea-e4b689966945: Durable run c92727b8-8bde-4f53-b8ea-e4b689966945 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+[DurableAgent] run da49ce70-5959-4d4c-9e7c-58b3fc709fff: Durable run da49ce70-5959-4d4c-9e7c-58b3fc709fff lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+[mastra] Workers started
+[mastra] Workers started
+[mastra] Workers started
+[DurableAgent] run 3cc2db18-bba1-4bde-9ccb-3cd078a6e566: Durable run 3cc2db18-bba1-4bde-9ccb-3cd078a6e566 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+[DurableAgent] run 09bbefdd-c40a-423e-bfa6-7aeda253f39d: Durable run 09bbefdd-c40a-423e-bfa6-7aeda253f39d lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+[mastra] Workers started
+[mastra] Workers started
+[DurableAgent] run 47397a87-7caf-4f00-87a5-aaf693efd3f7: Durable run 47397a87-7caf-4f00-87a5-aaf693efd3f7 lost its execution lease (taken over by another execution, or expired); this execution stopped without writing.
+[mastra] Workers started
+[mastra] Workers started
+[mastra] Shutting down workers...

@@ -1,0 +1,110 @@
+[
+  {
+    "runTag": "single-guarded-capture-K2-01",
+    "config": "single",
+    "arm": "guarded",
+    "point": "K2",
+    "i": 1,
+    "orderId": "A-1043",
+    "amountCents": 8900,
+    "killFired": true,
+    "killedRole": "single",
+    "finished": true,
+    "finalText": "Refunded order A-1043.",
+    "status": "exactly_once",
+    "right": true,
+    "refunds": 1,
+    "replayedByKey": 0,
+    "replies": 1,
+    "refundToolStarts": 2,
+    "distinctRefundToolCallIds": 1,
+    "modelSteps": 4,
+    "proxiedRequests": 0,
+    "proxied503": 0,
+    "secondsToFinish": 18.633,
+    "secondsToRecover": 16.149,
+    "leftoverSnapshots": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1043",
+        "tool_call_id": "call_f67ffa69-5b9",
+        "idem_key": "refund:A-1043:call_f67ffa69-5b9",
+        "amount_cents": 8900,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_50b4c545-f",
+          "amountCents": 8900
+        },
+        "started_ms": "1797084346797",
+        "done_ms": "1797084362020"
+      }
+    ],
+    "t0": 1797084344323,
+    "tEnd": 1797084367961,
+    "stack": "single-guarded-capture",
+    "guardEvents": {
+      "reuse": 0,
+      "reconciled": 1,
+      "unknown": 0,
+      "retrySameKey": 0
+    },
+    "failedStepRequests": 0,
+    "failedStepRequestSpanMs": 0,
+    "clientStreamError": "terminated"
+  },
+  {
+    "runTag": "single-guarded-capture-K2-02",
+    "config": "single",
+    "arm": "guarded",
+    "point": "K2",
+    "i": 2,
+    "orderId": "A-1044",
+    "amountCents": 3200,
+    "killFired": true,
+    "killedRole": "single",
+    "finished": true,
+    "finalText": "Refunded order A-1044.",
+    "status": "exactly_once",
+    "right": true,
+    "refunds": 1,
+    "replayedByKey": 0,
+    "replies": 1,
+    "refundToolStarts": 2,
+    "distinctRefundToolCallIds": 1,
+    "modelSteps": 4,
+    "proxiedRequests": 0,
+    "proxied503": 0,
+    "secondsToFinish": 20.978,
+    "secondsToRecover": 20.539,
+    "leftoverSnapshots": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1044",
+        "tool_call_id": "call_d9f9c778-2be",
+        "idem_key": "refund:A-1044:call_d9f9c778-2be",
+        "amount_cents": 3200,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_0a8e85c8-9",
+          "amountCents": 3200
+        },
+        "started_ms": "1797084368447",
+        "done_ms": "1797084388093"
+      }
+    ],
+    "t0": 1797084368016,
+    "tEnd": 1797084393999,
+    "stack": "single-guarded-capture",
+    "guardEvents": {
+      "reuse": 0,
+      "reconciled": 1,
+      "unknown": 0,
+      "retrySameKey": 0
+    },
+    "failedStepRequests": 0,
+    "failedStepRequestSpanMs": 0,
+    "clientStreamError": "terminated"
+  }
+]

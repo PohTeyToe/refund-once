@@ -1,0 +1,24 @@
+# Postgres and Redis for one bench stack. The harness runs one stack per config and arm
+# side by side, each with its own project name and ports.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mastra
+      POSTGRES_PASSWORD: bench-only-local
+      POSTGRES_DB: mastra
+    ports: ['127.0.0.1:${PG_PORT:-7432}:5432']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U mastra']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--maxmemory-policy', 'noeviction']
+    ports: ['127.0.0.1:${REDIS_PORT:-7379}:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 15
