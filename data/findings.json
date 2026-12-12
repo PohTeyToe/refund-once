@@ -29,13 +29,13 @@
       "config": "split",
       "kind": "new",
       "what": "Run dropped when the API dies mid-step, with recovery.durableAgents: 'auto' on. The event was delivered again, as the docs say, but every attempt landed while the API was still down. After the third, the run failed and its snapshot rows were deleted, so the restarted API found nothing to re-drive. At K2 and K3 the customer was refunded and never told.",
-      "where": "WorkflowEventProcessor in @mastra/core: MAX_DELIVERY_ATTEMPTS = 3, a static, retried with no delay; then the run fails",
+      "where": "WorkflowEventProcessor in @mastra/core caps a step at 3 attempts (MAX_DELIVERY_ATTEMPTS, a static) and then fails the run; RedisStreamsPubSub's consumer-group nack() redelivers each attempt with no delay",
       "docs": [
         "apiUnavailable",
         "apiCrashLimitation"
       ],
       "issue": "33137",
-      "relation": "Not what the docs describe: the run doesn't stay running, so 'auto' has nothing to pick up. Shares its root cause (retries with no delay) with the open issue, which reports a 150 ms blip on a one-step workflow. Write-up: findings/split-api-crash-drops-run.md",
+      "relation": "Not what the docs describe: the run doesn't stay running, so 'auto' has nothing to pick up. Shares its root cause (the consumer-group nack() redelivers with no delay) with the open issue, which reports a 150 ms blip on a one-step workflow. Write-up: findings/split-api-crash-drops-run.md",
       "evidence": [
         "data/raw/split-unguarded-K1",
         "data/raw/split-guarded-K1",
@@ -50,7 +50,7 @@
       "config": "split",
       "kind": "known",
       "what": "Failed on a 150 ms 503 window whenever all three step attempts landed inside it, and got through whenever one landed after it. The guard plays no part here; its ledger writes make the tool a few ms slower, so more of the guarded runs' retries fell after the window (an inference from the timestamps).",
-      "where": "the same three attempts with no delay",
+      "where": "the processor's cap of 3 attempts, each redelivered by the consumer-group nack() with no delay",
       "docs": [
         "apiUnavailable"
       ],

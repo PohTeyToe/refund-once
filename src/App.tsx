@@ -40,7 +40,7 @@ function Headline() {
           <div className="h-value red">
             {k4Lost}/{k4Runs} runs lost
           </div>
-          <div className="h-note">Already reported: open issue {issueLink('33137')}. Same cause as the crash.</div>
+          <div className="h-note">Already reported: open issue {issueLink('33137')}. The same three attempts with no delay between them.</div>
         </div>
         <div>
           <div className="h-label">Documented replay at K2, with no idempotency key on purpose.</div>
@@ -312,7 +312,8 @@ function Method() {
       <p>
         <strong>Code.</strong> The agent, the harness, the payment mock, the raw logs and the analysis are in the repo:{' '}
         <a href={REPO}>github.com/PohTeyToe/refund-once</a>. Packages:{' '}
-        {versions.packages.map((p) => `${p.name} ${p.version}`).join(', ')}, checked {versions.checkedOn}.
+        {versions.packages.map((p) => `${p.name} ${p.version}`).join(', ')}, checked {versions.checkedOn}. GitHub
+        Actions runs the tests, the bench type check and the page build on every push (<a href={`${REPO}/actions`}>CI</a>).
       </p>
     </div>
   );

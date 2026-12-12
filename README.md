@@ -15,8 +15,8 @@ Not affiliated with Mastra; self-hosted open source only, nothing on Mastra Plat
   failed within 227 ms of the kill, the run failed, and its snapshot rows were gone within 357 ms,
   before the API was back (1.5 s at the earliest). 120 of 120 dropped, 80 of them after the refund
   was paid (the customer is never told). The cap is `WorkflowEventProcessor.MAX_DELIVERY_ATTEMPTS = 3`
-  in core; raising the pubsub's `maxDeliveryAttempts` to 20 changed nothing (20 of 20 dropped). Same
-  root cause as open issue #33137. Write-up: `findings/split-api-crash-drops-run.md`.
+  in core; the zero delay between attempts is the pubsub's consumer-group `nack()` (open issue
+  #33137). Raising the pubsub's `maxDeliveryAttempts` to 20 changed nothing (20 of 20 dropped). Write-up: `findings/split-api-crash-drops-run.md`.
 - **Known. K4** (API answers 503 for 150 ms): a run fails exactly when all three attempts land in the
   window (#33137).
 - **Documented. K2, single process, and K2 with the split worker dying**: recovery or a reclaimed

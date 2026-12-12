@@ -36,7 +36,7 @@ is restarted 300 ms after it dies.
 1. The worker sends a step to the API. The API runs the model step, then `issue_refund`.
 2. The API process gets SIGKILL: at the start of the tool (K1), right after the payment call answered
    200 (K2), or right before the reply tool (K3).
-3. The worker's request fails (`ECONNRESET`). The event is delivered again with no delay, so the next
+3. The worker's request fails (`ECONNRESET`). The consumer-group `nack()` delivers the event again with no delay, so the next
    two attempts hit a closed port (`ECONNREFUSED`). In all 120 runs the last attempt failed within
    227 ms of the kill.
 4. After the third attempt `WorkflowEventProcessor` fails the run. Its cap is

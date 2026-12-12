@@ -1,0 +1,10 @@
+BRIEF.md
+REVIEW.md
+_review_screenshots
+.playwright-cli
+bench
+findings
+node_modules
+dist
+data/raw
+data/runs
