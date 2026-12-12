@@ -7,6 +7,17 @@ with no idempotency key (on purpose, to put a number on skipping the docs' advic
 documented key plus a ledger. Built by Abdallah Safi ([github.com/PohTeyToe](https://github.com/PohTeyToe)).
 Not affiliated with Mastra; self-hosted open source only, nothing on Mastra Platform.
 
+Live: https://refund-once.vercel.app. The same agent (scripted model, no key, in-memory storage,
+no kills) answers at https://refund-once-agent.vercel.app:
+
+```bash
+curl -N -X POST https://refund-once-agent.vercel.app/api/agents/refundAgent/stream \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"Hi, order A-1045 arrived damaged. Please refund it."}]}'
+```
+
+It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
+
 ## What it found (332 runs, 2026-12-12)
 
 - **Not what the docs describe. K1 to K3, split workers, the API dies mid-step**, with
