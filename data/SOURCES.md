@@ -6,21 +6,30 @@ Everything the page shows comes from the files in this folder. Retrieved or gene
 
 | File | What | How |
 | --- | --- | --- |
-| `raw/<stack>/events.jsonl` | Every hook event (model step, tool start, payment 200, kill, guard decision), process start and exit, and step request through the proxy, with ms timestamps | Written by `bench/src/agent/hooks.ts` and `bench/harness/run.ts` during the runs |
-| `raw/<stack>/payments.jsonl`, `replies.jsonl` | Every call the mock payment service got: order, amount, Mastra tool call id, idempotency key, paid or replayed | `bench/payments/server.ts` |
+| `raw/<stack>/events.jsonl` | Every hook event (model step, tool start, payment 200, kill, guard decision), process start and exit, and step request through the proxy, with ms timestamps. The rerun stacks also log `proc_ready` (a restarted process answers again) and `snapshot_state` (the run's snapshot rows in Postgres, polled every 100 ms, logged on change) | Written by `bench/src/agent/hooks.ts` and `bench/harness/run.ts` during the runs |
+| `raw/<stack>/payments.jsonl`, `replies.jsonl` | Every call the mock payment service got: order, amount, Mastra tool call id, idempotency key, paid or replayed. `runTag` is the run that sent the call (rerun stacks) or the run the harness had started last (first round); `analyze.ts` checks every record against the run whose tools started its tool call id either way | `bench/payments/server.ts` |
 | `raw/<stack>/runs.jsonl` | One record per run with the code checks (finished, refunds, replies, recovery time, ledger rows for guarded runs) | `bench/harness/run.ts` |
-| `raw/<stack>/*.log` | stdout and stderr of the Mastra processes | The only edit: the bench machine's home directory in stack traces is replaced with `/srv/` |
+| `raw/<stack>/*.log` | stdout and stderr of the Mastra processes. First-round stacks have only the workers' logs (the API and single process printed nothing at the default log level); the rerun stacks log at info and keep `api.log` | The only edit: the bench machine's home directory in stack traces is replaced with `/srv/` |
 | `runs/*.json` | The same run records, one file per stack | `bench/harness/analyze.ts` |
-| `results.json` | Scoreboard cells: counts, per-run refunds, recovery median and max, guard paths used | `bench/harness/analyze.ts` |
-| `headline.json` | The K2 numbers in the first screen | `bench/harness/analyze.ts` |
+| `results.json` | Scoreboard cells: counts, per-run refunds, recovery median and max, guard paths used, API-crash timings; the variant stack; the attribution check | `bench/harness/analyze.ts` |
+| `headline.json` | The first screen: split API crash totals and timings, and the K2 replay totals | `bench/harness/analyze.ts` |
 | `timelines.json` | The K2 timelines: one run of each case, events, payment log, ledger rows | `bench/harness/analyze.ts` |
 
 Stacks named `*-capture` are 6 extra guarded runs (single K2, split K2 worker, split K2 API) run
-after the main set with the same code, to save the ledger rows shown in the timeline. They are
-kept out of every count.
+after the main set with the same code, to save the ledger rows shown in the timeline (the split
+API case now uses its rerun, which saved them). They are kept out of every count.
+
+Review round 1 (same day): the six split stacks where the API dies (`split-{unguarded,guarded}-K{1,2,3}`)
+were run again with `bench/scripts/rerun-api-crash.sh`, replacing the first round's logs for them,
+with the API's log kept, snapshot rows polled and each payment tagged with the run that sent it. The
+counts matched the first round. `split-unguarded-variant-mda20` is 20 extra runs of split K2
+unguarded with the pubsub's `maxDeliveryAttempts` set to 20; kept out of every count and reported on
+its own. First-round `fired-*.json` kill markers were dropped from `raw/` (every kill is in
+`events.jsonl`).
 
 Runs: Node 24.23.0 on the host, Postgres 16.16 and Redis 7.4.12 in Docker, one Linux PC, 16 stacks
-side by side. No model was called: the bench uses a scripted model.
+side by side in the first round and 7 in the rerun. No model was called: the bench uses a scripted
+model.
 
 ## Mock (made up for the demo)
 
@@ -36,8 +45,9 @@ side by side. No model was called: the bench uses a scripted model.
 | --- | --- | --- |
 | `versions.json` | npm registry, versions installed from `bench/package.json` (pinned exactly) | 2026-12-12 |
 | Issue titles and states in `findings.json` | https://github.com/mastra-ai/mastra/issues/25780, /33137, /31256, /32588, plus #30123, #31309, #31463, #31497, #31524 read for triage | 2026-12-12 |
+| Docs quotes in `findings.json` (`docs`) | `docs/harness/durable-agents.mdx` and `docs/deployment/workers.mdx` at tag `@mastra/core@1.89.0`, copied word for word (links shown as text) | 2026-12-12 |
+| `MAX_DELIVERY_ATTEMPTS = 3` | `WorkflowEventProcessor` in the installed `@mastra/core` 1.89.0 (`dist/execution-fence-*.js`), and `maxAttempts: 3` in the workers' logs | 2026-12-12 |
 | Docs the setup follows | `docs/deployment/workers.mdx`, `docs/harness/durable-agents.mdx`, `reference/pubsub/redis-streams.mdx`, `reference/workers/overview.mdx`, `reference/deployer/vercel.mdx` in https://github.com/mastra-ai/mastra at tag `@mastra/core@1.89.0` | 2026-12-12 |
-| Workers beta date, at-least-once delivery | https://mastra.ai/blog/announcing-mastra-workers (Dec 11, 2026) and the Workers docs page | 2026-12-12 |
 
 ## Written after the runs
 
@@ -47,5 +57,6 @@ settings (the 150 ms window, default values from the docs).
 
 ## Not here
 
-No real-model runs. The plan had about ten through Mastra's model router with Gemini; the only key
-available answered HTTP 402 (prepaid credits used up) on 2026-12-12, so none were saved.
+No real-model runs: every number uses the scripted model. The plan had about ten through Mastra's
+model router with Gemini; the only key available answered HTTP 402 (prepaid credits used up) on
+2026-12-12, so none were saved.

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { end, feed, initialStream, type StreamState } from './agentStream';
 
 // The same agent, deployed on its own with Mastra's VercelDeployer: scripted model, no key,
 // in-memory storage, the mock payment service in process. Nothing here calls a real model.
@@ -6,15 +7,14 @@ import { useState } from 'react';
 export const AGENT_URL: string = import.meta.env.VITE_AGENT_URL ?? 'https://refund-once-agent.vercel.app';
 const ORDER = 'A-1045';
 
-type Step = { kind: string; tool?: string; detail: string };
-
 export function TryIt() {
-  const [steps, setSteps] = useState<Step[]>([]);
+  const [stream, setStream] = useState<StreamState>(initialStream);
   const [state, setState] = useState<'idle' | 'running' | 'done' | 'error'>('idle');
   const [error, setError] = useState('');
 
   async function run() {
-    setSteps([]);
+    let s = initialStream();
+    setStream(s);
     setError('');
     setState('running');
     try {
@@ -26,48 +26,36 @@ export function TryIt() {
       if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
       const reader = res.body.getReader();
       const dec = new TextDecoder();
-      let buf = '';
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const parts = buf.split('\n\n');
-        buf = parts.pop() ?? '';
-        for (const p of parts) {
-          const line = p.split('\n').find((l) => l.startsWith('data: '));
-          if (!line) continue;
-          let chunk: any;
-          try {
-            chunk = JSON.parse(line.slice(6));
-          } catch {
-            continue;
-          }
-          if (chunk.type === 'tool-call')
-            setSteps((s) => [...s, { kind: 'call', tool: chunk.payload.toolName, detail: JSON.stringify(chunk.payload.args) }]);
-          if (chunk.type === 'tool-result')
-            setSteps((s) => [...s, { kind: 'result', tool: chunk.payload.toolName, detail: JSON.stringify(chunk.payload.result) }]);
-          if (chunk.type === 'text-delta') setSteps((s) => [...s, { kind: 'text', detail: chunk.payload.text }]);
-        }
+        s = feed(s, dec.decode(value, { stream: true }));
+        setStream(s);
       }
+      s = end(s);
+      setStream(s);
+      if (s.error) throw new Error(s.error);
       setState('done');
     } catch (e) {
       setError(String((e as Error).message ?? e));
       setState('error');
     }
   }
+  const steps = stream.steps;
 
   return (
     <div className="try">
       <p className="prose">
         The same agent, deployed with Mastra's <code>VercelDeployer</code>: scripted model, no key, in-memory storage,
         the mock payment service inside the function. No kills run there. Press the button to send a refund request for
-        made-up order {ORDER} and watch <code>issue_refund</code> fire. Studio is deployed with it at{' '}
-        <a href={AGENT_URL}>{AGENT_URL.replace('https://', '')}</a>.
+        made-up order {ORDER} and watch <code>issue_refund</code> fire. The agent is served from{' '}
+        <code>{AGENT_URL.replace('https://', '')}</code>.
       </p>
       <p>
         <button onClick={run} disabled={state === 'running'}>
           {state === 'running' ? 'Running…' : 'Send the refund request'}
         </button>
+        {state === 'done' && <span className="green"> Finished.</span>}
       </p>
       {steps.length > 0 && (
         <ol className="tl">
@@ -84,7 +72,7 @@ export function TryIt() {
       )}
       {state === 'error' && (
         <p className="red">
-          The deployed agent did not answer ({error}). The numbers above don't depend on it. With curl:
+          The run did not finish: {error}. The numbers above don't depend on this panel. With curl:
         </p>
       )}
       <pre className="logblock">{`curl -N -X POST ${AGENT_URL}/api/agents/refundAgent/stream \\

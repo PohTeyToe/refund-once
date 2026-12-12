@@ -20,13 +20,21 @@ async function http<T>(method: string, path: string, body?: unknown, headers: Re
   return (await res.json()) as T;
 }
 
-async function pay(orderId: string, amountCents: number, toolCallId: string | null, idempotencyKey: string | null) {
+// The bench names each run's memory thread after the run, so the thread id travels with
+// every payment and reply. The mock store logs it as the run, instead of guessing from
+// whichever run the harness started last.
+const runHeader = (threadId: string | undefined): Record<string, string> => (threadId ? { 'x-bench-run': threadId } : {});
+
+async function pay(orderId: string, amountCents: number, toolCallId: string | null, idempotencyKey: string | null, threadId?: string) {
   if (local) return local.refund({ orderId, amountCents, toolCallId, idempotencyKey });
   return http<RefundRecord>(
     'POST',
     '/refunds',
     { orderId, amountCents, toolCallId },
-    idempotencyKey ? { 'idempotency-key': idempotencyKey } : {},
+    {
+      ...runHeader(threadId),
+      ...(idempotencyKey ? { 'idempotency-key': idempotencyKey } : {}),
+    },
   );
 }
 
@@ -56,6 +64,7 @@ export const issueRefund = createTool({
   inputSchema: z.object({ orderId: z.string(), amountCents: z.number().int(), reason: z.string() }),
   execute: async ({ orderId, amountCents }, ctx) => {
     const toolCallId = ctx?.agent?.toolCallId ?? null;
+    const threadId = ctx?.agent?.threadId;
     logEvent('tool_start', { tool: 'issue_refund', toolCallId, orderId, arm: guarded ? 'guarded' : 'unguarded' });
     // K1: the model asked for the refund and the tool started. Nothing has been written or paid.
     await killPoint('K1', { orderId, toolCallId });
@@ -63,7 +72,7 @@ export const issueRefund = createTool({
     await blipPoint({ orderId, toolCallId });
 
     if (!guarded) {
-      const r = await pay(orderId, amountCents, toolCallId, null);
+      const r = await pay(orderId, amountCents, toolCallId, null, threadId);
       logEvent('payment_ok', { orderId, toolCallId, refundId: r.refundId });
       // K2: the payment service said 200, the tool has not returned. The dangerous window.
       await killPoint('K2', { orderId, toolCallId, refundId: r.refundId });
@@ -86,7 +95,10 @@ export const issueRefund = createTool({
         found = await findRefundByKey(key);
       } catch {
         logEvent('guard_unknown', { orderId, toolCallId });
-        return { status: 'unknown' as const, note: 'Refund outcome unknown. Payment service unreachable. Do not retry; a person must check.' };
+        return {
+          status: 'unknown' as const,
+          note: 'Refund outcome unknown. Payment service unreachable. Do not retry; a person must check.',
+        };
       }
       if (found) {
         const out = refundOut(found);
@@ -96,7 +108,7 @@ export const issueRefund = createTool({
       }
       logEvent('guard_retry_same_key', { orderId, toolCallId });
     }
-    const r = await pay(orderId, amountCents, toolCallId, key);
+    const r = await pay(orderId, amountCents, toolCallId, key, threadId);
     logEvent('payment_ok', { orderId, toolCallId, refundId: r.refundId, key });
     await killPoint('K2', { orderId, toolCallId, refundId: r.refundId });
     const out = refundOut(r);
@@ -114,7 +126,7 @@ export const reply = createTool({
     const toolCallId = ctx?.agent?.toolCallId ?? null;
     logEvent('tool_start', { tool: 'reply', toolCallId, orderId });
     if (local) local.reply({ orderId, message, toolCallId });
-    else await http('POST', '/replies', { orderId, message, toolCallId });
+    else await http('POST', '/replies', { orderId, message, toolCallId }, runHeader(ctx?.agent?.threadId));
     return { sent: true };
   },
 });

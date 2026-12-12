@@ -130,6 +130,7 @@ h3 {
   font-size: 0.82rem;
   color: var(--muted);
   margin-bottom: 6px;
+  min-height: 2.6em; /* two lines, so the three numbers line up */
 }
 .headline .h-value {
   font-size: 2rem;
@@ -532,7 +533,7 @@ h3 {
   padding: 0;
   margin: 0;
 }
-.status li {
+.status > li {
   padding: 14px 0;
   border-top: 1px solid var(--rule);
   display: grid;
@@ -640,6 +641,9 @@ footer {
     grid-template-columns: 1fr;
     gap: 18px;
   }
+  .headline .h-label {
+    min-height: 0;
+  }
   .facts {
     grid-template-columns: 1fr;
     gap: 2px;
@@ -707,7 +711,7 @@ footer {
     border: 0;
     padding: 3px 0;
   }
-  .status li {
+  .status > li {
     grid-template-columns: 1fr;
     gap: 4px;
   }
@@ -731,4 +735,34 @@ footer {
   .versions span {
     white-space: normal;
   }
+}
+
+/* ---- docs quotes and case kinds (status lines) -------------------------- */
+.kind {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.kind-new {
+  color: var(--ink);
+  font-weight: 650;
+}
+.docq {
+  list-style: none;
+  margin: 8px 0 8px;
+  padding: 0 0 0 14px;
+  border-left: 1px solid var(--rule);
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+.docq li + li {
+  margin-top: 4px;
+}
+.docq q {
+  font-style: italic;
+}
+.muted {
+  color: var(--muted);
+}
+q {
+  quotes: '"' '"' "'" "'";
 }

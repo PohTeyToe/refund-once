@@ -9,7 +9,8 @@
     "build": "mastra build && mastra worker build --output-dir .mastra/worker",
     "payments": "tsx payments/server.ts",
     "bench": "tsx harness/run.ts",
-    "real": "tsx harness/real-runs.ts"
+    "real": "tsx harness/real-runs.ts",
+    "test": "node --import tsx --test test/*.test.ts"
   },
   "dependencies": {
     "@mastra/core": "1.89.0",

@@ -6,7 +6,7 @@
 //   target "orchestrator": ask the harness to SIGKILL the worker whose step request this
 //                          process is serving, wait until it is dead, then carry on.
 // With BENCH_CTRL_DIR unset (the Vercel deploy, the real-model runs) every hook is a no-op.
-import { appendFileSync, readFileSync, renameSync } from 'node:fs';
+import { appendFileSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 export type KillPoint = 'K1' | 'K2' | 'K3' | 'K4';
@@ -33,7 +33,9 @@ function claim(point: KillPoint): Armed | null {
   }
   if (armed.kill !== point) return null;
   try {
-    renameSync(join(ctrlDir, 'armed.json'), join(ctrlDir, `fired-${armed.runTag}.json`));
+    const fired = join(ctrlDir, `fired-${armed.runTag}.json`);
+    renameSync(join(ctrlDir, 'armed.json'), fired);
+    rmSync(fired); // the rename was the claim; the kill itself is logged in events.jsonl
     return armed;
   } catch {
     return null; // another process won the rename
@@ -45,7 +47,9 @@ export async function killPoint(point: KillPoint, data: Record<string, unknown> 
   if (!armed) return;
   if (armed.target === 'orchestrator') {
     logEvent('kill_requested', { point, runTag: armed.runTag, target: 'orchestrator', ...data });
-    await fetch(`${ctrlUrl}/kill-orchestrator?runTag=${encodeURIComponent(armed.runTag)}&point=${point}`, { method: 'POST' }).catch(() => undefined);
+    await fetch(`${ctrlUrl}/kill-orchestrator?runTag=${encodeURIComponent(armed.runTag)}&point=${point}`, { method: 'POST' }).catch(
+      () => undefined,
+    );
     return;
   }
   logEvent('kill', { point, runTag: armed.runTag, target: 'self', ...data });

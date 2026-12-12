@@ -13,6 +13,7 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import pg from 'pg';
 import { LEDGER_DDL } from '../src/agent/ledger';
+import { attribute, type RunWindow } from './attribution';
 import { ORDERS } from '../src/agent/store';
 
 const { values: a } = parseArgs({
@@ -43,7 +44,7 @@ const REDIS_URL = `redis://127.0.0.1:${a.redis}`;
 
 rmSync(dir, { recursive: true, force: true });
 mkdirSync(dir, { recursive: true });
-const db = new pg.Pool({ connectionString: DATABASE_URL, max: 2 });
+const db = new pg.Pool({ connectionString: DATABASE_URL, max: 4 });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const hlog = (ev: string, data: Record<string, unknown> = {}) =>
   appendFileSync(join(dir, 'events.jsonl'), JSON.stringify({ t: Date.now(), pid: process.pid, role: 'harness', ev, ...data }) + '\n');
@@ -67,11 +68,21 @@ let stopping = false;
 
 function startProc(p: Proc) {
   const out = join(dir, `${p.role}.log`);
+  appendFileSync(out, '');
   const child = spawn(p.cmd[0], p.cmd.slice(1), { env: { ...sharedEnv, ...p.env, BENCH_ROLE: p.role }, stdio: ['ignore', 'pipe', 'pipe'] });
   child.stdout!.on('data', (d) => appendFileSync(out, d));
   child.stderr!.on('data', (d) => appendFileSync(out, d));
   p.child = child;
   hlog('proc_start', { proc: p.role, childPid: child.pid });
+  // After a restart, log when the process answers again: the page compares this with the
+  // time the workers gave up on it.
+  if (p.restarts > 0)
+    (async () => {
+      while (p.child === child && !stopping) {
+        if (await healthy(p.health)) return hlog('proc_ready', { proc: p.role, childPid: child.pid });
+        await sleep(50);
+      }
+    })();
   child.on('exit', (code, signal) => {
     hlog('proc_exit', { proc: p.role, childPid: child.pid, code, signal });
     if (stopping) return;
@@ -101,10 +112,25 @@ async function waitHealthy(timeoutMs = 60_000) {
 
 const node = process.execPath;
 if (config === 'single') {
-  procs.push({ role: 'single', cmd: [node, '.mastra/output/index.mjs'], env: { PORT: String(ports.api) }, health: `http://127.0.0.1:${ports.api}/api/agents`, restarts: 0 });
+  procs.push({
+    role: 'single',
+    cmd: [node, '.mastra/output/index.mjs'],
+    env: { PORT: String(ports.api) },
+    health: `http://127.0.0.1:${ports.api}/api/agents`,
+    restarts: 0,
+  });
 } else {
-  procs.push({ role: 'api', cmd: [node, '.mastra/output/index.mjs'], env: { PORT: String(ports.api), MASTRA_WORKERS: 'false' }, health: `http://127.0.0.1:${ports.api}/api/agents`, restarts: 0 });
-  for (const [role, port, proxy] of [['worker-1', ports.w1, ports.proxy1], ['worker-2', ports.w2, ports.proxy2]] as const) {
+  procs.push({
+    role: 'api',
+    cmd: [node, '.mastra/output/index.mjs'],
+    env: { PORT: String(ports.api), MASTRA_WORKERS: 'false' },
+    health: `http://127.0.0.1:${ports.api}/api/agents`,
+    restarts: 0,
+  });
+  for (const [role, port, proxy] of [
+    ['worker-1', ports.w1, ports.proxy1],
+    ['worker-2', ports.w2, ports.proxy2],
+  ] as const) {
     procs.push({
       role,
       cmd: [node, '.mastra/worker/index.mjs'],
@@ -132,7 +158,13 @@ createServer(async (req, res) => {
     if (victim?.child) {
       const child = victim.child;
       const exited = new Promise((r) => child.once('exit', r));
-      hlog('kill', { point: url.searchParams.get('point'), runTag: url.searchParams.get('runTag'), target: 'orchestrator', killedRole: victim.role, childPid: child.pid });
+      hlog('kill', {
+        point: url.searchParams.get('point'),
+        runTag: url.searchParams.get('runTag'),
+        target: 'orchestrator',
+        killedRole: victim.role,
+        childPid: child.pid,
+      });
       child.kill('SIGKILL');
       await exited;
     } else {
@@ -142,7 +174,10 @@ createServer(async (req, res) => {
   res.end('ok');
 }).listen(ports.ctrl);
 
-for (const [role, port] of [['worker-1', ports.proxy1], ['worker-2', ports.proxy2]] as const) {
+for (const [role, port] of [
+  ['worker-1', ports.proxy1],
+  ['worker-2', ports.proxy2],
+] as const) {
   createServer((req, res) => {
     if (Date.now() < blipUntil) {
       hlog('proxy_req', { from: role, path: req.url, status: 503 });
@@ -181,7 +216,10 @@ for (const [role, port] of [['worker-1', ports.proxy1], ['worker-2', ports.proxy
 // ---- one run -------------------------------------------------------------------------
 const readJsonl = (f: string) =>
   existsSync(join(dir, f))
-    ? readFileSync(join(dir, f), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+    ? readFileSync(join(dir, f), 'utf8')
+        .split('\n')
+        .filter(Boolean)
+        .map((l) => JSON.parse(l))
     : [];
 
 async function finalText(thread: string): Promise<string | null> {
@@ -199,6 +237,20 @@ async function activeSnapshots(thread: string): Promise<number> {
   return r.rows[0].n;
 }
 
+// The run's workflow snapshot rows (what crash recovery reads), polled every 100 ms and
+// logged on every change, so the logs show whether the run was still `running` (something
+// to recover) or already gone when the restarted API booted.
+async function snapshotRows(thread: string) {
+  const r = await db.query(
+    `select workflow_name as w, (snapshot::jsonb)->>'status' as s from mastra_workflow_snapshot
+     where snapshot::text like $1 order by workflow_name`,
+    [`%${thread}%`],
+  );
+  return r.rows as { w: string; s: string }[];
+}
+
+const windows: RunWindow[] = [];
+
 async function runOne(point: string, i: number) {
   const runTag = `${stack}-${a.tag ? a.tag + '-' : ''}${point}-${String(i).padStart(2, '0')}`;
   const order = ORDERS[i % ORDERS.length];
@@ -214,6 +266,18 @@ async function runOne(point: string, i: number) {
 
   const t0 = Date.now();
   hlog('run_start', { runTag, point, orderId: order.orderId });
+  let polling = true;
+  const snapPoll = (async () => {
+    let last = '';
+    while (polling) {
+      const rows = await snapshotRows(runTag).catch(() => null);
+      if (rows && JSON.stringify(rows) !== last) {
+        last = JSON.stringify(rows);
+        hlog('snapshot_state', { runTag, rows });
+      }
+      await sleep(100);
+    }
+  })();
   const client = { chunks: 0, finishSeen: false, error: null as string | null, closedAt: 0 };
   const ac = new AbortController();
   const streamDone = (async () => {
@@ -256,6 +320,8 @@ async function runOne(point: string, i: number) {
   await sleep(SETTLE_MS);
   ac.abort();
   await streamDone;
+  polling = false;
+  await snapPoll;
   const tEnd = Date.now();
   const stillArmed = existsSync(join(dir, 'armed.json'));
   if (stillArmed) unlinkSync(join(dir, 'armed.json'));
@@ -273,9 +339,13 @@ async function runOne(point: string, i: number) {
           )
         ).rows
       : [];
-  const pays = readJsonl('payments.jsonl').filter((p) => p.runTag === runTag);
-  const replies = readJsonl('replies.jsonl').filter((p) => p.runTag === runTag);
-  const events = readJsonl('events.jsonl').filter((e) => e.t >= t0 && e.t <= tEnd);
+  windows.push({ runTag, orderId: order.orderId, t0, tEnd });
+  const allEvents = readJsonl('events.jsonl');
+  const payAttr = attribute(readJsonl('payments.jsonl'), windows, allEvents);
+  const replyAttr = attribute(readJsonl('replies.jsonl'), windows, allEvents);
+  const pays = payAttr.byRun.get(runTag)!;
+  const replies = replyAttr.byRun.get(runTag)!;
+  const events = allEvents.filter((e) => e.t >= t0 && e.t <= tEnd);
   const kill = events.find((e) => e.ev === 'kill' && e.runTag === runTag);
   const refunds = pays.filter((p) => p.outcome === 'paid').length;
   const unknown = (text ?? '').includes('outcome unknown');
@@ -314,20 +384,26 @@ async function runOne(point: string, i: number) {
     replayedByKey: pays.filter((p) => p.outcome === 'replayed').length,
     replies: replies.length,
     refundToolStarts: events.filter((e) => e.ev === 'tool_start' && e.tool === 'issue_refund').length,
-    distinctRefundToolCallIds: [...new Set(events.filter((e) => e.ev === 'tool_start' && e.tool === 'issue_refund').map((e) => e.toolCallId))].length,
+    distinctRefundToolCallIds: [
+      ...new Set(events.filter((e) => e.ev === 'tool_start' && e.tool === 'issue_refund').map((e) => e.toolCallId)),
+    ].length,
     modelSteps: events.filter((e) => e.ev === 'model_step').length,
     proxiedRequests: events.filter((e) => e.ev === 'proxy_req').length,
     proxied503: events.filter((e) => e.ev === 'proxy_req' && e.status === 503).length,
     secondsToFinish: finished ? (tFinal - t0) / 1000 : null,
     secondsToRecover: finished && kill ? (tFinal - kill.t) / 1000 : null,
     leftoverSnapshots,
+    // Stack-wide so far: records no run owns, or owned by one run and tagged with another.
+    strayRecords: payAttr.orphans.length + replyAttr.orphans.length + payAttr.mislabelled.length + replyAttr.mislabelled.length,
     ledgerRows,
     client,
     t0,
     tEnd,
   };
   appendFileSync(join(dir, 'runs.jsonl'), JSON.stringify(rec) + '\n');
-  console.log(`${runTag} ${status} refunds=${refunds} replies=${replies.length} finish=${rec.secondsToFinish}s recover=${rec.secondsToRecover}s killed=${rec.killedRole}`);
+  console.log(
+    `${runTag} ${status} refunds=${refunds} replies=${replies.length} finish=${rec.secondsToFinish}s recover=${rec.secondsToRecover}s killed=${rec.killedRole}`,
+  );
 }
 
 // ---- main ----------------------------------------------------------------------------

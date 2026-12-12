@@ -1,6 +1,10 @@
 // Mock store and payment service for the bench. Never killed. Logs every refund and
-// reply call (order id, amount, Mastra tool call id, idempotency key) to JSONL,
-// tagged with the run the harness says is current.
+// reply call (order id, amount, Mastra tool call id, idempotency key) to JSONL.
+//
+// Each record's runTag comes from the request itself (the x-bench-run header, which the
+// tools fill from the run's memory thread), so a late replay of an earlier run is logged
+// against that run. activeRunTag is the run the harness started last, kept as a
+// cross-check: the two differ only for a request that arrived after its run ended.
 import { appendFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
@@ -9,7 +13,7 @@ import { createStore } from '../src/agent/store';
 const port = Number(process.env.STORE_PORT ?? 7101);
 const dir = process.env.BENCH_CTRL_DIR!;
 const store = createStore();
-let runTag = 'none';
+let activeRunTag = 'none';
 
 const log = (file: string, rec: unknown) => appendFileSync(join(dir, file), JSON.stringify(rec) + '\n');
 
@@ -25,10 +29,11 @@ createServer(async (req, res) => {
     res.writeHead(code, { 'content-type': 'application/json' });
     res.end(JSON.stringify(obj));
   };
+  const runTag = (req.headers['x-bench-run'] as string) || 'none';
   try {
     if (req.method === 'POST' && url.pathname === '/_bench/run') {
-      runTag = (await body(req)).runTag;
-      return send(200, { runTag });
+      activeRunTag = (await body(req)).runTag;
+      return send(200, { activeRunTag });
     }
     if (req.method === 'GET' && url.pathname.startsWith('/orders/')) {
       return send(200, { order: store.getOrder(url.pathname.split('/')[2]) });
@@ -39,7 +44,7 @@ createServer(async (req, res) => {
       const before = store.refunds.length;
       store.refund({ orderId: b.orderId, amountCents: b.amountCents, toolCallId: b.toolCallId, idempotencyKey: key, runTag });
       const rec = store.refunds[before];
-      log('payments.jsonl', rec);
+      log('payments.jsonl', { ...rec, activeRunTag });
       return send(200, rec.outcome === 'paid' ? rec : store.findByKey(key!));
     }
     if (req.method === 'GET' && url.pathname === '/refunds') {
@@ -47,7 +52,7 @@ createServer(async (req, res) => {
     }
     if (req.method === 'POST' && url.pathname === '/replies') {
       const b = await body(req);
-      const rec = { t: Date.now(), runTag, ...b };
+      const rec = { t: Date.now(), runTag, activeRunTag, ...b };
       store.reply(rec);
       log('replies.jsonl', rec);
       return send(200, { ok: true });

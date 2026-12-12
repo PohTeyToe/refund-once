@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --port 7000",
     "build": "tsc -b && vite build",
-    "preview": "vite preview --port 7000"
+    "preview": "vite preview --port 7000",
+    "test": "node --test \"tests/*.test.ts\""
   },
   "dependencies": {
     "react": "19.3.1",

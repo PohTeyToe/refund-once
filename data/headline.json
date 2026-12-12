@@ -1,177 +1,25 @@
 {
-  "window": "K2: the payment service answered 200, the tool has not returned",
-  "splitWorkerDies": {
-    "unguarded": {
-      "runs": 20,
-      "paidTwice": 20,
-      "right": 0,
-      "refundedNotTold": 0,
-      "refunds": [
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2
-      ]
-    },
-    "guarded": {
-      "runs": 20,
-      "paidTwice": 0,
-      "right": 20,
-      "refundedNotTold": 0,
-      "refunds": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
-      ]
-    }
+  "apiCrash": {
+    "runs": 120,
+    "finished": 0,
+    "refundedNotTold": 80,
+    "lastFailAfterKillMsMax": 227,
+    "apiReadyAfterKillMsMin": 1506,
+    "apiReadyAfterKillMsMax": 4858,
+    "gaveUpBeforeApiReady": 120,
+    "rowsGoneAfterKillMsMax": 357,
+    "rowsGoneBeforeApiReady": 120,
+    "withSnapshotPolling": 120
   },
-  "splitApiDies": {
+  "replay": {
+    "window": "K2: the payment service answered 200, the tool has not returned",
     "unguarded": {
-      "runs": 20,
-      "paidTwice": 0,
-      "right": 0,
-      "refundedNotTold": 20,
-      "refunds": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
-      ]
+      "runs": 40,
+      "paidTwice": 40
     },
     "guarded": {
-      "runs": 20,
-      "paidTwice": 0,
-      "right": 0,
-      "refundedNotTold": 20,
-      "refunds": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
-      ]
-    }
-  },
-  "single": {
-    "unguarded": {
-      "runs": 20,
-      "paidTwice": 20,
-      "right": 0,
-      "refundedNotTold": 0,
-      "refunds": [
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2
-      ]
-    },
-    "guarded": {
-      "runs": 20,
-      "paidTwice": 0,
-      "right": 20,
-      "refundedNotTold": 0,
-      "refunds": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
-      ]
+      "runs": 40,
+      "right": 40
     }
   }
 }

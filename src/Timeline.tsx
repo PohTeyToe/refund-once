@@ -4,7 +4,7 @@ import { results, timelines, type Ev, type Timeline as T } from './data';
 const CASES = [
   { id: 'splitWorker', label: 'Split: worker dies', gap: "the dead worker's step event waits out reclaimIdleMs (8 s)" },
   { id: 'single', label: 'Single process dies', gap: "the run's claim lapses (15 s after its last renewal), then boot recovery re-drives it" },
-  { id: 'splitApi', label: 'Split: API dies', gap: 'nothing picks the run up' },
+  { id: 'splitApi', label: 'Split: API dies', gap: 'the run is gone, so nothing picks it up' },
 ] as const;
 
 const short = (id?: string) => (id ? id.replace(/^call_/, 'call_') : '');
@@ -16,7 +16,24 @@ function lines(t: T, gapNote: string): Line[] {
   const out: Line[] = [];
   let paid = 0;
   let stepFailed = false;
+  let killed = false;
+  let lastSnap = '';
   for (const e of t.events as Ev[]) {
+    // The run's snapshot rows, polled by the harness. Only changes after a kill matter here:
+    // they show whether anything was left for recovery to pick up.
+    if (e.ev === 'snapshot_state') {
+      const rows = (e.rows as { s: string }[]).map((r) => r.s);
+      const desc = rows.length ? `${rows.length} row${rows.length > 1 ? 's' : ''}, ${[...new Set(rows)].join(', ')}` : 'none';
+      if (killed && desc !== lastSnap)
+        out.push({
+          ms: e.ms,
+          cls: rows.length ? undefined : 'kill',
+          what: rows.length ? <>Run's snapshot rows in Postgres: {desc}</> : <>Run's snapshot rows deleted. Nothing left for recovery.</>,
+        });
+      lastSnap = desc;
+      continue;
+    }
+    if (e.ev === 'kill') killed = true;
     // Successful step requests are noise, except the first one after a failure: that is the
     // step being picked up again.
     if (e.ev === 'proxy_req' && e.status === 200) {
@@ -86,6 +103,9 @@ function lines(t: T, gapNote: string): Line[] {
         break;
       case 'proc_start':
         out.push({ ms: e.ms, what: <>{e.proc} restarted</> });
+        break;
+      case 'proc_ready':
+        out.push({ ms: e.ms, what: <>{e.proc} answers again</> });
         break;
       case 'proxy_req':
         out.push({

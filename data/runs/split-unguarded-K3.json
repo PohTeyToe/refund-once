@@ -24,8 +24,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083215591,
-    "tEnd": 1797083270774,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088054864,
+    "tEnd": 1797088110030,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -34,7 +36,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 35,
+    "failedStepRequestSpanMs": 84,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 227,
+      "apiReadyAfterKillMs": 3897,
+      "rowsGoneAfterKillMs": 357,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -62,8 +73,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083270804,
-    "tEnd": 1797083325965,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088110052,
+    "tEnd": 1797088165195,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -72,7 +85,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 28,
+    "failedStepRequestSpanMs": 68,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 144,
+      "apiReadyAfterKillMs": 3539,
+      "rowsGoneAfterKillMs": 235,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -100,8 +122,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083326004,
-    "tEnd": 1797083381159,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088165209,
+    "tEnd": 1797088220373,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -110,7 +134,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 32,
+    "failedStepRequestSpanMs": 67,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 136,
+      "apiReadyAfterKillMs": 3218,
+      "rowsGoneAfterKillMs": 237,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -138,8 +171,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083381192,
-    "tEnd": 1797083436340,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088220393,
+    "tEnd": 1797088275498,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -148,7 +183,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 29,
+    "failedStepRequestSpanMs": 67,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 121,
+      "apiReadyAfterKillMs": 3397,
+      "rowsGoneAfterKillMs": 214,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -176,8 +220,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083436439,
-    "tEnd": 1797083491556,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088275505,
+    "tEnd": 1797088330657,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -186,7 +232,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 81,
+    "failedStepRequestSpanMs": 26,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 51,
+      "apiReadyAfterKillMs": 1575,
+      "rowsGoneAfterKillMs": 126,
+      "snapshotAtKill": "running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -214,8 +269,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083491631,
-    "tEnd": 1797083546827,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088330664,
+    "tEnd": 1797088385793,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -224,7 +281,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 76,
+    "failedStepRequestSpanMs": 26,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 48,
+      "apiReadyAfterKillMs": 1506,
+      "rowsGoneAfterKillMs": 140,
+      "snapshotAtKill": "running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -252,8 +318,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083546930,
-    "tEnd": 1797083601931,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088385807,
+    "tEnd": 1797088440962,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -262,7 +330,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 71,
+    "failedStepRequestSpanMs": 50,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 112,
+      "apiReadyAfterKillMs": 3136,
+      "rowsGoneAfterKillMs": 233,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -290,8 +367,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083602009,
-    "tEnd": 1797083657027,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088440976,
+    "tEnd": 1797088496175,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -300,7 +379,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 60,
+    "failedStepRequestSpanMs": 61,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 131,
+      "apiReadyAfterKillMs": 3699,
+      "rowsGoneAfterKillMs": 213,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -328,8 +416,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083657104,
-    "tEnd": 1797083712236,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088496194,
+    "tEnd": 1797088551388,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -338,7 +428,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 86,
+    "failedStepRequestSpanMs": 71,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 161,
+      "apiReadyAfterKillMs": 3709,
+      "rowsGoneAfterKillMs": 211,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -366,8 +465,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083712310,
-    "tEnd": 1797083767419,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088551401,
+    "tEnd": 1797088606517,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -376,7 +477,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 53,
+    "failedStepRequestSpanMs": 55,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 107,
+      "apiReadyAfterKillMs": 3441,
+      "rowsGoneAfterKillMs": 171,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -404,8 +514,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083767486,
-    "tEnd": 1797083822609,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088606533,
+    "tEnd": 1797088661665,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -414,7 +526,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 53,
+    "failedStepRequestSpanMs": 51,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 143,
+      "apiReadyAfterKillMs": 3736,
+      "rowsGoneAfterKillMs": 289,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -442,8 +563,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083822682,
-    "tEnd": 1797083877805,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088661692,
+    "tEnd": 1797088716915,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -452,7 +575,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 52,
+    "failedStepRequestSpanMs": 67,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 123,
+      "apiReadyAfterKillMs": 3710,
+      "rowsGoneAfterKillMs": 202,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -480,8 +612,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083877879,
-    "tEnd": 1797083933015,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088716931,
+    "tEnd": 1797088772133,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -490,7 +624,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 60,
+    "failedStepRequestSpanMs": 65,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 134,
+      "apiReadyAfterKillMs": 3571,
+      "rowsGoneAfterKillMs": 249,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -518,8 +661,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083933083,
-    "tEnd": 1797083988097,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088772170,
+    "tEnd": 1797088827337,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -528,7 +673,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 60,
+    "failedStepRequestSpanMs": 78,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 151,
+      "apiReadyAfterKillMs": 4482,
+      "rowsGoneAfterKillMs": 288,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -556,8 +710,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083988125,
-    "tEnd": 1797084043258,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088827370,
+    "tEnd": 1797088882593,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -566,7 +722,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 24,
+    "failedStepRequestSpanMs": 73,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 144,
+      "apiReadyAfterKillMs": 4471,
+      "rowsGoneAfterKillMs": 242,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -594,8 +759,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797084043286,
-    "tEnd": 1797084098422,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088882617,
+    "tEnd": 1797088937731,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -604,7 +771,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 26,
+    "failedStepRequestSpanMs": 78,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 166,
+      "apiReadyAfterKillMs": 4655,
+      "rowsGoneAfterKillMs": 304,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -632,8 +808,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797084098450,
-    "tEnd": 1797084153586,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088937741,
+    "tEnd": 1797088992929,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -642,7 +820,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 25,
+    "failedStepRequestSpanMs": 37,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 78,
+      "apiReadyAfterKillMs": 2558,
+      "rowsGoneAfterKillMs": 110,
+      "snapshotAtKill": "running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -670,8 +857,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797084153614,
-    "tEnd": 1797084208761,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797088992935,
+    "tEnd": 1797089047945,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -680,7 +869,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 25,
+    "failedStepRequestSpanMs": 26,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 56,
+      "apiReadyAfterKillMs": 1581,
+      "rowsGoneAfterKillMs": 169,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -708,8 +906,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797084208790,
-    "tEnd": 1797084263794,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797089047964,
+    "tEnd": 1797089103106,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -718,7 +918,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 24,
+    "failedStepRequestSpanMs": 72,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 153,
+      "apiReadyAfterKillMs": 3578,
+      "rowsGoneAfterKillMs": 302,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -746,8 +955,10 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797084263862,
-    "tEnd": 1797084318945,
+    "strayRecords": 0,
+    "ledgerRows": [],
+    "t0": 1797089103123,
+    "tEnd": 1797089158212,
     "stack": "split-unguarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -756,7 +967,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 50,
+    "failedStepRequestSpanMs": 63,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 160,
+      "apiReadyAfterKillMs": 3549,
+      "rowsGoneAfterKillMs": 298,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   }
 ]

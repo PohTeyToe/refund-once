@@ -25,48 +25,17 @@
   },
   "statusLines": [
     {
-      "point": "K1",
-      "config": "single",
-      "what": "Recovered. After the restart, issue_refund ran again with the same tool call id. Nothing had been paid before the kill, so one refund.",
-      "where": "durable agent recovery on boot, recovery.durableAgents: 'auto'",
-      "issue": null,
-      "relation": "Expected behaviour",
-      "evidence": [
-        "data/raw/single-unguarded-K0K1",
-        "data/raw/single-guarded-K0K1"
-      ]
-    },
-    {
-      "point": "K2",
-      "config": "single",
-      "what": "Paid twice when unguarded. Recovery replays issue_refund from the last snapshot with the same tool call id, and the first refund was never recorded as a result.",
-      "where": "durable agent recovery replays a tool call whose result is not in the snapshot",
-      "issue": "25780",
-      "relation": "Matches the open design question. Documented under 'Make tools safe to repeat'.",
-      "evidence": [
-        "data/raw/single-unguarded-K2",
-        "data/raw/single-guarded-K2"
-      ]
-    },
-    {
-      "point": "K2W",
-      "config": "split",
-      "what": "Paid twice when unguarded. The API finished issue_refund, but the worker that sent the step died before it got the answer. Another worker reclaimed the event after reclaimIdleMs and the API ran the tool again, same tool call id.",
-      "where": "RedisStreamsPubSub reclaim, then step execution over MASTRA_STEP_EXECUTION_URL",
-      "issue": "25780",
-      "relation": "Matches. The docs list this case ('an evented worker stops before it publishes the tool's result').",
-      "evidence": [
-        "data/raw/split-unguarded-K0K2W",
-        "data/raw/split-guarded-K0K2W"
-      ]
-    },
-    {
       "point": "K1, K2, K3",
       "config": "split",
-      "what": "Run dropped when the API dies mid-step. The workers retried the step back to back while the API was still restarting, then gave up. No run state was left for recovery. At K2 and K3 the customer was refunded and never told.",
-      "where": "consumer-group nack() with 0 ms backoff, then the evented run fails",
+      "kind": "new",
+      "what": "Run dropped when the API dies mid-step, with recovery.durableAgents: 'auto' on. The event was delivered again, as the docs say, but every attempt landed while the API was still down. After the third, the run failed and its snapshot rows were deleted, so the restarted API found nothing to re-drive. At K2 and K3 the customer was refunded and never told.",
+      "where": "WorkflowEventProcessor in @mastra/core: MAX_DELIVERY_ATTEMPTS = 3, a static, retried with no delay; then the run fails",
+      "docs": [
+        "apiUnavailable",
+        "apiCrashLimitation"
+      ],
       "issue": "33137",
-      "relation": "Same root cause as the open issue, which covers a 150 ms blip. A crash is the harder case: no backoff that short covers a process restart. Write-up: findings/split-api-crash-drops-run.md",
+      "relation": "Not what the docs describe: the run doesn't stay running, so 'auto' has nothing to pick up. Shares its root cause (retries with no delay) with the open issue, which reports a 150 ms blip on a one-step workflow. Write-up: findings/split-api-crash-drops-run.md",
       "evidence": [
         "data/raw/split-unguarded-K1",
         "data/raw/split-guarded-K1",
@@ -77,54 +46,114 @@
       ]
     },
     {
-      "point": "K3",
-      "config": "single",
-      "what": "Recovered with one refund. The refund result was in the snapshot, so recovery went straight to the reply.",
-      "where": "durable agent recovery on boot",
-      "issue": null,
-      "relation": "Expected behaviour",
-      "evidence": [
-        "data/raw/single-unguarded-K3",
-        "data/raw/single-guarded-K3"
-      ]
-    },
-    {
       "point": "K4",
       "config": "split",
+      "kind": "known",
       "what": "Failed on a 150 ms 503 window whenever all three step attempts landed inside it, and got through whenever one landed after it. The guard plays no part here; its ledger writes make the tool a few ms slower, so more of the guarded runs' retries fell after the window (an inference from the timestamps).",
-      "where": "consumer-group nack() with 0 ms backoff",
+      "where": "the same three attempts with no delay",
+      "docs": [
+        "apiUnavailable"
+      ],
       "issue": "33137",
       "relation": "Reproduces the open issue inside an agent run, not only a one-step workflow.",
       "evidence": [
         "data/raw/split-unguarded-K4",
         "data/raw/split-guarded-K4"
       ]
+    },
+    {
+      "point": "K2",
+      "config": "single",
+      "kind": "documented",
+      "what": "Paid twice when unguarded, as the docs say it will be. Recovery re-ran issue_refund from the last snapshot with the same tool call id. With the documented key it was refunded once.",
+      "where": "durable agent recovery on boot, recovery.durableAgents: 'auto'",
+      "docs": [
+        "replaySnapshot",
+        "idempotencyKey"
+      ],
+      "issue": "25780",
+      "relation": "The open issue asks whether recovery should re-run such a call at all.",
+      "evidence": [
+        "data/raw/single-unguarded-K2",
+        "data/raw/single-guarded-K2"
+      ]
+    },
+    {
+      "point": "K2W",
+      "config": "split",
+      "kind": "documented",
+      "what": "Paid twice when unguarded, as documented. The API finished issue_refund, but the worker that sent the step died before it got the answer. Another worker reclaimed the event after reclaimIdleMs and the API ran the tool again with the same tool call id.",
+      "where": "RedisStreamsPubSub reclaim, then step execution over MASTRA_STEP_EXECUTION_URL",
+      "docs": [
+        "replayWorker",
+        "idempotencyKey"
+      ],
+      "issue": "25780",
+      "relation": "",
+      "evidence": [
+        "data/raw/split-unguarded-K0K2W",
+        "data/raw/split-guarded-K0K2W"
+      ]
+    },
+    {
+      "point": "K1",
+      "config": "single",
+      "kind": "expected",
+      "what": "Recovered. After the restart, issue_refund ran again with the same tool call id. Nothing had been paid before the kill, so one refund.",
+      "where": "durable agent recovery on boot, recovery.durableAgents: 'auto'",
+      "docs": [
+        "replaySnapshot"
+      ],
+      "issue": null,
+      "relation": "",
+      "evidence": [
+        "data/raw/single-unguarded-K0K1",
+        "data/raw/single-guarded-K0K1"
+      ]
+    },
+    {
+      "point": "K3",
+      "config": "single",
+      "kind": "expected",
+      "what": "Recovered with one refund. The refund result was in the snapshot, so recovery went straight to the reply.",
+      "where": "durable agent recovery on boot",
+      "docs": [],
+      "issue": null,
+      "relation": "",
+      "evidence": [
+        "data/raw/single-unguarded-K3",
+        "data/raw/single-guarded-K3"
+      ]
     }
   ],
   "ship": [
     {
-      "policy": "Reuse a committed terminal result instead of running the tool again",
-      "guard": "Ledger row marked done with the result after the payment. On replay, return it.",
-      "evidence": "reuse",
-      "framework": "Record the tool result keyed by run id and tool call id before acknowledging the step, and check it before execute(). The runs show the tool call id is stable across both replay paths, so the key holds."
+      "policy": "Pass the tool call id as the payment idempotency key",
+      "source": "docs",
+      "guard": "Key refund:<order id>:<tool call id>, sent to the mock payment service, which returns the first refund for a key it has seen, like Stripe.",
+      "evidence": "replayed",
+      "framework": "Already documented. Nothing to add."
     },
     {
-      "policy": "Reattach to an existing durable external operation",
-      "guard": "Ledger row started but not done: ask the payment service by idempotency key and return what it already did.",
+      "policy": "Reuse a committed result instead of running the tool again",
+      "source": "near-docs",
+      "guard": "Ledger row in Postgres, marked done with the result after the payment. On replay, return it without calling the service.",
+      "evidence": "reuse",
+      "framework": "Close to the docs' advice for services without idempotency keys (record the key together with the change). In the framework: record the result by run id and tool call id before acking the step, and check it before execute()."
+    },
+    {
+      "policy": "Reconcile a started call by asking the service",
+      "source": "issue",
+      "guard": "Ledger row started but not done: look the refund up by key and return it, instead of paying again.",
       "evidence": "reconciled",
       "framework": "An optional reconcile(toolCallId, input) hook on createTool, called instead of execute() when a started call has no committed result."
     },
     {
-      "policy": "Re-run an interrupted call only when the tool declares it safe",
-      "guard": "lookup_order is read only and simply re-runs. issue_refund is not declared safe, so it never re-runs blind.",
-      "evidence": null,
-      "framework": "A recovery: 'replay-safe' declaration on createTool. Default stays as today, opt-in as the issue asks."
-    },
-    {
-      "policy": "Otherwise return an interrupted outcome to the model",
-      "guard": "If the payment service can't settle it, the tool returns 'refund outcome unknown' and the model tells the customer a person will check.",
+      "policy": "Hand an unknowable outcome to the model",
+      "source": "issue",
+      "guard": "If the service can't be reached to settle it, the tool returns 'refund outcome unknown' and the model tells the customer a person will check.",
       "evidence": "unknown",
-      "framework": "A typed interrupted result the model sees, with whatever output was committed. Cost: someone has to resolve it. The bench never hit this path because the mock payment service never went down."
+      "framework": "A typed interrupted result the model sees. Cost: someone has to resolve it. Never exercised here, because the mock payment service never went down."
     }
   ],
   "notes": [
@@ -136,7 +165,7 @@
     },
     {
       "title": "In the documented split setup the API runs the tools, not the worker",
-      "body": "With MASTRA_STEP_EXECUTION_URL set, as the Workers Docker Compose example does, every agent step (model call and tools) ran in the API process. The workers only pulled events and called the API. I planned to kill workers mid-tool and found no tool running on them. The Workers page says it; the 'Evented agent worker takeover' section of the Redis Streams page reads as if the worker runs the step.",
+      "body": "With MASTRA_STEP_EXECUTION_URL set, as the Workers Docker Compose example does, every agent step (model call and tools) ran in the API process. The workers only pulled events and called the API. I planned to kill workers mid-tool and found no tool running on them. The Durable agents page puts the worker case this way: \"Another worker reclaims the step and runs the tool again.\" In this setup the reclaiming worker sends the step to the API, and the API runs the tool.",
       "version": "@mastra/core 1.89.0, @mastra/redis-streams 0.10.0",
       "filed": "Docs note, not filed"
     },
@@ -158,5 +187,38 @@
       "version": "mastra 1.43.0, @mastra/deployer-vercel 1.2.48",
       "filed": "Not filed (cosmetic)"
     }
-  ]
+  ],
+  "docsTag": "@mastra/core@1.89.0",
+  "docs": {
+    "replaySnapshot": {
+      "quote": "Any tool call whose result isn't in that snapshot runs again.",
+      "page": "Durable agents, Crash recovery",
+      "url": "https://mastra.ai/docs/harness/durable-agents#crash-recovery"
+    },
+    "replayWorker": {
+      "quote": "Another worker reclaims the step and runs the tool again.",
+      "page": "Durable agents, Make tools safe to repeat",
+      "url": "https://mastra.ai/docs/harness/durable-agents#make-tools-safe-to-repeat"
+    },
+    "idempotencyKey": {
+      "quote": "This tool refunds a Stripe payment and sends the tool call ID as Stripe's idempotency key. When the tool runs again for the same call, Stripe returns the first refund instead of creating a second one.",
+      "page": "Durable agents, Use the tool call ID as an idempotency key",
+      "url": "https://mastra.ai/docs/harness/durable-agents#use-the-tool-call-id-as-an-idempotency-key"
+    },
+    "sameId": {
+      "quote": "Mastra saves the model's response before it runs any tool in that response, so a tool that runs again for the same call receives the same `toolCallId`.",
+      "page": "Durable agents, Use the tool call ID as an idempotency key",
+      "url": "https://mastra.ai/docs/harness/durable-agents#use-the-tool-call-id-as-an-idempotency-key"
+    },
+    "apiUnavailable": {
+      "quote": "When the API is unavailable, a failed step-execution request causes the event to be delivered again.",
+      "page": "Workers, Crash recovery",
+      "url": "https://mastra.ai/docs/deployment/workers#crash-recovery"
+    },
+    "apiCrashLimitation": {
+      "quote": "A crash during workflow-step execution leaves the run in `running` status without an automatic retry. For durable agents, configure `recovery.durableAgents: 'auto'` so a server restart automatically re-drives orphaned runs.",
+      "page": "Workers, Known limitations",
+      "url": "https://mastra.ai/docs/deployment/workers#known-limitations"
+    }
+  }
 }

@@ -28,6 +28,7 @@ export type Cell = {
   blip: { allThree503: number; allThree503Dropped: number; fewer503: number; fewer503Finished: number };
   failedStepRequestsMedian: number | null;
   failedStepRequestSpanMsMax: number;
+  apiCrash: Record<string, any> | null;
   runTags: string[];
 };
 
@@ -45,7 +46,7 @@ export type Timeline = {
   ledgerRows: Record<string, any>[];
 };
 
-export const results = resultsJson as unknown as { meta: Record<string, any>; cells: Cell[] };
+export const results = resultsJson as unknown as { meta: Record<string, any>; cells: Cell[]; variants: (Cell & { stack: string })[] };
 export const headline = headlineJson as Record<string, any>;
 export const timelines = timelinesJson as unknown as Record<string, { unguarded: Timeline; guarded: Timeline }>;
 export const versions = versionsJson;
@@ -69,4 +70,4 @@ export const COLS = [
   { config: 'split', arm: 'guarded', label: 'Split workers, guarded' },
 ] as const;
 
-export const fmtSec = (s: number | null) => (s == null ? 'n/a' : `${s.toFixed(1)} s`);
+export const fmtSec = (s: number | null) => (s == null ? 'n/a' : `${s.toFixed(1)}\u00a0s`);

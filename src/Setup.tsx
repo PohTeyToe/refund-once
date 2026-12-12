@@ -8,7 +8,9 @@ export function Setup() {
         <code>PostgresStore</code>, and <code>recovery.durableAgents: 'auto'</code> so a restart re-drives the run.{' '}
         <strong>Split workers</strong>, drawn below: the API with <code>MASTRA_WORKERS=false</code>, two workers with{' '}
         <code>MASTRA_WORKERS=orchestration</code> and <code>MASTRA_STEP_EXECUTION_URL</code>, as in the docs' Docker
-        Compose example. A harness restarts any killed process after 300 ms, like a restart policy would.
+        Compose example, evented engine, the same <code>PostgresStore</code> and the same{' '}
+        <code>recovery.durableAgents: 'auto'</code>. A harness restarts any killed process after 300 ms, like a restart
+        policy would.
       </p>
 
       <div className="flow" aria-label="Split config diagram">

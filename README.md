@@ -2,23 +2,31 @@
 
 A crash test for a Mastra agent's side effects. A small refund agent built on Mastra 1.89.0, run on
 Postgres and Redis Streams in two configs from the Mastra docs, with a process killed on purpose at
-set points in every run. Code counts the refunds the mock payment service paid. Then the same runs
-with a userland guard. Built by Abdallah Safi ([github.com/PohTeyToe](https://github.com/PohTeyToe)).
+set points in every run. Code counts the refunds the mock payment service paid. Each case runs twice:
+with no idempotency key (on purpose, to put a number on skipping the docs' advice) and with the
+documented key plus a ledger. Built by Abdallah Safi ([github.com/PohTeyToe](https://github.com/PohTeyToe)).
 Not affiliated with Mastra; self-hosted open source only, nothing on Mastra Platform.
 
 ## What it found (332 runs, 2026-12-12)
 
-- **K2, single process** (dies after the payment answered 200, before the tool returned): recovery
-  replays `issue_refund` with the same tool call id. 20 of 20 runs paid twice unguarded; 20 of 20
-  refunded once guarded.
-- **K2, split workers, the worker dies**: the API had already run the tool; the reclaimed event made
-  it run again. 20 of 20 paid twice unguarded; 20 of 20 once guarded.
-- **K1 to K3, split workers, the API dies**: the workers retry the step back to back while the API
-  restarts, then the run fails with nothing left to recover. 120 of 120 dropped, 80 of them after
-  the refund was paid (the customer is never told). Same root cause as open issue #33137.
-- **K4** (API answers 503 for 150 ms): a run fails exactly when all three retries land in the window.
+- **Not what the docs describe. K1 to K3, split workers, the API dies mid-step**, with
+  `recovery.durableAgents: 'auto'` on. The docs say the failed step is delivered again, and that an
+  API crash leaves the run `running` for `'auto'` to re-drive. Here the three delivery attempts all
+  failed within 227 ms of the kill, the run failed, and its snapshot rows were gone within 357 ms,
+  before the API was back (1.5 s at the earliest). 120 of 120 dropped, 80 of them after the refund
+  was paid (the customer is never told). The cap is `WorkflowEventProcessor.MAX_DELIVERY_ATTEMPTS = 3`
+  in core; raising the pubsub's `maxDeliveryAttempts` to 20 changed nothing (20 of 20 dropped). Same
+  root cause as open issue #33137. Write-up: `findings/split-api-crash-drops-run.md`.
+- **Known. K4** (API answers 503 for 150 ms): a run fails exactly when all three attempts land in the
+  window (#33137).
+- **Documented. K2, single process, and K2 with the split worker dying**: recovery or a reclaimed
+  event re-runs `issue_refund` with the same tool call id, as the durable agents docs say
+  ("Any tool call whose result isn't in that snapshot runs again."). With no key, 40 of 40 paid twice;
+  with the documented key plus a ledger, 40 of 40 refunded once. The ledger answered first in every
+  replay (20 reuse, 20 reconcile by key), so the key alone is not measured separately.
 
-Details, timelines and the triage against open issues are on the page and in `findings/`.
+Details, timelines, the docs quotes and the triage against open issues are on the page and in
+`findings/`. `REVIEW.md` lists what changed after review.
 
 ## Layout
 
@@ -31,8 +39,9 @@ Details, timelines and the triage against open issues are on the page and in `fi
 | `bench/src/mastra/` | The bench's Mastra config (single or split, picked by env) |
 | `bench/src/vercel/` | The same agent with `VercelDeployer` (scripted model, no key, no database) |
 | `bench/payments/` | The mock store and payment service |
-| `bench/harness/` | The harness (`run.ts`), the analysis (`analyze.ts`), a local server for the Vercel build |
-| `bench/docker-compose.yml`, `bench/scripts/run-all.sh` | Postgres and Redis per stack; runs all 16 stacks side by side |
+| `bench/harness/` | The harness (`run.ts`), run attribution (`attribution.ts`), the analysis (`analyze.ts`), a local server for the Vercel build |
+| `bench/test/`, `tests/` | Tests: run attribution and the mock store (`cd bench && npm test`); the Try it stream reader (`npm test`) |
+| `bench/docker-compose.yml`, `bench/scripts/` | Postgres and Redis per stack; `run-all.sh` runs all 16 stacks side by side, `rerun-api-crash.sh` the review-round rerun |
 
 ## Run the page
 
@@ -74,14 +83,15 @@ npx tsx harness/analyze.ts runs ../data
 - Real: the Mastra packages, Postgres, Redis Streams, the processes, the kills, every log line and
   count.
 - Mock: the store, its six orders and customers, the amounts, the payment service (`orders.json` is
-  flagged `mock: true`, and the page says so). The model is scripted (`MockLanguageModelV2`), so
-  every failure is the platform's.
+  flagged `mock: true`, and the page says so). The payment mock allows a second full refund of the
+  same order, which a real card processor would refuse. The model is scripted
+  (`MockLanguageModelV2`), which takes provider variability out of the numbers.
 
 ## Cut from the brief, and why
 
-- **Real-model runs (about 10 through Mastra's model router with Gemini).** The only model key
-  available answered HTTP 402 (prepaid credits used up). No new paid account was opened. The page
-  says so.
+- **Real-model runs (about 10 through Mastra's model router with Gemini).** Not done; every number
+  uses the scripted model. The only model key available answered HTTP 402 (prepaid credits used up),
+  and no new paid account was opened.
 - **Postgres or Redis restarted mid-run (stretch).** Not run; the main set took the time.
 - **A core branch for #25780 (stretch).** Not built. The page maps the userland guard onto the
   proposed policy instead.

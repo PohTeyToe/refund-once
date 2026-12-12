@@ -35,6 +35,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": null
   },
   {
@@ -73,6 +74,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": null
   },
   {
@@ -111,6 +113,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": null
   },
   {
@@ -149,6 +152,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -187,6 +191,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -225,6 +230,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -263,6 +269,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -301,6 +308,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -339,6 +347,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -377,6 +386,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -415,6 +425,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -453,6 +464,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -491,6 +503,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -529,6 +542,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -567,6 +581,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -605,6 +620,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -643,6 +659,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -681,6 +698,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -719,6 +737,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -757,6 +776,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -795,6 +815,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -833,6 +854,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   },
   {
@@ -871,6 +893,7 @@
     },
     "failedStepRequests": 0,
     "failedStepRequestSpanMs": 0,
+    "apiCrash": null,
     "clientStreamError": "terminated"
   }
 ]

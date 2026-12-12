@@ -24,8 +24,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083207241,
-    "tEnd": 1797083262270,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1043",
+        "tool_call_id": "call_2eb18677-23e",
+        "idem_key": "refund:A-1043:call_2eb18677-23e",
+        "amount_cents": 8900,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_2b01be73-9",
+          "amountCents": 8900
+        },
+        "started_ms": "1797088055343",
+        "done_ms": "1797088055354"
+      }
+    ],
+    "t0": 1797088053339,
+    "tEnd": 1797088108498,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -34,7 +51,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 55,
+    "failedStepRequestSpanMs": 88,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 175,
+      "apiReadyAfterKillMs": 3864,
+      "rowsGoneAfterKillMs": 280,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -62,8 +88,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083262303,
-    "tEnd": 1797083317471,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1044",
+        "tool_call_id": "call_4db305e9-d63",
+        "idem_key": "refund:A-1044:call_4db305e9-d63",
+        "amount_cents": 3200,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_e6c551ec-e",
+          "amountCents": 3200
+        },
+        "started_ms": "1797088110185",
+        "done_ms": "1797088110199"
+      }
+    ],
+    "t0": 1797088108526,
+    "tEnd": 1797088163717,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -72,7 +115,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 28,
+    "failedStepRequestSpanMs": 88,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 146,
+      "apiReadyAfterKillMs": 3768,
+      "rowsGoneAfterKillMs": 299,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -100,8 +152,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083317503,
-    "tEnd": 1797083372666,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1045",
+        "tool_call_id": "call_45bd32e2-8b9",
+        "idem_key": "refund:A-1045:call_45bd32e2-8b9",
+        "amount_cents": 5500,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_b39abfbd-8",
+          "amountCents": 5500
+        },
+        "started_ms": "1797088165379",
+        "done_ms": "1797088165388"
+      }
+    ],
+    "t0": 1797088163738,
+    "tEnd": 1797088218861,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -110,7 +179,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 26,
+    "failedStepRequestSpanMs": 70,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 132,
+      "apiReadyAfterKillMs": 3268,
+      "rowsGoneAfterKillMs": 190,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -138,8 +216,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083372704,
-    "tEnd": 1797083427855,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1046",
+        "tool_call_id": "call_364a9d3f-071",
+        "idem_key": "refund:A-1046:call_364a9d3f-071",
+        "amount_cents": 2800,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_38a8c74f-9",
+          "amountCents": 2800
+        },
+        "started_ms": "1797088220612",
+        "done_ms": "1797088220624"
+      }
+    ],
+    "t0": 1797088218884,
+    "tEnd": 1797088273936,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -148,7 +243,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 28,
+    "failedStepRequestSpanMs": 73,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 145,
+      "apiReadyAfterKillMs": 3475,
+      "rowsGoneAfterKillMs": 228,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -176,8 +280,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083427919,
-    "tEnd": 1797083482942,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1047",
+        "tool_call_id": "call_24151ad2-766",
+        "idem_key": "refund:A-1047:call_24151ad2-766",
+        "amount_cents": 12900,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_5013d433-2",
+          "amountCents": 12900
+        },
+        "started_ms": "1797088274613",
+        "done_ms": "1797088274617"
+      }
+    ],
+    "t0": 1797088273944,
+    "tEnd": 1797088329119,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -186,7 +307,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 59,
+    "failedStepRequestSpanMs": 44,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 76,
+      "apiReadyAfterKillMs": 1572,
+      "rowsGoneAfterKillMs": 144,
+      "snapshotAtKill": "running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -214,8 +344,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083483002,
-    "tEnd": 1797083538026,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1042",
+        "tool_call_id": "call_46c378aa-ee3",
+        "idem_key": "refund:A-1042:call_46c378aa-ee3",
+        "amount_cents": 6400,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_e1862ba5-e",
+          "amountCents": 6400
+        },
+        "started_ms": "1797088329795",
+        "done_ms": "1797088329799"
+      }
+    ],
+    "t0": 1797088329128,
+    "tEnd": 1797088384165,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -224,7 +371,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 60,
+    "failedStepRequestSpanMs": 30,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 60,
+      "apiReadyAfterKillMs": 1572,
+      "rowsGoneAfterKillMs": 162,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -252,8 +408,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083538102,
-    "tEnd": 1797083593179,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1043",
+        "tool_call_id": "call_cbe6d8f4-35c",
+        "idem_key": "refund:A-1043:call_cbe6d8f4-35c",
+        "amount_cents": 8900,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_8a375afd-a",
+          "amountCents": 8900
+        },
+        "started_ms": "1797088385736",
+        "done_ms": "1797088385745"
+      }
+    ],
+    "t0": 1797088384181,
+    "tEnd": 1797088439374,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -262,7 +435,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 80,
+    "failedStepRequestSpanMs": 62,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 134,
+      "apiReadyAfterKillMs": 3477,
+      "rowsGoneAfterKillMs": 219,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -290,8 +472,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083593258,
-    "tEnd": 1797083648321,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1044",
+        "tool_call_id": "call_d6032771-b80",
+        "idem_key": "refund:A-1044:call_d6032771-b80",
+        "amount_cents": 3200,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_adb7da52-3",
+          "amountCents": 3200
+        },
+        "started_ms": "1797088441086",
+        "done_ms": "1797088441100"
+      }
+    ],
+    "t0": 1797088439398,
+    "tEnd": 1797088494536,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -300,7 +499,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 66,
+    "failedStepRequestSpanMs": 62,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 133,
+      "apiReadyAfterKillMs": 3779,
+      "rowsGoneAfterKillMs": 272,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -328,8 +536,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083648394,
-    "tEnd": 1797083703565,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1045",
+        "tool_call_id": "call_113234d4-694",
+        "idem_key": "refund:A-1045:call_113234d4-694",
+        "amount_cents": 5500,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_8aa60eb6-1",
+          "amountCents": 5500
+        },
+        "started_ms": "1797088496478",
+        "done_ms": "1797088496489"
+      }
+    ],
+    "t0": 1797088494565,
+    "tEnd": 1797088549816,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -338,7 +563,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 60,
+    "failedStepRequestSpanMs": 73,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 136,
+      "apiReadyAfterKillMs": 3685,
+      "rowsGoneAfterKillMs": 188,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -366,8 +600,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083703627,
-    "tEnd": 1797083758747,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1046",
+        "tool_call_id": "call_8b8b2a67-dfe",
+        "idem_key": "refund:A-1046:call_8b8b2a67-dfe",
+        "amount_cents": 2800,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_280710dc-0",
+          "amountCents": 2800
+        },
+        "started_ms": "1797088551571",
+        "done_ms": "1797088551580"
+      }
+    ],
+    "t0": 1797088549839,
+    "tEnd": 1797088604996,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -376,7 +627,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 61,
+    "failedStepRequestSpanMs": 81,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 140,
+      "apiReadyAfterKillMs": 3861,
+      "rowsGoneAfterKillMs": 260,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -404,8 +664,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083758811,
-    "tEnd": 1797083813960,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1047",
+        "tool_call_id": "call_fd2f2513-095",
+        "idem_key": "refund:A-1047:call_fd2f2513-095",
+        "amount_cents": 12900,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_a57d3c5b-5",
+          "amountCents": 12900
+        },
+        "started_ms": "1797088606959",
+        "done_ms": "1797088606967"
+      }
+    ],
+    "t0": 1797088605013,
+    "tEnd": 1797088660175,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -414,7 +691,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 53,
+    "failedStepRequestSpanMs": 73,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 139,
+      "apiReadyAfterKillMs": 3736,
+      "rowsGoneAfterKillMs": 304,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -442,8 +728,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083814019,
-    "tEnd": 1797083869145,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1042",
+        "tool_call_id": "call_afe915bb-fd5",
+        "idem_key": "refund:A-1042:call_afe915bb-fd5",
+        "amount_cents": 6400,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_8acea2a6-9",
+          "amountCents": 6400
+        },
+        "started_ms": "1797088662003",
+        "done_ms": "1797088662012"
+      }
+    ],
+    "t0": 1797088660199,
+    "tEnd": 1797088715358,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -452,7 +755,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 60,
+    "failedStepRequestSpanMs": 61,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 184,
+      "apiReadyAfterKillMs": 3687,
+      "rowsGoneAfterKillMs": 288,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -480,8 +792,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083869208,
-    "tEnd": 1797083924329,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1043",
+        "tool_call_id": "call_2b1ac1b7-1a2",
+        "idem_key": "refund:A-1043:call_2b1ac1b7-1a2",
+        "amount_cents": 8900,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_fd343b8f-3",
+          "amountCents": 8900
+        },
+        "started_ms": "1797088717210",
+        "done_ms": "1797088717218"
+      }
+    ],
+    "t0": 1797088715377,
+    "tEnd": 1797088770487,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -490,7 +819,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 67,
+    "failedStepRequestSpanMs": 65,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 138,
+      "apiReadyAfterKillMs": 3824,
+      "rowsGoneAfterKillMs": 291,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -518,8 +856,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083924407,
-    "tEnd": 1797083979465,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1044",
+        "tool_call_id": "call_d2a9de37-6a5",
+        "idem_key": "refund:A-1044:call_d2a9de37-6a5",
+        "amount_cents": 3200,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_71a78d54-c",
+          "amountCents": 3200
+        },
+        "started_ms": "1797088772574",
+        "done_ms": "1797088772585"
+      }
+    ],
+    "t0": 1797088770523,
+    "tEnd": 1797088825680,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -528,7 +883,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 56,
+    "failedStepRequestSpanMs": 101,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 184,
+      "apiReadyAfterKillMs": 4277,
+      "rowsGoneAfterKillMs": 270,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -556,8 +920,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797083979493,
-    "tEnd": 1797084034630,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1045",
+        "tool_call_id": "call_47a1c761-6ff",
+        "idem_key": "refund:A-1045:call_47a1c761-6ff",
+        "amount_cents": 5500,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_72fb29c0-1",
+          "amountCents": 5500
+        },
+        "started_ms": "1797088827819",
+        "done_ms": "1797088827829"
+      }
+    ],
+    "t0": 1797088825703,
+    "tEnd": 1797088880991,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -566,7 +947,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 21,
+    "failedStepRequestSpanMs": 91,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 155,
+      "apiReadyAfterKillMs": 4706,
+      "rowsGoneAfterKillMs": 306,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -594,8 +984,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797084034658,
-    "tEnd": 1797084089798,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1046",
+        "tool_call_id": "call_5d54892a-d6f",
+        "idem_key": "refund:A-1046:call_5d54892a-d6f",
+        "amount_cents": 2800,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_ad52921a-5",
+          "amountCents": 2800
+        },
+        "started_ms": "1797088883184",
+        "done_ms": "1797088883195"
+      }
+    ],
+    "t0": 1797088881015,
+    "tEnd": 1797088936152,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -604,7 +1011,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 23,
+    "failedStepRequestSpanMs": 81,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 167,
+      "apiReadyAfterKillMs": 4858,
+      "rowsGoneAfterKillMs": 251,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -632,8 +1048,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797084089825,
-    "tEnd": 1797084144963,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1047",
+        "tool_call_id": "call_19278bde-136",
+        "idem_key": "refund:A-1047:call_19278bde-136",
+        "amount_cents": 12900,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_54ff60fb-8",
+          "amountCents": 12900
+        },
+        "started_ms": "1797088937242",
+        "done_ms": "1797088937248"
+      }
+    ],
+    "t0": 1797088936168,
+    "tEnd": 1797088991328,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -642,7 +1075,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 21,
+    "failedStepRequestSpanMs": 45,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 86,
+      "apiReadyAfterKillMs": 2628,
+      "rowsGoneAfterKillMs": 208,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -670,8 +1112,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797084144991,
-    "tEnd": 1797084200138,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1042",
+        "tool_call_id": "call_5b1c3039-9f7",
+        "idem_key": "refund:A-1042:call_5b1c3039-9f7",
+        "amount_cents": 6400,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_7e95aad2-7",
+          "amountCents": 6400
+        },
+        "started_ms": "1797088991976",
+        "done_ms": "1797088991980"
+      }
+    ],
+    "t0": 1797088991337,
+    "tEnd": 1797089046417,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -680,7 +1139,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 22,
+    "failedStepRequestSpanMs": 25,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 55,
+      "apiReadyAfterKillMs": 1622,
+      "rowsGoneAfterKillMs": 82,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -708,8 +1176,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797084200170,
-    "tEnd": 1797084255342,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1043",
+        "tool_call_id": "call_e708982d-648",
+        "idem_key": "refund:A-1043:call_e708982d-648",
+        "amount_cents": 8900,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_f11de62c-7",
+          "amountCents": 8900
+        },
+        "started_ms": "1797089048120",
+        "done_ms": "1797089048128"
+      }
+    ],
+    "t0": 1797089046437,
+    "tEnd": 1797089101604,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -718,7 +1203,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 25,
+    "failedStepRequestSpanMs": 60,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 141,
+      "apiReadyAfterKillMs": 3762,
+      "rowsGoneAfterKillMs": 193,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   },
   {
@@ -746,8 +1240,25 @@
     "secondsToFinish": null,
     "secondsToRecover": null,
     "leftoverSnapshots": 0,
-    "t0": 1797084255483,
-    "tEnd": 1797084310619,
+    "strayRecords": 0,
+    "ledgerRows": [
+      {
+        "order_id": "A-1044",
+        "tool_call_id": "call_d80e169b-d8a",
+        "idem_key": "refund:A-1044:call_d80e169b-d8a",
+        "amount_cents": 3200,
+        "state": "done",
+        "result": {
+          "status": "refunded",
+          "refundId": "re_4f6c5a00-5",
+          "amountCents": 3200
+        },
+        "started_ms": "1797089103435",
+        "done_ms": "1797089103447"
+      }
+    ],
+    "t0": 1797089101630,
+    "tEnd": 1797089156749,
     "stack": "split-guarded-K3",
     "guardEvents": {
       "reuse": 0,
@@ -756,7 +1267,16 @@
       "retrySameKey": 0
     },
     "failedStepRequests": 3,
-    "failedStepRequestSpanMs": 81,
+    "failedStepRequestSpanMs": 80,
+    "apiCrash": {
+      "failedRequests": 3,
+      "lastFailAfterKillMs": 133,
+      "apiReadyAfterKillMs": 3616,
+      "rowsGoneAfterKillMs": 200,
+      "snapshotAtKill": "running,running",
+      "snapshotAtApiReady": "none",
+      "snapshotAtEnd": "none"
+    },
     "clientStreamError": "terminated"
   }
 ]
