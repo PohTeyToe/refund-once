@@ -10,3 +10,4 @@ BRIEF.md
 !data/raw/**/*.log
 .playwright-cli/
 *.tsbuildinfo
+REVIEW.md

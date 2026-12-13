@@ -37,7 +37,7 @@ It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
   replay (20 reuse, 20 reconcile by key), so the key alone is not measured separately.
 
 Details, timelines, the docs quotes and the triage against open issues are on the page and in
-`findings/`. `REVIEW.md` lists what changed after review.
+`findings/`.
 
 ## Layout
 
