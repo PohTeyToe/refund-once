@@ -1380,6 +1380,7 @@ textarea:focus-visible {
   padding: 0;
   margin: 18px 0 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   max-width: var(--measure);
 }
@@ -1397,6 +1398,9 @@ textarea:focus-visible {
   font-size: 0.8rem;
   color: var(--green);
   padding-top: 3px;
+}
+.calls code {
+  overflow-wrap: anywhere;
 }
 .calls strong {
   color: var(--ink);
