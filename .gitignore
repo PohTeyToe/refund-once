@@ -11,3 +11,5 @@ BRIEF.md
 .playwright-cli/
 *.tsbuildinfo
 REVIEW.md
+PRODUCT.md
+ISSUE_DRAFT.md

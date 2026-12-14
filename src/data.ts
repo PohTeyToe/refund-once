@@ -4,6 +4,9 @@ import headlineJson from '../data/headline.json';
 import timelinesJson from '../data/timelines.json';
 import versionsJson from '../data/versions.json';
 import findingsJson from '../data/findings.json';
+import replaysJson from '../data/replays.json';
+import ordersJson from '../data/orders.json';
+import type { ReplayCell } from './replay';
 
 export type Cell = {
   config: 'single' | 'split';
@@ -51,6 +54,11 @@ export const headline = headlineJson as Record<string, any>;
 export const timelines = timelinesJson as unknown as Record<string, { unguarded: Timeline; guarded: Timeline }>;
 export const versions = versionsJson;
 export const findings = findingsJson as Record<string, any>;
+const replaysData = replaysJson as unknown as { apiReadyAfterKillMs: number[]; cells: Record<string, ReplayCell> };
+export const replays = replaysData.cells;
+/** When the restarted API answered again, per API-crash run, in ms after the kill. */
+export const apiReadyAfterKillMs = replaysData.apiReadyAfterKillMs;
+export const orders = ordersJson.orders;
 
 export const cell = (config: string, arm: string, point: string) =>
   results.cells.find((c) => c.config === config && c.arm === arm && c.point === point);
@@ -71,3 +79,4 @@ export const COLS = [
 ] as const;
 
 export const fmtSec = (s: number | null) => (s == null ? 'n/a' : `${s.toFixed(1)}\u00a0s`);
+

@@ -7,3 +7,5 @@ node_modules
 dist
 data/raw
 data/runs
+PRODUCT.md
+ISSUE_DRAFT.md

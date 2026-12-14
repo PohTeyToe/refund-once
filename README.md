@@ -18,6 +18,22 @@ curl -N -X POST https://refund-once-agent.vercel.app/api/agents/refundAgent/stre
 
 It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
 
+## The page
+
+The first screen is a crash replay. Pick the setup (one process or split workers), what fails (the
+API, a worker, or 150 ms of 503s), where it dies (K1, K2 or K3 on the track) and whether the
+idempotency key plus ledger is on. The page then replays one real logged run for that case,
+time-lapsed: payments, the SIGKILL, failed step requests, the Postgres snapshot rows, the restart and
+how it ends. The run shown is the first one in the case with its most common ending, and the page
+says how many runs ended that way (`data/replays.json`, built by `bench/harness/replays.ts` from the
+logs in `data/raw/`; `tests/replay.test.ts` checks every replay ends as its run record says).
+
+Below it, "Send your own refund request" posts the visitor's text to the deployed agent and lights the
+same six steps from the stream. The scripted model reads the order id from the text. An unknown id,
+or no id, gets a reply asking for the order number and no refund. The deployed copy also refuses a
+second refund of an order it already paid, for as long as its function instance keeps its in-memory
+store (`bench/src/agent/tools.ts`; the bench's store runs over HTTP and never takes that path).
+
 ## What it found (332 runs, 2026-12-12)
 
 - **Not what the docs describe. K1 to K3, split workers, the API dies mid-step**, with
@@ -50,8 +66,8 @@ Details, timelines, the docs quotes and the triage against open issues are on th
 | `bench/src/mastra/` | The bench's Mastra config (single or split, picked by env) |
 | `bench/src/vercel/` | The same agent with `VercelDeployer` (scripted model, no key, no database) |
 | `bench/payments/` | The mock store and payment service |
-| `bench/harness/` | The harness (`run.ts`), run attribution (`attribution.ts`), the analysis (`analyze.ts`), a local server for the Vercel build |
-| `bench/test/`, `tests/` | Tests: run attribution and the mock store (`cd bench && npm test`); the Try it stream reader (`npm test`) |
+| `bench/harness/` | The harness (`run.ts`), run attribution (`attribution.ts`), the analysis (`analyze.ts`), the replay picker (`replays.ts`, Node builtins only: `node bench/harness/replays.ts data`), a local server for the Vercel build |
+| `bench/test/`, `tests/` | Tests: run attribution and the mock store (`cd bench && npm test`); the live agent stream reader and the crash replays checked against the run records (`npm test`) |
 | `bench/docker-compose.yml`, `bench/scripts/` | Postgres and Redis per stack; `run-all.sh` runs all 16 stacks side by side, `rerun-api-crash.sh` the review-round rerun |
 
 ## Run the page
@@ -62,7 +78,7 @@ npm run build
 npm run preview        # http://localhost:7000
 ```
 
-`npm run dev` also serves on port 7000. The page makes no model calls. Its "call the deployed agent"
+`npm run dev` also serves on port 7000. The page makes no model calls. Its "Send to the live agent"
 button calls `https://refund-once-agent.vercel.app` (set `VITE_AGENT_URL` to point it elsewhere).
 
 ## Run the bench

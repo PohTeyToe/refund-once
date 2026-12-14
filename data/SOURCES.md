@@ -13,6 +13,7 @@ Everything the page shows comes from the files in this folder. Retrieved or gene
 | `runs/*.json` | The same run records, one file per stack | `bench/harness/analyze.ts` |
 | `results.json` | Scoreboard cells: counts, per-run refunds, recovery median and max, guard paths used, API-crash timings; the variant stack; the attribution check | `bench/harness/analyze.ts` |
 | `headline.json` | The first screen: split API crash totals and timings, and the K2 replay totals | `bench/harness/analyze.ts` |
+| `replays.json` | The first screen: one real run per scoreboard cell (the first with the cell's most common ending), its events from `raw/`, and how many runs in the cell ended that way | `bench/harness/replays.ts` (added 2026-12-13); `tests/replay.test.ts` replays each one and checks it against its run record |
 | `timelines.json` | The K2 timelines: one run of each case, events, payment log, ledger rows | `bench/harness/analyze.ts` |
 
 Stacks named `*-capture` are 6 extra guarded runs (single K2, split K2 worker, split K2 API) run

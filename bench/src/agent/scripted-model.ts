@@ -46,6 +46,22 @@ export function decide(prompt: Msg[]): Decision {
     return { kind: 'tool', toolName: 'lookup_order', input: { orderId } };
   }
   const order = results.get('lookup_order');
+  // Only the deployed copy can hit the next two branches: every bench order exists, and the
+  // bench's store runs over HTTP, where issue_refund never answers already_refunded.
+  if (!order?.found && !results.has('reply')) {
+    return {
+      kind: 'tool',
+      toolName: 'reply',
+      input: {
+        orderId,
+        message:
+          orderId === 'unknown'
+            ? 'Which order is this about? Send the order number, like A-1045.'
+            : `I couldn't find order ${orderId}. Could you check the order number?`,
+      },
+    };
+  }
+  if (!order?.found) return { kind: 'text', text: `Order ${orderId} not found. No refund.` };
   if (!results.has('issue_refund')) {
     return {
       kind: 'tool',
@@ -58,12 +74,19 @@ export function decide(prompt: Msg[]): Decision {
     const message =
       refund?.status === 'refunded'
         ? `Your refund of ${dollars(refund.amountCents)} for order ${orderId} is on its way. Refund id ${refund.refundId}.`
-        : `We started a refund for order ${orderId} but could not confirm it went through. A person will check and write back today. You will not be charged twice.`;
+        : refund?.status === 'already_refunded'
+          ? `Order ${orderId} was already refunded (${dollars(refund.amountCents)}, refund id ${refund.refundId}). Nothing more was paid.`
+          : `We started a refund for order ${orderId} but could not confirm it went through. A person will check and write back today. You will not be charged twice.`;
     return { kind: 'tool', toolName: 'reply', input: { orderId, message } };
   }
   return {
     kind: 'text',
-    text: refund?.status === 'refunded' ? `Refunded order ${orderId}.` : `Refund for order ${orderId} needs a person: outcome unknown.`,
+    text:
+      refund?.status === 'refunded'
+        ? `Refunded order ${orderId}.`
+        : refund?.status === 'already_refunded'
+          ? `Order ${orderId} was already refunded. Paid nothing.`
+          : `Refund for order ${orderId} needs a person: outcome unknown.`,
   };
 }
 

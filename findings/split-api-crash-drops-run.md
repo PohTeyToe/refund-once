@@ -71,9 +71,9 @@ API after that.
 
 The docs describe two things that would each have saved these runs: the failed step is delivered
 again once the API is back, or the run stays `running` so `recovery.durableAgents: 'auto'` re-drives
-it on boot. The backoff proposed in #33137 (1 s, 2 s, 4 s) would have covered every restart measured
-here: the slowest API restart answered again 4.9 s after the kill. A restart slower than the whole backoff
-would still lose the run, so the sturdier fix is the second one: when a step fails because the API
+it on boot. The exponential backoff proposed in #33137 keeps the three attempts, so the last one lands
+about 3 s after the first (1 s, then 2 s). The restarted API answered within 3 s of the kill in only 26 of
+the 120 runs here; the slowest took 4.9 s. So the sturdier fix is the second one: when a step fails because the API
 can't be reached, leave the run `running` instead of failing it.
 
 Separately, once the run is retried, the tool step runs again. That is the documented at-least-once

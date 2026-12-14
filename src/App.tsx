@@ -1,7 +1,8 @@
-import { cell, findings, fmtSec, headline, results, versions } from './data';
+import { apiReadyAfterKillMs, cell, findings, fmtSec, headline, results, versions } from './data';
 import { Scoreboard } from './Scoreboard';
 import { TimelineSection } from './Timeline';
-import { TryIt } from './TryIt';
+import { LiveAgent } from './LiveAgent';
+import { Hero } from './Hero';
 import { Setup } from './Setup';
 
 const REPO = 'https://github.com/PohTeyToe/refund-once';
@@ -178,6 +179,9 @@ function Ship() {
   const sameId = results.cells.reduce((n, c) => n + c.sameToolCallIdOnReplay, 0);
   const ranTwice = results.cells.reduce((n, c) => n + c.refundToolRanTwice, 0);
   const a = headline.apiCrash;
+  // With three attempts, a 1 s then 2 s backoff puts the last attempt about 3 s after the first.
+  const ready = apiReadyAfterKillMs;
+  const inBackoff = ready.filter((ms) => ms <= 3000).length;
   const evidence = (e: string) => {
     if (e === 'replayed')
       return (
@@ -229,9 +233,10 @@ function Ship() {
       </table>
       <p className="prose" style={{ marginTop: 22 }}>
         No guard inside the tool fixes the split-setup API crash, because the run is gone before anyone can tell the
-        customer. The backoff proposed in {issueLink('33137')} (1 s, 2 s, 4 s) would have covered every restart here:
-        the slowest answered again {fmtSec(a.apiReadyAfterKillMsMax / 1000)} after the kill. A restart slower than
-        the whole backoff would still lose the run. What would cover both: when a step fails because the API can't be
+        customer. The exponential backoff proposed in {issueLink('33137')} keeps three attempts, so the last one lands
+        about 3 s after the first (1 s, then 2 s). The restarted API answered within 3 s of the kill in only{' '}
+        {inBackoff} of {ready.length} runs here; the slowest took {fmtSec(a.apiReadyAfterKillMsMax / 1000)}. What would
+        cover every restart: when a step fails because the API can't be
         reached, leave the run <code>running</code> instead of failing it, so <code>recovery.durableAgents: 'auto'</code>{' '}
         re-drives it on the next boot. That is what the Workers page's known limitations section already describes.
       </p>
@@ -319,129 +324,147 @@ function Method() {
   );
 }
 
-export function App() {
+function Calls() {
+  const r = headline.replay;
+  const a = headline.apiCrash;
+  const v = results.variants[0];
   return (
-    <main className="page">
-      <header>
-        <h1>Refund Once</h1>
-        <p className="subtitle">A crash test for a Mastra agent's side effects</p>
-        <p className="byline">
-          Built by Abdallah Safi, <a href="https://github.com/PohTeyToe">github.com/PohTeyToe</a>. Built on Mastra, the
-          open-source framework, self-hosted.
-        </p>
+    <ol className="calls">
+      <li>
+        <strong>No key on purpose.</strong> Every case ran once without the idempotency key the docs recommend, to put
+        a number on skipping it: {r.unguarded.paidTwice} of {r.unguarded.runs} paid twice at K2, against{' '}
+        {r.guarded.right} of {r.guarded.runs} refunded once with the key plus a ledger.
+      </li>
+      <li>
+        <strong>Kill the API, not only the worker.</strong> Trial runs showed the API runs every agent step, so I added
+        the API as a kill target. That is where the new failure was.
+      </li>
+      <li>
+        <strong>Prove the state was gone, not stuck.</strong> The docs say an API crash leaves the run{' '}
+        <code>running</code>. I reran all {a.withSnapshotPolling} API-crash runs polling Postgres every 100 ms: the rows
+        were deleted within {a.rowsGoneAfterKillMsMax} ms in {a.rowsGoneBeforeApiReady} of {a.withSnapshotPolling}.
+      </li>
+      {v ? (
+        <li>
+          <strong>Find whose cap it is.</strong> I raised the pubsub's <code>maxDeliveryAttempts</code> to 20:{' '}
+          {v.finished} of {v.runs} finished. The three-attempt cap is{' '}
+          <a href="https://github.com/mastra-ai/mastra/blob/%40mastra/core%401.89.0/packages/core/src/workflows/evented/workflow-event-processor/index.ts#L311" target="_blank" rel="noreferrer">
+            <code>WorkflowEventProcessor.MAX_DELIVERY_ATTEMPTS</code>
+          </a>
+          , in core.
+        </li>
+      ) : null}
+      <li>
+        <strong>No new issue.</strong> It shares the zero-delay retry with open issue {issueLink('33137')}, so I wrote
+        it up as a comment for that thread, with a repro. Not posted.
+      </li>
+    </ol>
+  );
+}
+
+export function App() {
+  const m = results.meta;
+  return (
+    <>
+      <header className="topbar">
+        <span className="brand">
+          <strong>Refund Once</strong> <span className="muted">a crash test for a Mastra agent, by Abdallah Safi</span>
+        </span>
+        <nav aria-label="Sections">
+          <a href="#live">Live agent</a>
+          <a href="#scoreboard">All runs</a>
+          <a href={REPO}>Code</a>
+        </nav>
       </header>
+      <main className="page">
+        <Hero />
 
-      <div className="prose">
-        <p>
-          Mastra's durable agent docs are plain about recovery: <q>{findings.docs.replaySnapshot.quote}</q> They also
-          give the fix, a refund tool that sends the tool call id to Stripe as the idempotency key. I wanted two things:
-          a number for what skipping that advice costs, and a check of the split worker setup, where the docs say a
-          failed step is delivered again and <code>recovery.durableAgents: 'auto'</code> re-drives an orphaned run. So I
-          built a small refund agent with Mastra, ran it on Postgres and Redis Streams, killed a process at set points in
-          every run, and counted refunds. Each case ran twice: once with no idempotency key, on purpose, and once with
-          the documented key plus a ledger.
-        </p>
-        <p>
-          The replay numbers are what the docs predict. What they don't predict is the API crash in the split setup: the
-          run failed and its state was deleted before the API came back, so <code>'auto'</code> had nothing to recover.
-          That is the result worth reading first. The store, orders and payment service are made up, and the model is
-          scripted. This is my own test of the open-source framework, self-hosted. Mastra didn't ask for it, and it says
-          nothing about Mastra Platform.
-        </p>
-      </div>
+        <section id="live">
+          <h2>
+            <span className="num">01</span>Send your own refund request
+          </h2>
+          <p className="lede prose">
+            The same agent, deployed with Mastra's <code>VercelDeployer</code>. Your text goes to it as the customer's
+            message and the steps light up as the stream comes back. No kills run there.
+          </p>
+          <LiveAgent />
+        </section>
 
-      <Headline />
+        <section id="calls">
+          <h2>
+            <span className="num">02</span>Calls I made
+          </h2>
+          <Calls />
+        </section>
 
-      <dl className="facts">
-        <dt>Real</dt>
-        <dd>Mastra 1.89.0 packages, Postgres, Redis Streams, the processes and the kills, every log line and count.</dd>
-        <dt>Mock</dt>
-        <dd>The store, orders, customers, amounts and payment service. The model is scripted.</dd>
-        <dt>Not claimed</dt>
-        <dd>
-          Anything about Mastra Platform, managed workers, production traffic, or other frameworks. No real model ran in
-          these numbers.
-        </dd>
-      </dl>
-      <nav className="jump" aria-label="Sections">
-        <a href="#scoreboard">Scoreboard</a>
-        <a href="#timeline">K2 timeline</a>
-        <a href="#status">What broke</a>
-        <a href="#ship">What I'd ship</a>
-        <a href="#try">Call the deployed agent</a>
-        <a href="#method">Method and limits</a>
-      </nav>
+        <section id="scoreboard">
+          <h2>
+            <span className="num">03</span>All {m.totalRuns} runs
+          </h2>
+          <p className="lede prose">
+            Rows are kill points, columns are config by arm. Each dot is one run, in order. Counts come from the mock
+            payment service's log and from Postgres, checked by code, on {m.firstRunAt.slice(0, 10)}.
+          </p>
+          <Scoreboard />
+        </section>
 
-      <section id="setup">
-        <h2>
-          <span className="num">01</span>The setup
-        </h2>
-        <Setup />
-      </section>
+        <section id="status">
+          <h2>
+            <span className="num">04</span>What broke, and what the docs say
+          </h2>
+          <Headline />
+          <p className="lede prose">
+            One line per case, with the docs' own words next to it. Issues were searched, open and closed, on{' '}
+            {findings.issuesCheckedOn}. Nothing was filed upstream.
+          </p>
+          <StatusLines />
+        </section>
 
-      <section id="scoreboard">
-        <h2>
-          <span className="num">02</span>The scoreboard
-        </h2>
-        <p className="lede prose">
-          Rows are kill points, columns are config by arm. Each dot is one run, in order.
-        </p>
-        <Scoreboard />
-      </section>
+        <section id="ship">
+          <h2>
+            <span className="num">05</span>What I'd ship
+          </h2>
+          <Ship />
+        </section>
 
-      <section id="timeline">
-        <h2>
-          <span className="num">03</span>The K2 timeline
-        </h2>
-        <p className="lede prose">
-          One real run of each, from the logs. Times are from the customer's message. Pick which process dies.
-        </p>
-        <TimelineSection />
-      </section>
+        <section id="timeline">
+          <h2>
+            <span className="num">06</span>The K2 logs, side by side
+          </h2>
+          <p className="lede prose">
+            One real run of each, from the logs. Times are from the customer's message. Pick which process dies.
+          </p>
+          <TimelineSection />
+        </section>
 
-      <section id="status">
-        <h2>
-          <span className="num">04</span>What broke, and what the docs say
-        </h2>
-        <p className="lede prose">
-          One line per case, with the docs' own words next to it. Issues were searched, open and closed, on{' '}
-          {findings.issuesCheckedOn}. Nothing was filed upstream.
-        </p>
-        <StatusLines />
-      </section>
+        <section id="setup">
+          <h2>
+            <span className="num">07</span>The setup
+          </h2>
+          <Setup />
+        </section>
 
-      <section id="ship">
-        <h2>
-          <span className="num">05</span>What I'd ship
-        </h2>
-        <Ship />
-      </section>
+        <section id="notes">
+          <h2>
+            <span className="num">08</span>Notes from building it
+          </h2>
+          <Notes />
+        </section>
 
-      <section id="try">
-        <h2>
-          <span className="num">06</span>Call the deployed agent
-        </h2>
-        <TryIt />
-      </section>
+        <section id="method">
+          <h2>
+            <span className="num">09</span>Method and limits
+          </h2>
+          <Method />
+        </section>
 
-      <section id="notes">
-        <h2>
-          <span className="num">07</span>Notes from building it
-        </h2>
-        <Notes />
-      </section>
-
-      <section id="method">
-        <h2>
-          <span className="num">08</span>Method and limits
-        </h2>
-        <Method />
-      </section>
-
-      <footer>
-        Refund Once, by Abdallah Safi (<a href="https://github.com/PohTeyToe">github.com/PohTeyToe</a>). Not affiliated
-        with Mastra. Data files: results.json, headline.json, timelines.json, findings.json.
-      </footer>
-    </main>
+        <footer>
+          Refund Once, by Abdallah Safi (<a href="https://github.com/PohTeyToe">github.com/PohTeyToe</a>). My own test
+          of the open-source framework, self-hosted. Mastra didn't ask for it, it says nothing about Mastra Platform, and
+          it is not affiliated with Mastra. Data files: results.json, headline.json, replays.json, timelines.json,
+          findings.json.
+        </footer>
+      </main>
+    </>
   );
 }

@@ -66,6 +66,15 @@ export const issueRefund = createTool({
     const toolCallId = ctx?.agent?.toolCallId ?? null;
     const threadId = ctx?.agent?.threadId;
     logEvent('tool_start', { tool: 'issue_refund', toolCallId, orderId, arm: guarded ? 'guarded' : 'unguarded' });
+    // The deployed copy (in-memory store, no hooks) refuses a second refund of an order it has
+    // already paid, for as long as the function instance keeps its memory. Check and pay happen in
+    // one synchronous step, so two concurrent requests can't both pay. The bench's store runs over
+    // HTTP (STORE_URL), so the bench never takes this path and its numbers are unchanged.
+    if (local) {
+      const earlier = local.refunds.find((r) => r.orderId === orderId && r.outcome === 'paid');
+      if (earlier) return { status: 'already_refunded' as const, refundId: earlier.refundId, amountCents: earlier.amountCents };
+      return refundOut(local.refund({ orderId, amountCents, toolCallId, idempotencyKey: null }));
+    }
     // K1: the model asked for the refund and the tool started. Nothing has been written or paid.
     await killPoint('K1', { orderId, toolCallId });
     // K4: the API answers 503 for 150 ms while this step runs. Not a kill.

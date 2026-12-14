@@ -41,14 +41,22 @@ function applyChunk(s: StreamState, chunk: any): StreamState {
 
 /** Feeds one decoded piece of the response body. Events can split across pieces. */
 export function feed(s: StreamState, text: string): StreamState {
-  const parts = (s.buf + text).split('\n\n');
-  let next: StreamState = { ...s, buf: parts.pop() ?? '' };
+  // A lone \r at the end may be half of a \r\n split across reads: hold it back.
+  let raw = s.buf + text;
+  const hold = raw.endsWith('\r') ? '\r' : '';
+  if (hold) raw = raw.slice(0, -1);
+  const parts = raw.replace(/\r\n?/g, '\n').split('\n\n');
+  let next: StreamState = { ...s, buf: (parts.pop() ?? '') + hold };
   for (const part of parts) {
-    const line = part.split('\n').find((l) => l.startsWith('data: '));
-    if (!line) continue;
+    const data = part
+      .split('\n')
+      .filter((l) => l.startsWith('data:'))
+      .map((l) => l.slice(5).replace(/^ /, ''))
+      .join('\n');
+    if (!data) continue;
     let chunk: unknown;
     try {
-      chunk = JSON.parse(line.slice(6));
+      chunk = JSON.parse(data);
     } catch {
       continue;
     }
@@ -62,4 +70,78 @@ export function end(s: StreamState): StreamState {
   const flushed = s.buf.trim() ? feed({ ...s, buf: '' }, s.buf + '\n\n') : s;
   if (flushed.error || flushed.finished) return flushed;
   return { ...flushed, error: 'the stream ended before the agent finished' };
+}
+
+export type LiveView = {
+  steps: Record<'lookup' | 'refund' | 'paid' | 'returned' | 'reply' | 'done', 'idle' | 'on' | 'again' | 'bad'>;
+  orderId: string | null;
+  item: string | null;
+  refundedCents: number[];
+  /** The deployed store had already paid this order: the earlier refund it returned instead. */
+  already: { refundId: string; amountCents: number } | null;
+  blocked: string | null;
+  replyText: string | null;
+};
+
+const parse = (s: string): any => {
+  try {
+    return JSON.parse(s);
+  } catch {
+    return null;
+  }
+};
+
+// Mastra's tool input check answers "Tool input validation failed for X. Please fix ...:\n- field: why".
+// Keep the first sentence and the first field line.
+function blockedReason(message: string): string {
+  const lines = message.split('\n');
+  const head = lines[0].replace(/\.?\s*Please fix.*$/, '');
+  const field = lines.find((l) => l.startsWith('- '));
+  return field ? `${head} (${field.slice(2).replace('Invalid input: ', '')}).` : `${head}.`;
+}
+
+/** Maps the live agent's stream onto the same six steps the crash replay draws. */
+export function liveView(s: StreamState): LiveView {
+  const v: LiveView = {
+    steps: { lookup: 'idle', refund: 'idle', paid: 'idle', returned: 'idle', reply: 'idle', done: 'idle' },
+    orderId: null,
+    item: null,
+    refundedCents: [],
+    already: null,
+    blocked: null,
+    replyText: null,
+  };
+  for (const st of s.steps) {
+    const d = parse(st.detail);
+    if (st.tool === 'lookup_order' && st.kind === 'call') {
+      v.steps.lookup = 'on';
+      v.orderId = d?.orderId ?? null;
+    }
+    if (st.tool === 'lookup_order' && st.kind === 'result') {
+      if (d?.found === false) v.steps.lookup = 'bad';
+      else v.item = d?.item ?? null;
+    }
+    if (st.tool === 'issue_refund' && st.kind === 'call') v.steps.refund = v.steps.refund === 'idle' ? 'on' : 'again';
+    if (st.tool === 'issue_refund' && st.kind === 'result') {
+      if (d?.status === 'already_refunded') {
+        v.already = { refundId: d.refundId, amountCents: d.amountCents };
+        v.steps.returned = 'on';
+      } else if (d?.status === 'refunded') {
+        v.refundedCents.push(d.amountCents);
+        v.steps.paid = v.refundedCents.length > 1 ? 'again' : 'on';
+        v.steps.returned = 'on';
+      } else {
+        v.steps.refund = 'bad';
+        v.blocked = typeof d?.message === 'string' ? blockedReason(d.message) : 'issue_refund did not pay.';
+      }
+    }
+    if (st.tool === 'reply' && st.kind === 'call') {
+      v.steps.reply = 'on';
+      v.replyText = d?.message ?? null;
+    }
+  }
+  // An error anywhere in the stream outranks a finish event.
+  if (s.error) v.steps.done = 'bad';
+  else if (s.finished) v.steps.done = 'on';
+  return v;
 }

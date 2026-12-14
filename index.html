@@ -3,12 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Refund Once: a crash test for a Mastra agent's side effects</title>
+    <title>Refund Once: kill a Mastra agent mid-refund and watch what recovery does</title>
     <meta
       name="description"
-      content="A refund agent built on Mastra, run on Postgres and Redis Streams with split workers, killed on purpose at set points. Code counts the refunds."
+      content="A refund agent on Mastra 1.89.0, run on Postgres and Redis Streams, killed on purpose mid-refund. Pick where the process dies and replay the real logged run."
     />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%2330a46c'/%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#0b0d0b" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Schibsted+Grotesk:wght@400;500;650;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9.2 1 3.5 9h3.6L6 15l6.5-8.6H8.7L9.2 1Z' fill='%23ff5f4a'/%3E%3C/svg%3E" />
   </head>
   <body>
     <div id="root"></div>
