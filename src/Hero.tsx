@@ -207,7 +207,7 @@ export function Hero() {
               ).map(([w, label]) => (
                 <button
                   key={w}
-                  aria-pressed={who === w && (point !== 'K0' || w !== 'blip')}
+                  aria-pressed={who === w && point !== 'K0'}
                   onClick={() => {
                     choose({ who: w, point: w === 'worker' || point === 'K0' ? 'K2' : point });
                   }}
@@ -218,7 +218,7 @@ export function Hero() {
             </div>
           )}
           <div className="seg" role="group" aria-label="Kill">
-            <button aria-pressed={point === 'K0'} onClick={() => choose({ point: 'K0' })}>
+            <button aria-pressed={point === 'K0'} onClick={() => choose({ point: 'K0', who: 'api' })}>
               No kill
             </button>
           </div>
