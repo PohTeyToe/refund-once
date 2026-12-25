@@ -1109,7 +1109,8 @@ textarea:focus-visible {
   border: 1px solid var(--amber);
   color: var(--amber);
   background: var(--amber-tint);
-  cursor: default;
+  /* It sits on the K1 bolt, so taps go through to it. */
+  pointer-events: none;
 }
 .socket.blip span {
   position: static;
