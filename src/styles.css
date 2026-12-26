@@ -1408,6 +1408,18 @@ textarea:focus-visible {
 }
 
 @media (max-width: 760px) {
+  .topbar {
+    gap: 10px;
+    padding-inline: 18px;
+  }
+  .topbar nav {
+    gap: 14px;
+  }
+  .topbar .brand,
+  .topbar nav a {
+    font-size: 14px;
+    white-space: nowrap;
+  }
   .topbar .brand .muted {
     display: none;
   }

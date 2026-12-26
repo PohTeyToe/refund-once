@@ -146,7 +146,7 @@ function StatusLines() {
                 </ul>
               )}
               <div className="where">
-                Where: <code>{s.where}</code>. {s.issue ? <>Issue {issueLink(s.issue)} ({findings.issues[s.issue].state} on {findings.statesCheckedOn}). </> : null}
+                Where: <code>{s.where}</code>. {s.issue ? <>Issue {issueLink(s.issue)} ({findings.issues[s.issue].state} when checked on {findings.statesCheckedOn}). </> : null}
                 {s.relation ? `${s.relation.replace(/\.?$/, '.')} ` : null}Evidence:{' '}
                 {s.evidence.map((p: string, i: number) => (
                   <span key={p}>
