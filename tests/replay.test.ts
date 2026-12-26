@@ -8,35 +8,55 @@ import { beats, finalState, schedule, type ReplayCell } from '../src/replay.ts';
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8'));
 const replays = read('replays.json').cells as Record<string, ReplayCell>;
-const results = read('results.json');
-const runsOf = (stack: string) => read(`runs/${stack}.json`) as Record<string, any>[];
-const deadline = results.meta.deadlineSec as number;
+const deadline = read('results.json').meta.deadlineSec as number;
 
-test('there is one replay for every scoreboard cell', () => {
-  const keys = results.cells.map((c: any) => `${c.config}|${c.arm}|${c.point}`).sort();
-  assert.deepEqual(Object.keys(replays).sort(), keys);
+for (const [release, dir] of [['1.89.0', ''], ['1.91.0', '1.91.0/']]) checkRelease(release, dir);
+
+function checkRelease(release: string, dir: string) {
+  const replays = read(`${dir}replays.json`).cells as Record<string, ReplayCell>;
+  const results = read(`${dir}results.json`);
+  const runsOf = (stack: string) => read(`${dir}runs/${stack}.json`) as Record<string, any>[];
+
+  test(`${release}: there is one replay for every scoreboard cell`, () => {
+    const keys = results.cells.map((c: any) => `${c.config}|${c.arm}|${c.point}`).sort();
+    assert.deepEqual(Object.keys(replays).sort(), keys);
+  });
+
+  for (const [key, c] of Object.entries(replays)) {
+    const [config] = key.split('|') as ['single' | 'split'];
+    test(`${release} ${key}: replaying ${c.runTag} ends as its run record says`, () => {
+      const rec = runsOf(c.stack).find((r) => r.runTag === c.runTag)!;
+      assert.ok(rec, 'the run exists in data/runs');
+      const s = finalState(c, config, deadline);
+      assert.equal(s.payments, rec.refunds, 'refunds paid');
+      assert.equal(s.told, rec.replies > 0, 'customer told');
+      assert.equal(s.finished, rec.finished, 'finished');
+      assert.equal(s.over, true);
+    });
+    test(`${release} ${key}: "same ending" count agrees with results.json`, () => {
+      const cell = results.cells.find((x: any) => `${x.config}|${x.arm}|${x.point}` === key);
+      assert.equal(c.runs, cell.runs);
+      const total = Object.values(c.outcomes).reduce((a, b) => a + b, 0);
+      assert.equal(total, cell.runs);
+      assert.equal(c.sameOutcome, Math.max(...Object.values(c.outcomes)));
+      assert.equal(c.status in cell.statuses, true);
+    });
+  }
+}
+
+test('1.89.0 numbers people have quoted stay as recorded', () => {
+  const h = read('headline.json').apiCrash;
+  assert.equal(read('results.json').meta.totalRuns, 332);
+  assert.deepEqual([h.runs, h.finished, h.refundedNotTold, h.lastFailAfterKillMsMax], [120, 0, 80, 227]);
 });
 
-for (const [key, c] of Object.entries(replays)) {
-  const [config] = key.split('|') as ['single' | 'split'];
-  test(`${key}: replaying ${c.runTag} ends as its run record says`, () => {
-    const rec = runsOf(c.stack).find((r) => r.runTag === c.runTag)!;
-    assert.ok(rec, 'the run exists in data/runs');
-    const s = finalState(c, config, deadline);
-    assert.equal(s.payments, rec.refunds, 'refunds paid');
-    assert.equal(s.told, rec.replies > 0, 'customer told');
-    assert.equal(s.finished, rec.finished, 'finished');
-    assert.equal(s.over, true);
-  });
-  test(`${key}: "same ending" count agrees with results.json`, () => {
-    const cell = results.cells.find((x: any) => `${x.config}|${x.arm}|${x.point}` === key);
-    assert.equal(c.runs, cell.runs);
-    const total = Object.values(c.outcomes).reduce((a, b) => a + b, 0);
-    assert.equal(total, cell.runs);
-    assert.equal(c.sameOutcome, Math.max(...Object.values(c.outcomes)));
-    assert.equal(c.status in cell.statuses, true);
-  });
-}
+test('on 1.91.0 a finished run clears its snapshot and nothing reads as lost', () => {
+  const s = finalState((read('1.91.0/replays.json').cells as Record<string, ReplayCell>)['split|unguarded|K2'], 'split', deadline);
+  assert.equal(s.finished, true);
+  assert.notEqual(s.snapshot, 'deleted');
+  assert.equal(s.deletedAt, null);
+  assert.equal(s.payments, 2);
+});
 
 test('the API crash replay shows the state deleted before the API answered again', () => {
   const s = finalState(replays['split|unguarded|K2'], 'split', deadline);

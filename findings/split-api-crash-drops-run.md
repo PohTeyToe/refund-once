@@ -1,10 +1,16 @@
 # Split workers: an API crash mid-step fails the evented agent run, and 'auto' recovery finds nothing
 
-Not filed upstream. It shares its root cause with open issue
+**Fixed since.** This describes 1.89.0. It shares its root cause with
 [#33137](https://github.com/mastra-ai/mastra/issues/33137) (consumer-group `nack()` retries with
-0 ms backoff), which reports a 50 to 150 ms API blip on a one-step workflow. This is the crash case
-inside an agent run, written so it could go on #33137 as a comment. Searched open and closed issues on
-2026-12-12 for the crash case; no separate match.
+0 ms backoff), which another user opened on 2026-12-11 for a 50 to 150 ms API blip on a one-step
+workflow. This is the crash case inside an agent run. I searched open and closed issues for it on
+2026-12-12, found no separate match, and
+[added it to #33137](https://github.com/mastra-ai/mastra/issues/33137#issuecomment-7686613287) on
+2026-12-14, when a fix was already in review. The issue was closed that day:
+[#33170](https://github.com/mastra-ai/mastra/pull/33170) waits between attempts, and
+[#33264](https://github.com/mastra-ai/mastra/pull/33264) uses the pubsub's own attempt limit. Both are in
+core 1.90.0 and redis-streams 0.11.0. On core 1.91.0 (2026-12-26) the same kills left 120 of 120 runs
+finished, and the K2 kill now pays twice without an idempotency key (20 of 20): `data/1.91.0/`.
 
 ## What the docs say (tag `@mastra/core@1.89.0`)
 
@@ -68,6 +74,8 @@ three failed step requests, the snapshot rows going from `running` to none, and 
 API after that.
 
 ## Expected
+
+Written on 2026-12-12, before the fix.
 
 The docs describe two things that would each have saved these runs: the failed step is delivered
 again once the API is back, or the run stays `running` so `recovery.durableAgents: 'auto'` re-drives

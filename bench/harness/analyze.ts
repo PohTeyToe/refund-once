@@ -1,11 +1,14 @@
 // Turns the raw bench logs (runs/<stack>/*.jsonl) into the files the page reads.
 // Every number on the page comes from here or from the raw logs it copies.
-//   tsx harness/analyze.ts runs ../data
+//   tsx harness/analyze.ts [runs folder] [output folder]
+// The output goes to runs/analysis unless another folder is named. A folder that already holds
+// a bigger set, or another release's, is left alone (harness/publish.ts).
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { attribute, type Ev, type Rec, type RunWindow } from './attribution';
+import { whyNotReplace } from './publish';
 
-const [runsDir = 'runs', outDir = '../data'] = process.argv.slice(2);
+const [runsDir = 'runs', outDir = 'runs/analysis'] = process.argv.slice(2);
 const readJsonl = (f: string) =>
   existsSync(f)
     ? readFileSync(f, 'utf8')
@@ -14,9 +17,13 @@ const readJsonl = (f: string) =>
         .map((l) => JSON.parse(l))
     : [];
 
-const stacks = readdirSync(runsDir, { withFileTypes: true })
+const stacks = (existsSync(runsDir) ? readdirSync(runsDir, { withFileTypes: true }) : [])
   .filter((d) => d.isDirectory() && existsSync(join(runsDir, d.name, 'runs.jsonl')))
   .map((d) => d.name);
+if (!stacks.length) {
+  console.error(`No finished runs in ${runsDir}/. Run harness/run.ts first and check its output.`);
+  process.exit(1);
+}
 
 type Run = Record<string, any>;
 type Logged = Run & Rec;
@@ -28,8 +35,6 @@ const eventsByStack = new Map<string, Run[]>();
 const paysByStack = new Map<string, Run[]>();
 const repliesByStack = new Map<string, Run[]>();
 
-mkdirSync(join(outDir, 'raw'), { recursive: true });
-mkdirSync(join(outDir, 'runs'), { recursive: true });
 for (const s of stacks) {
   const runs = readJsonl(join(runsDir, s, 'runs.jsonl'));
   const events = readJsonl(join(runsDir, s, 'events.jsonl'));
@@ -69,14 +74,6 @@ for (const s of stacks) {
     r.failedStepRequestSpanMs = fails.length > 1 ? fails[fails.length - 1].t - fails[0].t : 0;
     r.apiCrash = apiCrash(r, ev);
     all.push(r);
-  }
-  // Raw evidence, copied as is (process logs included). The only edit: the bench box's home
-  // directory in stack traces becomes /srv. Old fired-*.json kill markers are left out
-  // (events.jsonl logs every kill).
-  cpSync(join(runsDir, s), join(outDir, 'raw', s), { recursive: true, filter: (f) => !/fired-[^/\\]*\.json$/.test(f) });
-  for (const f of readdirSync(join(outDir, 'raw', s)).filter((f) => f.endsWith('.log'))) {
-    const p = join(outDir, 'raw', s, f);
-    writeFileSync(p, readFileSync(p, 'utf8').replace(/\/home\/[^/\s]+\/work\//g, '/srv/'));
   }
 }
 
@@ -129,7 +126,7 @@ for (const r of all.filter((x) => !isExtra(x.stack))) {
   cells.get(key(r))!.push(r);
 }
 
-const POINT_ORDER = ['K0', 'K1', 'K2', 'K2W', 'K3', 'K4'];
+const POINT_ORDER = ['K0', 'KM', 'K1', 'K2', 'K2W', 'K3', 'K4'];
 function summarize(runs: Run[]) {
   runs.sort((a, b) => a.i - b.i);
   const r0 = runs[0];
@@ -155,6 +152,7 @@ function summarize(runs: Run[]) {
     recoveryMaxSec: rec.length ? round1(Math.max(...rec)) : null,
     sameToolCallIdOnReplay: runs.filter((r) => r.refundToolStarts > 1 && r.distinctRefundToolCallIds === 1).length,
     refundToolRanTwice: runs.filter((r) => r.refundToolStarts > 1).length,
+    askedAgainWithNewId: runs.filter((r) => r.refundCallIdsAsked > 1).length,
     guard: {
       reuse: runs.filter((r) => r.guardEvents.reuse > 0).length,
       reconciled: runs.filter((r) => r.guardEvents.reconciled > 0).length,
@@ -203,9 +201,16 @@ const cellOut = [...cells.values()]
     (a, b) => a.config.localeCompare(b.config) || POINT_ORDER.indexOf(a.point) - POINT_ORDER.indexOf(b.point) || b.arm.localeCompare(a.arm),
   );
 
+// The release under test, from the versions each stack logged when it came up.
+const packagesOf = [...eventsByStack.values()].map((ev) => ev.find((e) => e.ev === 'stack_ready')?.packages).filter(Boolean);
+const cores = [...new Set(packagesOf.map((p) => p['@mastra/core'] as string))];
+if (cores.length > 1) throw new Error(`these runs mix @mastra/core releases: ${cores.join(', ')}`);
+
 const meta = {
+  core: cores[0] ?? null,
+  packages: packagesOf[0] ?? null,
   generatedAt: new Date().toISOString(),
-  ranOn: 'Docker (Postgres 16, Redis 7) and Node 24 on one Linux PC, all stacks side by side',
+  ranOn: 'Docker (Postgres 16, Redis 7) and Node on one Linux PC, stacks side by side',
   firstRunAt: new Date(Math.min(...all.map((r) => r.t0))).toISOString(),
   lastRunAt: new Date(Math.max(...all.map((r) => r.tEnd))).toISOString(),
   totalRuns: all.filter((r) => !isExtra(r.stack)).length,
@@ -217,8 +222,23 @@ const meta = {
 };
 
 const variants = stacks.filter(isVariant).map((s) => ({ stack: s, ...summarize(all.filter((r) => r.stack === s)) }));
+const refusal = whyNotReplace(outDir, { meta, cells: cellOut, variants });
+if (refusal) {
+  console.error(`Nothing written: ${refusal}.\nName another output folder, or none to use runs/analysis.`);
+  process.exit(1);
+}
+mkdirSync(join(outDir, 'raw'), { recursive: true });
+mkdirSync(join(outDir, 'runs'), { recursive: true });
 writeFileSync(join(outDir, 'results.json'), JSON.stringify({ meta, cells: cellOut, variants }, null, 2) + '\n');
 for (const s of stacks) {
+  // Raw evidence, copied as is (process logs included). The only edit: the bench box's home
+  // directory in stack traces becomes /srv. Old fired-*.json kill markers are left out
+  // (events.jsonl logs every kill).
+  cpSync(join(runsDir, s), join(outDir, 'raw', s), { recursive: true, filter: (f) => !/fired-[^/\\]*\.json$/.test(f) });
+  for (const f of readdirSync(join(outDir, 'raw', s)).filter((f) => f.endsWith('.log'))) {
+    const p = join(outDir, 'raw', s, f);
+    writeFileSync(p, readFileSync(p, 'utf8').replace(/\/home\/[^/\s]+\/work\//g, '/srv/'));
+  }
   const runs = all.filter((r) => r.stack === s).map(({ client, ...r }) => ({ ...r, clientStreamError: client?.error ?? null }));
   writeFileSync(join(outDir, 'runs', `${s}.json`), JSON.stringify(runs, null, 2) + '\n');
 }
@@ -227,11 +247,14 @@ for (const s of stacks) {
 // mid-step fails the run (K1, K2, K3, both arms). Then the cost of the documented
 // at-least-once replay at K2, without and with the documented idempotency key.
 const cell = (config: string, arm: string, point: string) =>
-  cellOut.find((c) => c.config === config && c.arm === arm && c.point === point)!;
+  cellOut.find((c) => c.config === config && c.arm === arm && c.point === point);
 const sum = (cs: any[], k: string) => cs.reduce((n, c) => n + c[k], 0);
-const apiCells = ['unguarded', 'guarded'].flatMap((arm) => ['K1', 'K2', 'K3'].map((p) => cell('split', arm, p)));
+// A partial set has only some of these cells; the counts then cover the ones it has.
+const some = <T,>(xs: (T | undefined)[]) => xs.filter((x): x is T => x != null);
+const most = (f: 'min' | 'max', xs: number[]) => (xs.length ? Math[f](...xs) : null);
+const apiCells = some(['unguarded', 'guarded'].flatMap((arm) => ['K1', 'K2', 'K3'].map((p) => cell('split', arm, p))));
 const crash = apiCells.map((c) => c.apiCrash).filter(Boolean);
-const replayCells = { unguarded: [cell('single', 'unguarded', 'K2'), cell('split', 'unguarded', 'K2W')], guarded: [cell('single', 'guarded', 'K2'), cell('split', 'guarded', 'K2W')] };
+const replayCells = { unguarded: some([cell('single', 'unguarded', 'K2'), cell('split', 'unguarded', 'K2W')]), guarded: some([cell('single', 'guarded', 'K2'), cell('split', 'guarded', 'K2W')]) };
 writeFileSync(
   join(outDir, 'headline.json'),
   JSON.stringify(
@@ -240,11 +263,11 @@ writeFileSync(
         runs: sum(apiCells, 'runs'),
         finished: sum(apiCells, 'finished'),
         refundedNotTold: sum(apiCells, 'refundedNotTold'),
-        lastFailAfterKillMsMax: Math.max(...crash.map((c: any) => c.lastFailAfterKillMsMax)),
-        apiReadyAfterKillMsMin: Math.min(...crash.map((c: any) => c.apiReadyAfterKillMsMin)),
-        apiReadyAfterKillMsMax: Math.max(...crash.map((c: any) => c.apiReadyAfterKillMsMax)),
+        lastFailAfterKillMsMax: most('max', crash.map((c: any) => c.lastFailAfterKillMsMax)),
+        apiReadyAfterKillMsMin: most('min', crash.map((c: any) => c.apiReadyAfterKillMsMin)),
+        apiReadyAfterKillMsMax: most('max', crash.map((c: any) => c.apiReadyAfterKillMsMax)),
         gaveUpBeforeApiReady: sum(crash, 'gaveUpBeforeApiReady'),
-        rowsGoneAfterKillMsMax: Math.max(...crash.map((c: any) => c.rowsGoneAfterKillMsMax)),
+        rowsGoneAfterKillMsMax: most('max', crash.map((c: any) => c.rowsGoneAfterKillMsMax)),
         rowsGoneBeforeApiReady: sum(crash, 'rowsGoneBeforeApiReady'),
         withSnapshotPolling: sum(crash, 'runs'),
       },
@@ -290,7 +313,7 @@ function timeline(stack: string, runTag: string) {
     })),
   };
 }
-const firstTag = (config: string, arm: string, point: string) => cell(config, arm, point).runTags[0];
+const firstTag = (config: string, arm: string, point: string) => cell(config, arm, point)?.runTags[0];
 const stackOf = (tag: string) => all.find((r) => r.runTag === tag)!.stack;
 const captureStacks = stacks.filter(isCapture);
 const tl: Record<string, unknown> = {};
@@ -303,6 +326,7 @@ for (const [name, config, point] of [
   // Guarded timelines show the ledger rows. Runs that didn't save them (first round) use the
   // capture run for the same case instead.
   const main = firstTag(config, 'guarded', point);
+  if (!u || !main) continue; // a partial set without this pair
   const hasLedger = (all.find((r) => r.runTag === main)?.ledgerRows ?? []).length > 0;
   const cap = all.find((r) => captureStacks.includes(r.stack) && r.config === config && r.point === point && r.arm === 'guarded');
   const g = hasLedger || !cap ? main : cap.runTag;

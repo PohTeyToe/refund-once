@@ -1,0 +1,3694 @@
+{
+  "splitWorker": {
+    "unguarded": {
+      "runTag": "split-unguarded-K2W-01",
+      "stack": "split-unguarded-K0K2W",
+      "status": "paid_twice",
+      "refunds": 2,
+      "replies": 1,
+      "finishedMs": 10642,
+      "t0": 1798253317575,
+      "events": [
+        {
+          "t": 1798253317575,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "run_start",
+          "runTag": "split-unguarded-K2W-01",
+          "point": "K2W",
+          "orderId": "A-1043",
+          "ms": 0
+        },
+        {
+          "t": 1798253317577,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2W-01",
+          "rows": [],
+          "ms": 2
+        },
+        {
+          "t": 1798253317668,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-loop/runs/8e357cc2-69cf-4639-a566-207784e62eea/steps/execute",
+          "status": 200,
+          "ms": 93
+        },
+        {
+          "t": 1798253317681,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2W-01",
+          "rows": [
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 106
+        },
+        {
+          "t": 1798253317727,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/f45dc785-5849-4f9f-904b-229cfcb9a18e/steps/execute",
+          "status": 200,
+          "ms": 152
+        },
+        {
+          "t": 1798253317755,
+          "pid": 1975746,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "lookup_order",
+          "toolCallId": "call_26cefc1b-57e",
+          "ms": 180
+        },
+        {
+          "t": 1798253317759,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/f45dc785-5849-4f9f-904b-229cfcb9a18e/steps/execute",
+          "status": 200,
+          "ms": 184
+        },
+        {
+          "t": 1798253317783,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2W-01",
+          "rows": [
+            {
+              "w": "durable-agentic-execution",
+              "s": "running"
+            },
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 208
+        },
+        {
+          "t": 1798253317785,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/f45dc785-5849-4f9f-904b-229cfcb9a18e/steps/execute",
+          "status": 200,
+          "ms": 210
+        },
+        {
+          "t": 1798253317816,
+          "pid": 1975746,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "lookup_order",
+          "toolCallId": "call_26cefc1b-57e",
+          "orderId": "A-1043",
+          "ms": 241
+        },
+        {
+          "t": 1798253317820,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/f45dc785-5849-4f9f-904b-229cfcb9a18e/steps/execute",
+          "status": 200,
+          "ms": 245
+        },
+        {
+          "t": 1798253317852,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/f45dc785-5849-4f9f-904b-229cfcb9a18e/steps/execute",
+          "status": 200,
+          "ms": 277
+        },
+        {
+          "t": 1798253317882,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/f45dc785-5849-4f9f-904b-229cfcb9a18e/steps/execute",
+          "status": 200,
+          "ms": 307
+        },
+        {
+          "t": 1798253317912,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/f45dc785-5849-4f9f-904b-229cfcb9a18e/steps/execute",
+          "status": 200,
+          "ms": 337
+        },
+        {
+          "t": 1798253317960,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/f45dc785-5849-4f9f-904b-229cfcb9a18e/steps/execute",
+          "status": 200,
+          "ms": 385
+        },
+        {
+          "t": 1798253318000,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/f45dc785-5849-4f9f-904b-229cfcb9a18e/steps/execute",
+          "status": 200,
+          "ms": 425
+        },
+        {
+          "t": 1798253318037,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/f45dc785-5849-4f9f-904b-229cfcb9a18e/steps/execute",
+          "status": 200,
+          "ms": 462
+        },
+        {
+          "t": 1798253318075,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/f45dc785-5849-4f9f-904b-229cfcb9a18e/steps/execute",
+          "status": 200,
+          "ms": 500
+        },
+        {
+          "t": 1798253318178,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/489ef58b-73b8-44c4-a789-913384fdbe19/steps/execute",
+          "status": 200,
+          "ms": 603
+        },
+        {
+          "t": 1798253318208,
+          "pid": 1975746,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "issue_refund",
+          "toolCallId": "call_bc627ae5-09f",
+          "ms": 633
+        },
+        {
+          "t": 1798253318213,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/489ef58b-73b8-44c4-a789-913384fdbe19/steps/execute",
+          "status": 200,
+          "ms": 638
+        },
+        {
+          "t": 1798253318239,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/489ef58b-73b8-44c4-a789-913384fdbe19/steps/execute",
+          "status": 200,
+          "ms": 664
+        },
+        {
+          "t": 1798253318273,
+          "pid": 1975746,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "issue_refund",
+          "toolCallId": "call_bc627ae5-09f",
+          "orderId": "A-1043",
+          "arm": "unguarded",
+          "ms": 698
+        },
+        {
+          "t": 1798253318274,
+          "pid": 1975746,
+          "role": "api",
+          "ev": "payment_ok",
+          "orderId": "A-1043",
+          "toolCallId": "call_bc627ae5-09f",
+          "refundId": "re_7b62b0f3-7",
+          "ms": 699
+        },
+        {
+          "t": 1798253318275,
+          "pid": 1975746,
+          "role": "api",
+          "ev": "kill_requested",
+          "point": "K2",
+          "runTag": "split-unguarded-K2W-01",
+          "target": "orchestrator",
+          "orderId": "A-1043",
+          "toolCallId": "call_bc627ae5-09f",
+          "refundId": "re_7b62b0f3-7",
+          "ms": 700
+        },
+        {
+          "t": 1798253318277,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "kill",
+          "point": "K2",
+          "runTag": "split-unguarded-K2W-01",
+          "target": "orchestrator",
+          "killedRole": "worker-2",
+          "childPid": 1975757,
+          "ms": 702
+        },
+        {
+          "t": 1798253318308,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proc_exit",
+          "proc": "worker-2",
+          "childPid": 1975757,
+          "code": null,
+          "signal": "SIGKILL",
+          "ms": 733
+        },
+        {
+          "t": 1798253318309,
+          "pid": 1975746,
+          "role": "api",
+          "ev": "tool_return",
+          "tool": "issue_refund",
+          "toolCallId": "call_bc627ae5-09f",
+          "refundId": "re_7b62b0f3-7",
+          "ms": 734
+        },
+        {
+          "t": 1798253318309,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/489ef58b-73b8-44c4-a789-913384fdbe19/steps/execute",
+          "status": 0,
+          "error": "ECONNRESET",
+          "ms": 734
+        },
+        {
+          "t": 1798253318611,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proc_start",
+          "proc": "worker-2",
+          "childPid": 1988395,
+          "ms": 1036
+        },
+        {
+          "t": 1798253319841,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proc_ready",
+          "proc": "worker-2",
+          "childPid": 1988395,
+          "ms": 2266
+        },
+        {
+          "t": 1798253326550,
+          "pid": 1975746,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "issue_refund",
+          "toolCallId": "call_bc627ae5-09f",
+          "orderId": "A-1043",
+          "arm": "unguarded",
+          "ms": 8975
+        },
+        {
+          "t": 1798253326552,
+          "pid": 1975746,
+          "role": "api",
+          "ev": "payment_ok",
+          "orderId": "A-1043",
+          "toolCallId": "call_bc627ae5-09f",
+          "refundId": "re_0aa0d83d-9",
+          "ms": 8977
+        },
+        {
+          "t": 1798253326553,
+          "pid": 1975746,
+          "role": "api",
+          "ev": "tool_return",
+          "tool": "issue_refund",
+          "toolCallId": "call_bc627ae5-09f",
+          "refundId": "re_0aa0d83d-9",
+          "ms": 8978
+        },
+        {
+          "t": 1798253326555,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/489ef58b-73b8-44c4-a789-913384fdbe19/steps/execute",
+          "status": 200,
+          "ms": 8980
+        },
+        {
+          "t": 1798253326626,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/489ef58b-73b8-44c4-a789-913384fdbe19/steps/execute",
+          "status": 200,
+          "ms": 9051
+        },
+        {
+          "t": 1798253326665,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/489ef58b-73b8-44c4-a789-913384fdbe19/steps/execute",
+          "status": 200,
+          "ms": 9090
+        },
+        {
+          "t": 1798253326706,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/489ef58b-73b8-44c4-a789-913384fdbe19/steps/execute",
+          "status": 200,
+          "ms": 9131
+        },
+        {
+          "t": 1798253326760,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/489ef58b-73b8-44c4-a789-913384fdbe19/steps/execute",
+          "status": 200,
+          "ms": 9185
+        },
+        {
+          "t": 1798253326801,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/489ef58b-73b8-44c4-a789-913384fdbe19/steps/execute",
+          "status": 200,
+          "ms": 9226
+        },
+        {
+          "t": 1798253326840,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/489ef58b-73b8-44c4-a789-913384fdbe19/steps/execute",
+          "status": 200,
+          "ms": 9265
+        },
+        {
+          "t": 1798253326887,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/489ef58b-73b8-44c4-a789-913384fdbe19/steps/execute",
+          "status": 200,
+          "ms": 9312
+        },
+        {
+          "t": 1798253326981,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2W-01",
+          "rows": [
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 9406
+        },
+        {
+          "t": 1798253327067,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/5a237732-5c2f-452d-bf00-b944218e66c6/steps/execute",
+          "status": 200,
+          "ms": 9492
+        },
+        {
+          "t": 1798253327083,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2W-01",
+          "rows": [
+            {
+              "w": "durable-agentic-execution",
+              "s": "running"
+            },
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 9508
+        },
+        {
+          "t": 1798253327111,
+          "pid": 1975746,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "reply",
+          "toolCallId": "call_263238d0-4ad",
+          "ms": 9536
+        },
+        {
+          "t": 1798253327115,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/5a237732-5c2f-452d-bf00-b944218e66c6/steps/execute",
+          "status": 200,
+          "ms": 9540
+        },
+        {
+          "t": 1798253327148,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/5a237732-5c2f-452d-bf00-b944218e66c6/steps/execute",
+          "status": 200,
+          "ms": 9573
+        },
+        {
+          "t": 1798253327188,
+          "pid": 1975746,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "reply",
+          "toolCallId": "call_263238d0-4ad",
+          "orderId": "A-1043",
+          "ms": 9613
+        },
+        {
+          "t": 1798253327192,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5a237732-5c2f-452d-bf00-b944218e66c6/steps/execute",
+          "status": 200,
+          "ms": 9617
+        },
+        {
+          "t": 1798253327232,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5a237732-5c2f-452d-bf00-b944218e66c6/steps/execute",
+          "status": 200,
+          "ms": 9657
+        },
+        {
+          "t": 1798253327272,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5a237732-5c2f-452d-bf00-b944218e66c6/steps/execute",
+          "status": 200,
+          "ms": 9697
+        },
+        {
+          "t": 1798253327317,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5a237732-5c2f-452d-bf00-b944218e66c6/steps/execute",
+          "status": 200,
+          "ms": 9742
+        },
+        {
+          "t": 1798253327362,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5a237732-5c2f-452d-bf00-b944218e66c6/steps/execute",
+          "status": 200,
+          "ms": 9787
+        },
+        {
+          "t": 1798253327406,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5a237732-5c2f-452d-bf00-b944218e66c6/steps/execute",
+          "status": 200,
+          "ms": 9831
+        },
+        {
+          "t": 1798253327452,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5a237732-5c2f-452d-bf00-b944218e66c6/steps/execute",
+          "status": 200,
+          "ms": 9877
+        },
+        {
+          "t": 1798253327502,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5a237732-5c2f-452d-bf00-b944218e66c6/steps/execute",
+          "status": 200,
+          "ms": 9927
+        },
+        {
+          "t": 1798253327612,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/46bde3d5-0da5-4df0-acbd-a9fecb0ed71a/steps/execute",
+          "status": 200,
+          "ms": 10037
+        },
+        {
+          "t": 1798253327649,
+          "pid": 1975746,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "final_text",
+          "ms": 10074
+        },
+        {
+          "t": 1798253327656,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/46bde3d5-0da5-4df0-acbd-a9fecb0ed71a/steps/execute",
+          "status": 200,
+          "ms": 10081
+        },
+        {
+          "t": 1798253327690,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/46bde3d5-0da5-4df0-acbd-a9fecb0ed71a/steps/execute",
+          "status": 200,
+          "ms": 10115
+        },
+        {
+          "t": 1798253327737,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/46bde3d5-0da5-4df0-acbd-a9fecb0ed71a/steps/execute",
+          "status": 200,
+          "ms": 10162
+        },
+        {
+          "t": 1798253327771,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/46bde3d5-0da5-4df0-acbd-a9fecb0ed71a/steps/execute",
+          "status": 200,
+          "ms": 10196
+        },
+        {
+          "t": 1798253327804,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/46bde3d5-0da5-4df0-acbd-a9fecb0ed71a/steps/execute",
+          "status": 200,
+          "ms": 10229
+        },
+        {
+          "t": 1798253327848,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/46bde3d5-0da5-4df0-acbd-a9fecb0ed71a/steps/execute",
+          "status": 200,
+          "ms": 10273
+        },
+        {
+          "t": 1798253327907,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/46bde3d5-0da5-4df0-acbd-a9fecb0ed71a/steps/execute",
+          "status": 200,
+          "ms": 10332
+        },
+        {
+          "t": 1798253327946,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/46bde3d5-0da5-4df0-acbd-a9fecb0ed71a/steps/execute",
+          "status": 200,
+          "ms": 10371
+        },
+        {
+          "t": 1798253327992,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/46bde3d5-0da5-4df0-acbd-a9fecb0ed71a/steps/execute",
+          "status": 200,
+          "ms": 10417
+        },
+        {
+          "t": 1798253328083,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-loop/runs/8e357cc2-69cf-4639-a566-207784e62eea/steps/execute",
+          "status": 200,
+          "ms": 10508
+        },
+        {
+          "t": 1798253328112,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2W-01",
+          "rows": [
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 10537
+        },
+        {
+          "t": 1798253328127,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-loop/runs/8e357cc2-69cf-4639-a566-207784e62eea/steps/execute",
+          "status": 200,
+          "ms": 10552
+        },
+        {
+          "t": 1798253328213,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2W-01",
+          "rows": [],
+          "ms": 10638
+        },
+        {
+          "t": 1798253338289,
+          "pid": 1974943,
+          "role": "harness",
+          "ev": "run_end",
+          "runTag": "split-unguarded-K2W-01",
+          "ms": 20714
+        }
+      ],
+      "payments": [
+        {
+          "t": 1798253318274,
+          "refundId": "re_7b62b0f3-7",
+          "orderId": "A-1043",
+          "amountCents": 8900,
+          "toolCallId": "call_bc627ae5-09f",
+          "idempotencyKey": null,
+          "outcome": "paid",
+          "runTag": "split-unguarded-K2W-01",
+          "activeRunTag": "split-unguarded-K2W-01",
+          "ms": 699
+        },
+        {
+          "t": 1798253326552,
+          "refundId": "re_0aa0d83d-9",
+          "orderId": "A-1043",
+          "amountCents": 8900,
+          "toolCallId": "call_bc627ae5-09f",
+          "idempotencyKey": null,
+          "outcome": "paid",
+          "runTag": "split-unguarded-K2W-01",
+          "activeRunTag": "split-unguarded-K2W-01",
+          "ms": 8977
+        }
+      ],
+      "replyLog": [
+        {
+          "t": 1798253327189,
+          "runTag": "split-unguarded-K2W-01",
+          "activeRunTag": "split-unguarded-K2W-01",
+          "orderId": "A-1043",
+          "message": "Your refund of $89.00 for order A-1043 is on its way. Refund id re_0aa0d83d-9.",
+          "toolCallId": "call_263238d0-4ad",
+          "ms": 9614
+        }
+      ],
+      "ledgerRows": []
+    },
+    "guarded": {
+      "runTag": "split-guarded-K2W-01",
+      "stack": "split-guarded-K0K2W",
+      "status": "exactly_once",
+      "refunds": 1,
+      "replies": 1,
+      "finishedMs": 10452,
+      "t0": 1798253314709,
+      "events": [
+        {
+          "t": 1798253314709,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "run_start",
+          "runTag": "split-guarded-K2W-01",
+          "point": "K2W",
+          "orderId": "A-1043",
+          "ms": 0
+        },
+        {
+          "t": 1798253314711,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-guarded-K2W-01",
+          "rows": [],
+          "ms": 2
+        },
+        {
+          "t": 1798253314789,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-loop/runs/a916bed7-271c-4586-997b-9e93692aa371/steps/execute",
+          "status": 200,
+          "ms": 80
+        },
+        {
+          "t": 1798253314816,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-guarded-K2W-01",
+          "rows": [
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 107
+        },
+        {
+          "t": 1798253314847,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/34e6bb96-bf08-4c7a-8295-78747e59babc/steps/execute",
+          "status": 200,
+          "ms": 138
+        },
+        {
+          "t": 1798253314878,
+          "pid": 1975722,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "lookup_order",
+          "toolCallId": "call_244e60aa-2f7",
+          "ms": 169
+        },
+        {
+          "t": 1798253314882,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/34e6bb96-bf08-4c7a-8295-78747e59babc/steps/execute",
+          "status": 200,
+          "ms": 173
+        },
+        {
+          "t": 1798253314909,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/34e6bb96-bf08-4c7a-8295-78747e59babc/steps/execute",
+          "status": 200,
+          "ms": 200
+        },
+        {
+          "t": 1798253314918,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-guarded-K2W-01",
+          "rows": [
+            {
+              "w": "durable-agentic-execution",
+              "s": "running"
+            },
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 209
+        },
+        {
+          "t": 1798253314942,
+          "pid": 1975722,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "lookup_order",
+          "toolCallId": "call_244e60aa-2f7",
+          "orderId": "A-1043",
+          "ms": 233
+        },
+        {
+          "t": 1798253314946,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/34e6bb96-bf08-4c7a-8295-78747e59babc/steps/execute",
+          "status": 200,
+          "ms": 237
+        },
+        {
+          "t": 1798253314979,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/34e6bb96-bf08-4c7a-8295-78747e59babc/steps/execute",
+          "status": 200,
+          "ms": 270
+        },
+        {
+          "t": 1798253315007,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/34e6bb96-bf08-4c7a-8295-78747e59babc/steps/execute",
+          "status": 200,
+          "ms": 298
+        },
+        {
+          "t": 1798253315038,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/34e6bb96-bf08-4c7a-8295-78747e59babc/steps/execute",
+          "status": 200,
+          "ms": 329
+        },
+        {
+          "t": 1798253315076,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/34e6bb96-bf08-4c7a-8295-78747e59babc/steps/execute",
+          "status": 200,
+          "ms": 367
+        },
+        {
+          "t": 1798253315119,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/34e6bb96-bf08-4c7a-8295-78747e59babc/steps/execute",
+          "status": 200,
+          "ms": 410
+        },
+        {
+          "t": 1798253315159,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/34e6bb96-bf08-4c7a-8295-78747e59babc/steps/execute",
+          "status": 200,
+          "ms": 450
+        },
+        {
+          "t": 1798253315196,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/34e6bb96-bf08-4c7a-8295-78747e59babc/steps/execute",
+          "status": 200,
+          "ms": 487
+        },
+        {
+          "t": 1798253315291,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/ba8061d4-1c92-430d-9a57-fdfe36150062/steps/execute",
+          "status": 200,
+          "ms": 582
+        },
+        {
+          "t": 1798253315321,
+          "pid": 1975722,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "issue_refund",
+          "toolCallId": "call_1a440922-952",
+          "ms": 612
+        },
+        {
+          "t": 1798253315325,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/ba8061d4-1c92-430d-9a57-fdfe36150062/steps/execute",
+          "status": 200,
+          "ms": 616
+        },
+        {
+          "t": 1798253315350,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/ba8061d4-1c92-430d-9a57-fdfe36150062/steps/execute",
+          "status": 200,
+          "ms": 641
+        },
+        {
+          "t": 1798253315382,
+          "pid": 1975722,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "issue_refund",
+          "toolCallId": "call_1a440922-952",
+          "orderId": "A-1043",
+          "arm": "guarded",
+          "ms": 673
+        },
+        {
+          "t": 1798253315395,
+          "pid": 1975722,
+          "role": "api",
+          "ev": "payment_ok",
+          "orderId": "A-1043",
+          "toolCallId": "call_1a440922-952",
+          "refundId": "re_d302df35-f",
+          "key": "refund:A-1043:call_1a440922-952",
+          "ms": 686
+        },
+        {
+          "t": 1798253315395,
+          "pid": 1975722,
+          "role": "api",
+          "ev": "kill_requested",
+          "point": "K2",
+          "runTag": "split-guarded-K2W-01",
+          "target": "orchestrator",
+          "orderId": "A-1043",
+          "toolCallId": "call_1a440922-952",
+          "refundId": "re_d302df35-f",
+          "ms": 686
+        },
+        {
+          "t": 1798253315396,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "kill",
+          "point": "K2",
+          "runTag": "split-guarded-K2W-01",
+          "target": "orchestrator",
+          "killedRole": "worker-2",
+          "childPid": 1975724,
+          "ms": 687
+        },
+        {
+          "t": 1798253315430,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proc_exit",
+          "proc": "worker-2",
+          "childPid": 1975724,
+          "code": null,
+          "signal": "SIGKILL",
+          "ms": 721
+        },
+        {
+          "t": 1798253315432,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/ba8061d4-1c92-430d-9a57-fdfe36150062/steps/execute",
+          "status": 0,
+          "error": "ECONNRESET",
+          "ms": 723
+        },
+        {
+          "t": 1798253315433,
+          "pid": 1975722,
+          "role": "api",
+          "ev": "tool_return",
+          "tool": "issue_refund",
+          "toolCallId": "call_1a440922-952",
+          "refundId": "re_d302df35-f",
+          "ms": 724
+        },
+        {
+          "t": 1798253315734,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proc_start",
+          "proc": "worker-2",
+          "childPid": 1987531,
+          "ms": 1025
+        },
+        {
+          "t": 1798253317017,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proc_ready",
+          "proc": "worker-2",
+          "childPid": 1987531,
+          "ms": 2308
+        },
+        {
+          "t": 1798253323545,
+          "pid": 1975722,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "issue_refund",
+          "toolCallId": "call_1a440922-952",
+          "orderId": "A-1043",
+          "arm": "guarded",
+          "ms": 8836
+        },
+        {
+          "t": 1798253323546,
+          "pid": 1975722,
+          "role": "api",
+          "ev": "guard_reuse",
+          "orderId": "A-1043",
+          "toolCallId": "call_1a440922-952",
+          "refundId": "re_d302df35-f",
+          "ms": 8837
+        },
+        {
+          "t": 1798253323549,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/ba8061d4-1c92-430d-9a57-fdfe36150062/steps/execute",
+          "status": 200,
+          "ms": 8840
+        },
+        {
+          "t": 1798253323616,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/ba8061d4-1c92-430d-9a57-fdfe36150062/steps/execute",
+          "status": 200,
+          "ms": 8907
+        },
+        {
+          "t": 1798253323646,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/ba8061d4-1c92-430d-9a57-fdfe36150062/steps/execute",
+          "status": 200,
+          "ms": 8937
+        },
+        {
+          "t": 1798253323683,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/ba8061d4-1c92-430d-9a57-fdfe36150062/steps/execute",
+          "status": 200,
+          "ms": 8974
+        },
+        {
+          "t": 1798253323729,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/ba8061d4-1c92-430d-9a57-fdfe36150062/steps/execute",
+          "status": 200,
+          "ms": 9020
+        },
+        {
+          "t": 1798253323771,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/ba8061d4-1c92-430d-9a57-fdfe36150062/steps/execute",
+          "status": 200,
+          "ms": 9062
+        },
+        {
+          "t": 1798253323812,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/ba8061d4-1c92-430d-9a57-fdfe36150062/steps/execute",
+          "status": 200,
+          "ms": 9103
+        },
+        {
+          "t": 1798253323855,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/ba8061d4-1c92-430d-9a57-fdfe36150062/steps/execute",
+          "status": 200,
+          "ms": 9146
+        },
+        {
+          "t": 1798253323908,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-guarded-K2W-01",
+          "rows": [
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 9199
+        },
+        {
+          "t": 1798253324010,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-guarded-K2W-01",
+          "rows": [
+            {
+              "w": "durable-agentic-execution",
+              "s": "running"
+            },
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 9301
+        },
+        {
+          "t": 1798253324018,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/bbd347c4-e275-4b26-a2ca-8bc3a4aba47d/steps/execute",
+          "status": 200,
+          "ms": 9309
+        },
+        {
+          "t": 1798253324063,
+          "pid": 1975722,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "reply",
+          "toolCallId": "call_5af2085c-28f",
+          "ms": 9354
+        },
+        {
+          "t": 1798253324067,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/bbd347c4-e275-4b26-a2ca-8bc3a4aba47d/steps/execute",
+          "status": 200,
+          "ms": 9358
+        },
+        {
+          "t": 1798253324099,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/bbd347c4-e275-4b26-a2ca-8bc3a4aba47d/steps/execute",
+          "status": 200,
+          "ms": 9390
+        },
+        {
+          "t": 1798253324141,
+          "pid": 1975722,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "reply",
+          "toolCallId": "call_5af2085c-28f",
+          "orderId": "A-1043",
+          "ms": 9432
+        },
+        {
+          "t": 1798253324146,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/bbd347c4-e275-4b26-a2ca-8bc3a4aba47d/steps/execute",
+          "status": 200,
+          "ms": 9437
+        },
+        {
+          "t": 1798253324185,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/bbd347c4-e275-4b26-a2ca-8bc3a4aba47d/steps/execute",
+          "status": 200,
+          "ms": 9476
+        },
+        {
+          "t": 1798253324219,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/bbd347c4-e275-4b26-a2ca-8bc3a4aba47d/steps/execute",
+          "status": 200,
+          "ms": 9510
+        },
+        {
+          "t": 1798253324258,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/bbd347c4-e275-4b26-a2ca-8bc3a4aba47d/steps/execute",
+          "status": 200,
+          "ms": 9549
+        },
+        {
+          "t": 1798253324300,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/bbd347c4-e275-4b26-a2ca-8bc3a4aba47d/steps/execute",
+          "status": 200,
+          "ms": 9591
+        },
+        {
+          "t": 1798253324340,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/bbd347c4-e275-4b26-a2ca-8bc3a4aba47d/steps/execute",
+          "status": 200,
+          "ms": 9631
+        },
+        {
+          "t": 1798253324380,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/bbd347c4-e275-4b26-a2ca-8bc3a4aba47d/steps/execute",
+          "status": 200,
+          "ms": 9671
+        },
+        {
+          "t": 1798253324422,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/bbd347c4-e275-4b26-a2ca-8bc3a4aba47d/steps/execute",
+          "status": 200,
+          "ms": 9713
+        },
+        {
+          "t": 1798253324519,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/99bb7aed-0554-43f2-aa69-e90367cddc46/steps/execute",
+          "status": 200,
+          "ms": 9810
+        },
+        {
+          "t": 1798253324553,
+          "pid": 1975722,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "final_text",
+          "ms": 9844
+        },
+        {
+          "t": 1798253324559,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/99bb7aed-0554-43f2-aa69-e90367cddc46/steps/execute",
+          "status": 200,
+          "ms": 9850
+        },
+        {
+          "t": 1798253324600,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/99bb7aed-0554-43f2-aa69-e90367cddc46/steps/execute",
+          "status": 200,
+          "ms": 9891
+        },
+        {
+          "t": 1798253324649,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/99bb7aed-0554-43f2-aa69-e90367cddc46/steps/execute",
+          "status": 200,
+          "ms": 9940
+        },
+        {
+          "t": 1798253324685,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/99bb7aed-0554-43f2-aa69-e90367cddc46/steps/execute",
+          "status": 200,
+          "ms": 9976
+        },
+        {
+          "t": 1798253324719,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/99bb7aed-0554-43f2-aa69-e90367cddc46/steps/execute",
+          "status": 200,
+          "ms": 10010
+        },
+        {
+          "t": 1798253324769,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/99bb7aed-0554-43f2-aa69-e90367cddc46/steps/execute",
+          "status": 200,
+          "ms": 10060
+        },
+        {
+          "t": 1798253324805,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/99bb7aed-0554-43f2-aa69-e90367cddc46/steps/execute",
+          "status": 200,
+          "ms": 10096
+        },
+        {
+          "t": 1798253324845,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/99bb7aed-0554-43f2-aa69-e90367cddc46/steps/execute",
+          "status": 200,
+          "ms": 10136
+        },
+        {
+          "t": 1798253324891,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/99bb7aed-0554-43f2-aa69-e90367cddc46/steps/execute",
+          "status": 200,
+          "ms": 10182
+        },
+        {
+          "t": 1798253325000,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-loop/runs/a916bed7-271c-4586-997b-9e93692aa371/steps/execute",
+          "status": 200,
+          "ms": 10291
+        },
+        {
+          "t": 1798253325035,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-guarded-K2W-01",
+          "rows": [
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 10326
+        },
+        {
+          "t": 1798253325076,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-loop/runs/a916bed7-271c-4586-997b-9e93692aa371/steps/execute",
+          "status": 200,
+          "ms": 10367
+        },
+        {
+          "t": 1798253325136,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-guarded-K2W-01",
+          "rows": [],
+          "ms": 10427
+        },
+        {
+          "t": 1798253335207,
+          "pid": 1974930,
+          "role": "harness",
+          "ev": "run_end",
+          "runTag": "split-guarded-K2W-01",
+          "ms": 20498
+        }
+      ],
+      "payments": [
+        {
+          "t": 1798253315394,
+          "refundId": "re_d302df35-f",
+          "orderId": "A-1043",
+          "amountCents": 8900,
+          "toolCallId": "call_1a440922-952",
+          "idempotencyKey": "refund:A-1043:call_1a440922-952",
+          "outcome": "paid",
+          "runTag": "split-guarded-K2W-01",
+          "activeRunTag": "split-guarded-K2W-01",
+          "ms": 685
+        }
+      ],
+      "replyLog": [
+        {
+          "t": 1798253324143,
+          "runTag": "split-guarded-K2W-01",
+          "activeRunTag": "split-guarded-K2W-01",
+          "orderId": "A-1043",
+          "message": "Your refund of $89.00 for order A-1043 is on its way. Refund id re_d302df35-f.",
+          "toolCallId": "call_5af2085c-28f",
+          "ms": 9434
+        }
+      ],
+      "ledgerRows": [
+        {
+          "order_id": "A-1043",
+          "tool_call_id": "call_1a440922-952",
+          "idem_key": "refund:A-1043:call_1a440922-952",
+          "amount_cents": 8900,
+          "state": "done",
+          "result": {
+            "status": "refunded",
+            "refundId": "re_d302df35-f",
+            "amountCents": 8900
+          },
+          "started_ms": "1798253315390",
+          "done_ms": "1798253315432",
+          "startedMs": 681,
+          "doneMs": 723
+        }
+      ]
+    }
+  },
+  "single": {
+    "unguarded": {
+      "runTag": "single-unguarded-K2-01",
+      "stack": "single-unguarded-K2",
+      "status": "paid_twice",
+      "refunds": 2,
+      "replies": 1,
+      "finishedMs": 21105,
+      "t0": 1798253274682,
+      "events": [
+        {
+          "t": 1798253274682,
+          "pid": 1975134,
+          "role": "harness",
+          "ev": "run_start",
+          "runTag": "single-unguarded-K2-01",
+          "point": "K2",
+          "orderId": "A-1043",
+          "ms": 0
+        },
+        {
+          "t": 1798253274688,
+          "pid": 1975134,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "single-unguarded-K2-01",
+          "rows": [],
+          "ms": 6
+        },
+        {
+          "t": 1798253276532,
+          "pid": 1975134,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "single-unguarded-K2-01",
+          "rows": [
+            {
+              "w": "durable-agentic-execution",
+              "s": "running"
+            },
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 1850
+        },
+        {
+          "t": 1798253276555,
+          "pid": 1975938,
+          "role": "single",
+          "ev": "model_step",
+          "decision": "lookup_order",
+          "toolCallId": "call_1b4257aa-51b",
+          "ms": 1873
+        },
+        {
+          "t": 1798253276599,
+          "pid": 1975938,
+          "role": "single",
+          "ev": "tool_start",
+          "tool": "lookup_order",
+          "toolCallId": "call_1b4257aa-51b",
+          "orderId": "A-1043",
+          "ms": 1917
+        },
+        {
+          "t": 1798253276760,
+          "pid": 1975938,
+          "role": "single",
+          "ev": "model_step",
+          "decision": "issue_refund",
+          "toolCallId": "call_587855d3-cec",
+          "ms": 2078
+        },
+        {
+          "t": 1798253276789,
+          "pid": 1975938,
+          "role": "single",
+          "ev": "tool_start",
+          "tool": "issue_refund",
+          "toolCallId": "call_587855d3-cec",
+          "orderId": "A-1043",
+          "arm": "unguarded",
+          "ms": 2107
+        },
+        {
+          "t": 1798253276793,
+          "pid": 1975938,
+          "role": "single",
+          "ev": "payment_ok",
+          "orderId": "A-1043",
+          "toolCallId": "call_587855d3-cec",
+          "refundId": "re_ab6e59e7-b",
+          "ms": 2111
+        },
+        {
+          "t": 1798253276793,
+          "pid": 1975938,
+          "role": "single",
+          "ev": "kill",
+          "point": "K2",
+          "runTag": "single-unguarded-K2-01",
+          "target": "self",
+          "orderId": "A-1043",
+          "toolCallId": "call_587855d3-cec",
+          "refundId": "re_ab6e59e7-b",
+          "ms": 2111
+        },
+        {
+          "t": 1798253276850,
+          "pid": 1975134,
+          "role": "harness",
+          "ev": "proc_exit",
+          "proc": "single",
+          "childPid": 1975938,
+          "code": null,
+          "signal": "SIGKILL",
+          "ms": 2168
+        },
+        {
+          "t": 1798253277154,
+          "pid": 1975134,
+          "role": "harness",
+          "ev": "proc_start",
+          "proc": "single",
+          "childPid": 1977964,
+          "ms": 2472
+        },
+        {
+          "t": 1798253279223,
+          "pid": 1975134,
+          "role": "harness",
+          "ev": "proc_ready",
+          "proc": "single",
+          "childPid": 1977964,
+          "ms": 4541
+        },
+        {
+          "t": 1798253295203,
+          "pid": 1977964,
+          "role": "single",
+          "ev": "tool_start",
+          "tool": "issue_refund",
+          "toolCallId": "call_587855d3-cec",
+          "orderId": "A-1043",
+          "arm": "unguarded",
+          "ms": 20521
+        },
+        {
+          "t": 1798253295209,
+          "pid": 1977964,
+          "role": "single",
+          "ev": "payment_ok",
+          "orderId": "A-1043",
+          "toolCallId": "call_587855d3-cec",
+          "refundId": "re_40e75b63-5",
+          "ms": 20527
+        },
+        {
+          "t": 1798253295209,
+          "pid": 1977964,
+          "role": "single",
+          "ev": "tool_return",
+          "tool": "issue_refund",
+          "toolCallId": "call_587855d3-cec",
+          "refundId": "re_40e75b63-5",
+          "ms": 20527
+        },
+        {
+          "t": 1798253295407,
+          "pid": 1977964,
+          "role": "single",
+          "ev": "model_step",
+          "decision": "reply",
+          "toolCallId": "call_3b01adfb-7ea",
+          "ms": 20725
+        },
+        {
+          "t": 1798253295439,
+          "pid": 1977964,
+          "role": "single",
+          "ev": "tool_start",
+          "tool": "reply",
+          "toolCallId": "call_3b01adfb-7ea",
+          "orderId": "A-1043",
+          "ms": 20757
+        },
+        {
+          "t": 1798253295573,
+          "pid": 1977964,
+          "role": "single",
+          "ev": "model_step",
+          "decision": "final_text",
+          "ms": 20891
+        },
+        {
+          "t": 1798253295815,
+          "pid": 1975134,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "single-unguarded-K2-01",
+          "rows": [],
+          "ms": 21133
+        },
+        {
+          "t": 1798253300854,
+          "pid": 1975134,
+          "role": "harness",
+          "ev": "run_end",
+          "runTag": "single-unguarded-K2-01",
+          "ms": 26172
+        }
+      ],
+      "payments": [
+        {
+          "t": 1798253276792,
+          "refundId": "re_ab6e59e7-b",
+          "orderId": "A-1043",
+          "amountCents": 8900,
+          "toolCallId": "call_587855d3-cec",
+          "idempotencyKey": null,
+          "outcome": "paid",
+          "runTag": "single-unguarded-K2-01",
+          "activeRunTag": "single-unguarded-K2-01",
+          "ms": 2110
+        },
+        {
+          "t": 1798253295207,
+          "refundId": "re_40e75b63-5",
+          "orderId": "A-1043",
+          "amountCents": 8900,
+          "toolCallId": "call_587855d3-cec",
+          "idempotencyKey": null,
+          "outcome": "paid",
+          "runTag": "single-unguarded-K2-01",
+          "activeRunTag": "single-unguarded-K2-01",
+          "ms": 20525
+        }
+      ],
+      "replyLog": [
+        {
+          "t": 1798253295441,
+          "runTag": "single-unguarded-K2-01",
+          "activeRunTag": "single-unguarded-K2-01",
+          "orderId": "A-1043",
+          "message": "Your refund of $89.00 for order A-1043 is on its way. Refund id re_40e75b63-5.",
+          "toolCallId": "call_3b01adfb-7ea",
+          "ms": 20759
+        }
+      ],
+      "ledgerRows": []
+    },
+    "guarded": {
+      "runTag": "single-guarded-K2-01",
+      "stack": "single-guarded-K2",
+      "status": "exactly_once",
+      "refunds": 1,
+      "replies": 1,
+      "finishedMs": 20702,
+      "t0": 1798253743911,
+      "events": [
+        {
+          "t": 1798253743911,
+          "pid": 2100538,
+          "role": "harness",
+          "ev": "run_start",
+          "runTag": "single-guarded-K2-01",
+          "point": "K2",
+          "orderId": "A-1043",
+          "ms": 0
+        },
+        {
+          "t": 1798253743916,
+          "pid": 2100538,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "single-guarded-K2-01",
+          "rows": [],
+          "ms": 5
+        },
+        {
+          "t": 1798253745242,
+          "pid": 2100538,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "single-guarded-K2-01",
+          "rows": [
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 1331
+        },
+        {
+          "t": 1798253745322,
+          "pid": 2101049,
+          "role": "single",
+          "ev": "model_step",
+          "decision": "lookup_order",
+          "toolCallId": "call_804bb95e-c44",
+          "ms": 1411
+        },
+        {
+          "t": 1798253745344,
+          "pid": 2100538,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "single-guarded-K2-01",
+          "rows": [
+            {
+              "w": "durable-agentic-execution",
+              "s": "running"
+            },
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 1433
+        },
+        {
+          "t": 1798253745381,
+          "pid": 2101049,
+          "role": "single",
+          "ev": "tool_start",
+          "tool": "lookup_order",
+          "toolCallId": "call_804bb95e-c44",
+          "orderId": "A-1043",
+          "ms": 1470
+        },
+        {
+          "t": 1798253745564,
+          "pid": 2101049,
+          "role": "single",
+          "ev": "model_step",
+          "decision": "issue_refund",
+          "toolCallId": "call_9017f3c2-d88",
+          "ms": 1653
+        },
+        {
+          "t": 1798253745591,
+          "pid": 2101049,
+          "role": "single",
+          "ev": "tool_start",
+          "tool": "issue_refund",
+          "toolCallId": "call_9017f3c2-d88",
+          "orderId": "A-1043",
+          "arm": "guarded",
+          "ms": 1680
+        },
+        {
+          "t": 1798253745608,
+          "pid": 2101049,
+          "role": "single",
+          "ev": "payment_ok",
+          "orderId": "A-1043",
+          "toolCallId": "call_9017f3c2-d88",
+          "refundId": "re_a4ad56f0-1",
+          "key": "refund:A-1043:call_9017f3c2-d88",
+          "ms": 1697
+        },
+        {
+          "t": 1798253745609,
+          "pid": 2101049,
+          "role": "single",
+          "ev": "kill",
+          "point": "K2",
+          "runTag": "single-guarded-K2-01",
+          "target": "self",
+          "orderId": "A-1043",
+          "toolCallId": "call_9017f3c2-d88",
+          "refundId": "re_a4ad56f0-1",
+          "ms": 1698
+        },
+        {
+          "t": 1798253745674,
+          "pid": 2100538,
+          "role": "harness",
+          "ev": "proc_exit",
+          "proc": "single",
+          "childPid": 2101049,
+          "code": null,
+          "signal": "SIGKILL",
+          "ms": 1763
+        },
+        {
+          "t": 1798253745977,
+          "pid": 2100538,
+          "role": "harness",
+          "ev": "proc_start",
+          "proc": "single",
+          "childPid": 2102639,
+          "ms": 2066
+        },
+        {
+          "t": 1798253748168,
+          "pid": 2100538,
+          "role": "harness",
+          "ev": "proc_ready",
+          "proc": "single",
+          "childPid": 2102639,
+          "ms": 4257
+        },
+        {
+          "t": 1798253764030,
+          "pid": 2102639,
+          "role": "single",
+          "ev": "tool_start",
+          "tool": "issue_refund",
+          "toolCallId": "call_9017f3c2-d88",
+          "orderId": "A-1043",
+          "arm": "guarded",
+          "ms": 20119
+        },
+        {
+          "t": 1798253764047,
+          "pid": 2102639,
+          "role": "single",
+          "ev": "guard_reconciled",
+          "orderId": "A-1043",
+          "toolCallId": "call_9017f3c2-d88",
+          "refundId": "re_a4ad56f0-1",
+          "ms": 20136
+        },
+        {
+          "t": 1798253764225,
+          "pid": 2102639,
+          "role": "single",
+          "ev": "model_step",
+          "decision": "reply",
+          "toolCallId": "call_b5ba7742-a6c",
+          "ms": 20314
+        },
+        {
+          "t": 1798253764260,
+          "pid": 2102639,
+          "role": "single",
+          "ev": "tool_start",
+          "tool": "reply",
+          "toolCallId": "call_b5ba7742-a6c",
+          "orderId": "A-1043",
+          "ms": 20349
+        },
+        {
+          "t": 1798253764403,
+          "pid": 2102639,
+          "role": "single",
+          "ev": "model_step",
+          "decision": "final_text",
+          "ms": 20492
+        },
+        {
+          "t": 1798253764640,
+          "pid": 2100538,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "single-guarded-K2-01",
+          "rows": [],
+          "ms": 20729
+        },
+        {
+          "t": 1798253769677,
+          "pid": 2100538,
+          "role": "harness",
+          "ev": "run_end",
+          "runTag": "single-guarded-K2-01",
+          "ms": 25766
+        }
+      ],
+      "payments": [
+        {
+          "t": 1798253745607,
+          "refundId": "re_a4ad56f0-1",
+          "orderId": "A-1043",
+          "amountCents": 8900,
+          "toolCallId": "call_9017f3c2-d88",
+          "idempotencyKey": "refund:A-1043:call_9017f3c2-d88",
+          "outcome": "paid",
+          "runTag": "single-guarded-K2-01",
+          "activeRunTag": "single-guarded-K2-01",
+          "ms": 1696
+        }
+      ],
+      "replyLog": [
+        {
+          "t": 1798253764262,
+          "runTag": "single-guarded-K2-01",
+          "activeRunTag": "single-guarded-K2-01",
+          "orderId": "A-1043",
+          "message": "Your refund of $89.00 for order A-1043 is on its way. Refund id re_a4ad56f0-1.",
+          "toolCallId": "call_b5ba7742-a6c",
+          "ms": 20351
+        }
+      ],
+      "ledgerRows": [
+        {
+          "order_id": "A-1043",
+          "tool_call_id": "call_9017f3c2-d88",
+          "idem_key": "refund:A-1043:call_9017f3c2-d88",
+          "amount_cents": 8900,
+          "state": "done",
+          "result": {
+            "status": "refunded",
+            "refundId": "re_a4ad56f0-1",
+            "amountCents": 8900
+          },
+          "started_ms": "1798253745601",
+          "done_ms": "1798253764046",
+          "startedMs": 1690,
+          "doneMs": 20135
+        }
+      ]
+    }
+  },
+  "splitApi": {
+    "unguarded": {
+      "runTag": "split-unguarded-K2-01",
+      "stack": "split-unguarded-K2",
+      "status": "paid_twice",
+      "refunds": 2,
+      "replies": 1,
+      "finishedMs": 5634,
+      "t0": 1798253284160,
+      "events": [
+        {
+          "t": 1798253284160,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "run_start",
+          "runTag": "split-unguarded-K2-01",
+          "point": "K2",
+          "orderId": "A-1043",
+          "ms": 0
+        },
+        {
+          "t": 1798253284175,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2-01",
+          "rows": [],
+          "ms": 15
+        },
+        {
+          "t": 1798253284376,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2-01",
+          "rows": [
+            {
+              "w": "durable-agentic-loop",
+              "s": "pending"
+            }
+          ],
+          "ms": 216
+        },
+        {
+          "t": 1798253284479,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2-01",
+          "rows": [
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 319
+        },
+        {
+          "t": 1798253284490,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-loop/runs/cbcc6405-2be7-418c-8831-1e8845ed8bca/steps/execute",
+          "status": 200,
+          "ms": 330
+        },
+        {
+          "t": 1798253284581,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2-01",
+          "rows": [
+            {
+              "w": "durable-agentic-execution",
+              "s": "running"
+            },
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 421
+        },
+        {
+          "t": 1798253284604,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/9933672f-f311-4d1b-9736-242bbdc1801a/steps/execute",
+          "status": 200,
+          "ms": 444
+        },
+        {
+          "t": 1798253284666,
+          "pid": 1975955,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "lookup_order",
+          "toolCallId": "call_b322a746-d45",
+          "ms": 506
+        },
+        {
+          "t": 1798253284684,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/9933672f-f311-4d1b-9736-242bbdc1801a/steps/execute",
+          "status": 200,
+          "ms": 524
+        },
+        {
+          "t": 1798253284712,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/9933672f-f311-4d1b-9736-242bbdc1801a/steps/execute",
+          "status": 200,
+          "ms": 552
+        },
+        {
+          "t": 1798253284774,
+          "pid": 1975955,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "lookup_order",
+          "toolCallId": "call_b322a746-d45",
+          "orderId": "A-1043",
+          "ms": 614
+        },
+        {
+          "t": 1798253284783,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9933672f-f311-4d1b-9736-242bbdc1801a/steps/execute",
+          "status": 200,
+          "ms": 623
+        },
+        {
+          "t": 1798253284828,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9933672f-f311-4d1b-9736-242bbdc1801a/steps/execute",
+          "status": 200,
+          "ms": 668
+        },
+        {
+          "t": 1798253284863,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9933672f-f311-4d1b-9736-242bbdc1801a/steps/execute",
+          "status": 200,
+          "ms": 703
+        },
+        {
+          "t": 1798253284895,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9933672f-f311-4d1b-9736-242bbdc1801a/steps/execute",
+          "status": 200,
+          "ms": 735
+        },
+        {
+          "t": 1798253284932,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9933672f-f311-4d1b-9736-242bbdc1801a/steps/execute",
+          "status": 200,
+          "ms": 772
+        },
+        {
+          "t": 1798253284968,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9933672f-f311-4d1b-9736-242bbdc1801a/steps/execute",
+          "status": 200,
+          "ms": 808
+        },
+        {
+          "t": 1798253285004,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9933672f-f311-4d1b-9736-242bbdc1801a/steps/execute",
+          "status": 200,
+          "ms": 844
+        },
+        {
+          "t": 1798253285046,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9933672f-f311-4d1b-9736-242bbdc1801a/steps/execute",
+          "status": 200,
+          "ms": 886
+        },
+        {
+          "t": 1798253285165,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/b963f829-0a92-4968-9ce5-2d1c58953a1f/steps/execute",
+          "status": 200,
+          "ms": 1005
+        },
+        {
+          "t": 1798253285200,
+          "pid": 1975955,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "issue_refund",
+          "toolCallId": "call_0266a932-679",
+          "ms": 1040
+        },
+        {
+          "t": 1798253285208,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/b963f829-0a92-4968-9ce5-2d1c58953a1f/steps/execute",
+          "status": 200,
+          "ms": 1048
+        },
+        {
+          "t": 1798253285243,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/b963f829-0a92-4968-9ce5-2d1c58953a1f/steps/execute",
+          "status": 200,
+          "ms": 1083
+        },
+        {
+          "t": 1798253285287,
+          "pid": 1975955,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "issue_refund",
+          "toolCallId": "call_0266a932-679",
+          "orderId": "A-1043",
+          "arm": "unguarded",
+          "ms": 1127
+        },
+        {
+          "t": 1798253285290,
+          "pid": 1975955,
+          "role": "api",
+          "ev": "payment_ok",
+          "orderId": "A-1043",
+          "toolCallId": "call_0266a932-679",
+          "refundId": "re_32865651-d",
+          "ms": 1130
+        },
+        {
+          "t": 1798253285290,
+          "pid": 1975955,
+          "role": "api",
+          "ev": "kill",
+          "point": "K2",
+          "runTag": "split-unguarded-K2-01",
+          "target": "self",
+          "orderId": "A-1043",
+          "toolCallId": "call_0266a932-679",
+          "refundId": "re_32865651-d",
+          "ms": 1130
+        },
+        {
+          "t": 1798253285328,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/b963f829-0a92-4968-9ce5-2d1c58953a1f/steps/execute",
+          "status": 0,
+          "error": "ECONNRESET",
+          "ms": 1168
+        },
+        {
+          "t": 1798253285332,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proc_exit",
+          "proc": "api",
+          "childPid": 1975955,
+          "code": null,
+          "signal": "SIGKILL",
+          "ms": 1172
+        },
+        {
+          "t": 1798253285635,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proc_start",
+          "proc": "api",
+          "childPid": 1980040,
+          "ms": 1475
+        },
+        {
+          "t": 1798253286345,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/b963f829-0a92-4968-9ce5-2d1c58953a1f/steps/execute",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 2185
+        },
+        {
+          "t": 1798253287597,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proc_ready",
+          "proc": "api",
+          "childPid": 1980040,
+          "ms": 3437
+        },
+        {
+          "t": 1798253288423,
+          "pid": 1980040,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "issue_refund",
+          "toolCallId": "call_0266a932-679",
+          "orderId": "A-1043",
+          "arm": "unguarded",
+          "ms": 4263
+        },
+        {
+          "t": 1798253288428,
+          "pid": 1980040,
+          "role": "api",
+          "ev": "payment_ok",
+          "orderId": "A-1043",
+          "toolCallId": "call_0266a932-679",
+          "refundId": "re_63745035-e",
+          "ms": 4268
+        },
+        {
+          "t": 1798253288428,
+          "pid": 1980040,
+          "role": "api",
+          "ev": "tool_return",
+          "tool": "issue_refund",
+          "toolCallId": "call_0266a932-679",
+          "refundId": "re_63745035-e",
+          "ms": 4268
+        },
+        {
+          "t": 1798253288433,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/b963f829-0a92-4968-9ce5-2d1c58953a1f/steps/execute",
+          "status": 200,
+          "ms": 4273
+        },
+        {
+          "t": 1798253288473,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/b963f829-0a92-4968-9ce5-2d1c58953a1f/steps/execute",
+          "status": 200,
+          "ms": 4313
+        },
+        {
+          "t": 1798253288510,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/b963f829-0a92-4968-9ce5-2d1c58953a1f/steps/execute",
+          "status": 200,
+          "ms": 4350
+        },
+        {
+          "t": 1798253288543,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/b963f829-0a92-4968-9ce5-2d1c58953a1f/steps/execute",
+          "status": 200,
+          "ms": 4383
+        },
+        {
+          "t": 1798253288586,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/b963f829-0a92-4968-9ce5-2d1c58953a1f/steps/execute",
+          "status": 200,
+          "ms": 4426
+        },
+        {
+          "t": 1798253288626,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/b963f829-0a92-4968-9ce5-2d1c58953a1f/steps/execute",
+          "status": 200,
+          "ms": 4466
+        },
+        {
+          "t": 1798253288672,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/b963f829-0a92-4968-9ce5-2d1c58953a1f/steps/execute",
+          "status": 200,
+          "ms": 4512
+        },
+        {
+          "t": 1798253288715,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/b963f829-0a92-4968-9ce5-2d1c58953a1f/steps/execute",
+          "status": 200,
+          "ms": 4555
+        },
+        {
+          "t": 1798253288770,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2-01",
+          "rows": [
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 4610
+        },
+        {
+          "t": 1798253288817,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/84ed1655-f632-41f4-b434-af5bda9dabcc/steps/execute",
+          "status": 200,
+          "ms": 4657
+        },
+        {
+          "t": 1798253288871,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2-01",
+          "rows": [
+            {
+              "w": "durable-agentic-execution",
+              "s": "running"
+            },
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 4711
+        },
+        {
+          "t": 1798253288889,
+          "pid": 1980040,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "reply",
+          "toolCallId": "call_1d643cd4-47e",
+          "ms": 4729
+        },
+        {
+          "t": 1798253288918,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/84ed1655-f632-41f4-b434-af5bda9dabcc/steps/execute",
+          "status": 200,
+          "ms": 4758
+        },
+        {
+          "t": 1798253288948,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/84ed1655-f632-41f4-b434-af5bda9dabcc/steps/execute",
+          "status": 200,
+          "ms": 4788
+        },
+        {
+          "t": 1798253288986,
+          "pid": 1980040,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "reply",
+          "toolCallId": "call_1d643cd4-47e",
+          "orderId": "A-1043",
+          "ms": 4826
+        },
+        {
+          "t": 1798253288992,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/84ed1655-f632-41f4-b434-af5bda9dabcc/steps/execute",
+          "status": 200,
+          "ms": 4832
+        },
+        {
+          "t": 1798253289050,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/84ed1655-f632-41f4-b434-af5bda9dabcc/steps/execute",
+          "status": 200,
+          "ms": 4890
+        },
+        {
+          "t": 1798253289082,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/84ed1655-f632-41f4-b434-af5bda9dabcc/steps/execute",
+          "status": 200,
+          "ms": 4922
+        },
+        {
+          "t": 1798253289117,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/84ed1655-f632-41f4-b434-af5bda9dabcc/steps/execute",
+          "status": 200,
+          "ms": 4957
+        },
+        {
+          "t": 1798253289159,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/84ed1655-f632-41f4-b434-af5bda9dabcc/steps/execute",
+          "status": 200,
+          "ms": 4999
+        },
+        {
+          "t": 1798253289196,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/84ed1655-f632-41f4-b434-af5bda9dabcc/steps/execute",
+          "status": 200,
+          "ms": 5036
+        },
+        {
+          "t": 1798253289235,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/84ed1655-f632-41f4-b434-af5bda9dabcc/steps/execute",
+          "status": 200,
+          "ms": 5075
+        },
+        {
+          "t": 1798253289277,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/84ed1655-f632-41f4-b434-af5bda9dabcc/steps/execute",
+          "status": 200,
+          "ms": 5117
+        },
+        {
+          "t": 1798253289374,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/52f4f6cd-9ecb-4c3e-b038-e5b74a5d0367/steps/execute",
+          "status": 200,
+          "ms": 5214
+        },
+        {
+          "t": 1798253289408,
+          "pid": 1980040,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "final_text",
+          "ms": 5248
+        },
+        {
+          "t": 1798253289415,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/52f4f6cd-9ecb-4c3e-b038-e5b74a5d0367/steps/execute",
+          "status": 200,
+          "ms": 5255
+        },
+        {
+          "t": 1798253289444,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/52f4f6cd-9ecb-4c3e-b038-e5b74a5d0367/steps/execute",
+          "status": 200,
+          "ms": 5284
+        },
+        {
+          "t": 1798253289486,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/52f4f6cd-9ecb-4c3e-b038-e5b74a5d0367/steps/execute",
+          "status": 200,
+          "ms": 5326
+        },
+        {
+          "t": 1798253289519,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/52f4f6cd-9ecb-4c3e-b038-e5b74a5d0367/steps/execute",
+          "status": 200,
+          "ms": 5359
+        },
+        {
+          "t": 1798253289549,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/52f4f6cd-9ecb-4c3e-b038-e5b74a5d0367/steps/execute",
+          "status": 200,
+          "ms": 5389
+        },
+        {
+          "t": 1798253289583,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/52f4f6cd-9ecb-4c3e-b038-e5b74a5d0367/steps/execute",
+          "status": 200,
+          "ms": 5423
+        },
+        {
+          "t": 1798253289615,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/52f4f6cd-9ecb-4c3e-b038-e5b74a5d0367/steps/execute",
+          "status": 200,
+          "ms": 5455
+        },
+        {
+          "t": 1798253289650,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/52f4f6cd-9ecb-4c3e-b038-e5b74a5d0367/steps/execute",
+          "status": 200,
+          "ms": 5490
+        },
+        {
+          "t": 1798253289687,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/52f4f6cd-9ecb-4c3e-b038-e5b74a5d0367/steps/execute",
+          "status": 200,
+          "ms": 5527
+        },
+        {
+          "t": 1798253289790,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-loop/runs/cbcc6405-2be7-418c-8831-1e8845ed8bca/steps/execute",
+          "status": 200,
+          "ms": 5630
+        },
+        {
+          "t": 1798253289791,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2-01",
+          "rows": [
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 5631
+        },
+        {
+          "t": 1798253289824,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-loop/runs/cbcc6405-2be7-418c-8831-1e8845ed8bca/steps/execute",
+          "status": 200,
+          "ms": 5664
+        },
+        {
+          "t": 1798253289891,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-unguarded-K2-01",
+          "rows": [],
+          "ms": 5731
+        },
+        {
+          "t": 1798253299870,
+          "pid": 1975214,
+          "role": "harness",
+          "ev": "run_end",
+          "runTag": "split-unguarded-K2-01",
+          "ms": 15710
+        }
+      ],
+      "payments": [
+        {
+          "t": 1798253285289,
+          "refundId": "re_32865651-d",
+          "orderId": "A-1043",
+          "amountCents": 8900,
+          "toolCallId": "call_0266a932-679",
+          "idempotencyKey": null,
+          "outcome": "paid",
+          "runTag": "split-unguarded-K2-01",
+          "activeRunTag": "split-unguarded-K2-01",
+          "ms": 1129
+        },
+        {
+          "t": 1798253288426,
+          "refundId": "re_63745035-e",
+          "orderId": "A-1043",
+          "amountCents": 8900,
+          "toolCallId": "call_0266a932-679",
+          "idempotencyKey": null,
+          "outcome": "paid",
+          "runTag": "split-unguarded-K2-01",
+          "activeRunTag": "split-unguarded-K2-01",
+          "ms": 4266
+        }
+      ],
+      "replyLog": [
+        {
+          "t": 1798253288988,
+          "runTag": "split-unguarded-K2-01",
+          "activeRunTag": "split-unguarded-K2-01",
+          "orderId": "A-1043",
+          "message": "Your refund of $89.00 for order A-1043 is on its way. Refund id re_63745035-e.",
+          "toolCallId": "call_1d643cd4-47e",
+          "ms": 4828
+        }
+      ],
+      "ledgerRows": []
+    },
+    "guarded": {
+      "runTag": "split-guarded-K2-01",
+      "stack": "split-guarded-K2",
+      "status": "exactly_once",
+      "refunds": 1,
+      "replies": 1,
+      "finishedMs": 6252,
+      "t0": 1798253604161,
+      "events": [
+        {
+          "t": 1798253604161,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "run_start",
+          "runTag": "split-guarded-K2-01",
+          "point": "K2",
+          "orderId": "A-1043",
+          "ms": 0
+        },
+        {
+          "t": 1798253604167,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-guarded-K2-01",
+          "rows": [],
+          "ms": 6
+        },
+        {
+          "t": 1798253604373,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-guarded-K2-01",
+          "rows": [
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 212
+        },
+        {
+          "t": 1798253604546,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-loop/runs/4657e5a0-8bb3-4ebe-8408-57b650ae5e35/steps/execute",
+          "status": 200,
+          "ms": 385
+        },
+        {
+          "t": 1798253604679,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-guarded-K2-01",
+          "rows": [
+            {
+              "w": "durable-agentic-execution",
+              "s": "running"
+            },
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 518
+        },
+        {
+          "t": 1798253604686,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/4aff5624-2e10-4f19-a454-13a2ec6c0fb4/steps/execute",
+          "status": 200,
+          "ms": 525
+        },
+        {
+          "t": 1798253604773,
+          "pid": 2062507,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "lookup_order",
+          "toolCallId": "call_39ba64e2-703",
+          "ms": 612
+        },
+        {
+          "t": 1798253604804,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/4aff5624-2e10-4f19-a454-13a2ec6c0fb4/steps/execute",
+          "status": 200,
+          "ms": 643
+        },
+        {
+          "t": 1798253604840,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/4aff5624-2e10-4f19-a454-13a2ec6c0fb4/steps/execute",
+          "status": 200,
+          "ms": 679
+        },
+        {
+          "t": 1798253604924,
+          "pid": 2062507,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "lookup_order",
+          "toolCallId": "call_39ba64e2-703",
+          "orderId": "A-1043",
+          "ms": 763
+        },
+        {
+          "t": 1798253604934,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/4aff5624-2e10-4f19-a454-13a2ec6c0fb4/steps/execute",
+          "status": 200,
+          "ms": 773
+        },
+        {
+          "t": 1798253604984,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/4aff5624-2e10-4f19-a454-13a2ec6c0fb4/steps/execute",
+          "status": 200,
+          "ms": 823
+        },
+        {
+          "t": 1798253605023,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/4aff5624-2e10-4f19-a454-13a2ec6c0fb4/steps/execute",
+          "status": 200,
+          "ms": 862
+        },
+        {
+          "t": 1798253605058,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/4aff5624-2e10-4f19-a454-13a2ec6c0fb4/steps/execute",
+          "status": 200,
+          "ms": 897
+        },
+        {
+          "t": 1798253605105,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/4aff5624-2e10-4f19-a454-13a2ec6c0fb4/steps/execute",
+          "status": 200,
+          "ms": 944
+        },
+        {
+          "t": 1798253605144,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/4aff5624-2e10-4f19-a454-13a2ec6c0fb4/steps/execute",
+          "status": 200,
+          "ms": 983
+        },
+        {
+          "t": 1798253605185,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/4aff5624-2e10-4f19-a454-13a2ec6c0fb4/steps/execute",
+          "status": 200,
+          "ms": 1024
+        },
+        {
+          "t": 1798253605231,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/4aff5624-2e10-4f19-a454-13a2ec6c0fb4/steps/execute",
+          "status": 200,
+          "ms": 1070
+        },
+        {
+          "t": 1798253605351,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/27ceaf8c-06f9-4b02-b96d-9dc5eeb05a09/steps/execute",
+          "status": 200,
+          "ms": 1190
+        },
+        {
+          "t": 1798253605393,
+          "pid": 2062507,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "issue_refund",
+          "toolCallId": "call_79cbe938-e2d",
+          "ms": 1232
+        },
+        {
+          "t": 1798253605400,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/27ceaf8c-06f9-4b02-b96d-9dc5eeb05a09/steps/execute",
+          "status": 200,
+          "ms": 1239
+        },
+        {
+          "t": 1798253605435,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/27ceaf8c-06f9-4b02-b96d-9dc5eeb05a09/steps/execute",
+          "status": 200,
+          "ms": 1274
+        },
+        {
+          "t": 1798253605490,
+          "pid": 2062507,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "issue_refund",
+          "toolCallId": "call_79cbe938-e2d",
+          "orderId": "A-1043",
+          "arm": "guarded",
+          "ms": 1329
+        },
+        {
+          "t": 1798253605506,
+          "pid": 2062507,
+          "role": "api",
+          "ev": "payment_ok",
+          "orderId": "A-1043",
+          "toolCallId": "call_79cbe938-e2d",
+          "refundId": "re_6e019fc9-f",
+          "key": "refund:A-1043:call_79cbe938-e2d",
+          "ms": 1345
+        },
+        {
+          "t": 1798253605506,
+          "pid": 2062507,
+          "role": "api",
+          "ev": "kill",
+          "point": "K2",
+          "runTag": "split-guarded-K2-01",
+          "target": "self",
+          "orderId": "A-1043",
+          "toolCallId": "call_79cbe938-e2d",
+          "refundId": "re_6e019fc9-f",
+          "ms": 1345
+        },
+        {
+          "t": 1798253605567,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/27ceaf8c-06f9-4b02-b96d-9dc5eeb05a09/steps/execute",
+          "status": 0,
+          "error": "ECONNRESET",
+          "ms": 1406
+        },
+        {
+          "t": 1798253605572,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proc_exit",
+          "proc": "api",
+          "childPid": 2062507,
+          "code": null,
+          "signal": "SIGKILL",
+          "ms": 1411
+        },
+        {
+          "t": 1798253605879,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proc_start",
+          "proc": "api",
+          "childPid": 2065155,
+          "ms": 1718
+        },
+        {
+          "t": 1798253606590,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/27ceaf8c-06f9-4b02-b96d-9dc5eeb05a09/steps/execute",
+          "status": 0,
+          "error": "ECONNREFUSED",
+          "ms": 2429
+        },
+        {
+          "t": 1798253608015,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proc_ready",
+          "proc": "api",
+          "childPid": 2065155,
+          "ms": 3854
+        },
+        {
+          "t": 1798253608675,
+          "pid": 2065155,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "issue_refund",
+          "toolCallId": "call_79cbe938-e2d",
+          "orderId": "A-1043",
+          "arm": "guarded",
+          "ms": 4514
+        },
+        {
+          "t": 1798253608692,
+          "pid": 2065155,
+          "role": "api",
+          "ev": "guard_reconciled",
+          "orderId": "A-1043",
+          "toolCallId": "call_79cbe938-e2d",
+          "refundId": "re_6e019fc9-f",
+          "ms": 4531
+        },
+        {
+          "t": 1798253608698,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/27ceaf8c-06f9-4b02-b96d-9dc5eeb05a09/steps/execute",
+          "status": 200,
+          "ms": 4537
+        },
+        {
+          "t": 1798253608746,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/27ceaf8c-06f9-4b02-b96d-9dc5eeb05a09/steps/execute",
+          "status": 200,
+          "ms": 4585
+        },
+        {
+          "t": 1798253608789,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/27ceaf8c-06f9-4b02-b96d-9dc5eeb05a09/steps/execute",
+          "status": 200,
+          "ms": 4628
+        },
+        {
+          "t": 1798253608827,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/27ceaf8c-06f9-4b02-b96d-9dc5eeb05a09/steps/execute",
+          "status": 200,
+          "ms": 4666
+        },
+        {
+          "t": 1798253608889,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/27ceaf8c-06f9-4b02-b96d-9dc5eeb05a09/steps/execute",
+          "status": 200,
+          "ms": 4728
+        },
+        {
+          "t": 1798253608940,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/27ceaf8c-06f9-4b02-b96d-9dc5eeb05a09/steps/execute",
+          "status": 200,
+          "ms": 4779
+        },
+        {
+          "t": 1798253608990,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/27ceaf8c-06f9-4b02-b96d-9dc5eeb05a09/steps/execute",
+          "status": 200,
+          "ms": 4829
+        },
+        {
+          "t": 1798253609045,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/27ceaf8c-06f9-4b02-b96d-9dc5eeb05a09/steps/execute",
+          "status": 200,
+          "ms": 4884
+        },
+        {
+          "t": 1798253609179,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/5ee14bac-84f2-4da8-85cd-09b183c42004/steps/execute",
+          "status": 200,
+          "ms": 5018
+        },
+        {
+          "t": 1798253609261,
+          "pid": 2065155,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "reply",
+          "toolCallId": "call_c210c69d-19c",
+          "ms": 5100
+        },
+        {
+          "t": 1798253609281,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/5ee14bac-84f2-4da8-85cd-09b183c42004/steps/execute",
+          "status": 200,
+          "ms": 5120
+        },
+        {
+          "t": 1798253609316,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/5ee14bac-84f2-4da8-85cd-09b183c42004/steps/execute",
+          "status": 200,
+          "ms": 5155
+        },
+        {
+          "t": 1798253609358,
+          "pid": 2065155,
+          "role": "api",
+          "ev": "tool_start",
+          "tool": "reply",
+          "toolCallId": "call_c210c69d-19c",
+          "orderId": "A-1043",
+          "ms": 5197
+        },
+        {
+          "t": 1798253609364,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5ee14bac-84f2-4da8-85cd-09b183c42004/steps/execute",
+          "status": 200,
+          "ms": 5203
+        },
+        {
+          "t": 1798253609403,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5ee14bac-84f2-4da8-85cd-09b183c42004/steps/execute",
+          "status": 200,
+          "ms": 5242
+        },
+        {
+          "t": 1798253609441,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5ee14bac-84f2-4da8-85cd-09b183c42004/steps/execute",
+          "status": 200,
+          "ms": 5280
+        },
+        {
+          "t": 1798253609485,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5ee14bac-84f2-4da8-85cd-09b183c42004/steps/execute",
+          "status": 200,
+          "ms": 5324
+        },
+        {
+          "t": 1798253609528,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5ee14bac-84f2-4da8-85cd-09b183c42004/steps/execute",
+          "status": 200,
+          "ms": 5367
+        },
+        {
+          "t": 1798253609584,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5ee14bac-84f2-4da8-85cd-09b183c42004/steps/execute",
+          "status": 200,
+          "ms": 5423
+        },
+        {
+          "t": 1798253609630,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5ee14bac-84f2-4da8-85cd-09b183c42004/steps/execute",
+          "status": 200,
+          "ms": 5469
+        },
+        {
+          "t": 1798253609686,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/5ee14bac-84f2-4da8-85cd-09b183c42004/steps/execute",
+          "status": 200,
+          "ms": 5525
+        },
+        {
+          "t": 1798253609820,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/9d6a7802-9c43-4d4f-9232-2a531786377d/steps/execute",
+          "status": 200,
+          "ms": 5659
+        },
+        {
+          "t": 1798253609864,
+          "pid": 2065155,
+          "role": "api",
+          "ev": "model_step",
+          "decision": "final_text",
+          "ms": 5703
+        },
+        {
+          "t": 1798253609872,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/9d6a7802-9c43-4d4f-9232-2a531786377d/steps/execute",
+          "status": 200,
+          "ms": 5711
+        },
+        {
+          "t": 1798253609911,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-2",
+          "path": "/api/workflows/durable-agentic-execution/runs/9d6a7802-9c43-4d4f-9232-2a531786377d/steps/execute",
+          "status": 200,
+          "ms": 5750
+        },
+        {
+          "t": 1798253609966,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9d6a7802-9c43-4d4f-9232-2a531786377d/steps/execute",
+          "status": 200,
+          "ms": 5805
+        },
+        {
+          "t": 1798253610010,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9d6a7802-9c43-4d4f-9232-2a531786377d/steps/execute",
+          "status": 200,
+          "ms": 5849
+        },
+        {
+          "t": 1798253610046,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9d6a7802-9c43-4d4f-9232-2a531786377d/steps/execute",
+          "status": 200,
+          "ms": 5885
+        },
+        {
+          "t": 1798253610088,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9d6a7802-9c43-4d4f-9232-2a531786377d/steps/execute",
+          "status": 200,
+          "ms": 5927
+        },
+        {
+          "t": 1798253610133,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9d6a7802-9c43-4d4f-9232-2a531786377d/steps/execute",
+          "status": 200,
+          "ms": 5972
+        },
+        {
+          "t": 1798253610179,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9d6a7802-9c43-4d4f-9232-2a531786377d/steps/execute",
+          "status": 200,
+          "ms": 6018
+        },
+        {
+          "t": 1798253610222,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-execution/runs/9d6a7802-9c43-4d4f-9232-2a531786377d/steps/execute",
+          "status": 200,
+          "ms": 6061
+        },
+        {
+          "t": 1798253610311,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-guarded-K2-01",
+          "rows": [
+            {
+              "w": "durable-agentic-loop",
+              "s": "running"
+            }
+          ],
+          "ms": 6150
+        },
+        {
+          "t": 1798253610342,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-loop/runs/4657e5a0-8bb3-4ebe-8408-57b650ae5e35/steps/execute",
+          "status": 200,
+          "ms": 6181
+        },
+        {
+          "t": 1798253610388,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "proxy_req",
+          "from": "worker-1",
+          "path": "/api/workflows/durable-agentic-loop/runs/4657e5a0-8bb3-4ebe-8408-57b650ae5e35/steps/execute",
+          "status": 200,
+          "ms": 6227
+        },
+        {
+          "t": 1798253610514,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "snapshot_state",
+          "runTag": "split-guarded-K2-01",
+          "rows": [],
+          "ms": 6353
+        },
+        {
+          "t": 1798253620494,
+          "pid": 2061459,
+          "role": "harness",
+          "ev": "run_end",
+          "runTag": "split-guarded-K2-01",
+          "ms": 16333
+        }
+      ],
+      "payments": [
+        {
+          "t": 1798253605505,
+          "refundId": "re_6e019fc9-f",
+          "orderId": "A-1043",
+          "amountCents": 8900,
+          "toolCallId": "call_79cbe938-e2d",
+          "idempotencyKey": "refund:A-1043:call_79cbe938-e2d",
+          "outcome": "paid",
+          "runTag": "split-guarded-K2-01",
+          "activeRunTag": "split-guarded-K2-01",
+          "ms": 1344
+        }
+      ],
+      "replyLog": [
+        {
+          "t": 1798253609359,
+          "runTag": "split-guarded-K2-01",
+          "activeRunTag": "split-guarded-K2-01",
+          "orderId": "A-1043",
+          "message": "Your refund of $89.00 for order A-1043 is on its way. Refund id re_6e019fc9-f.",
+          "toolCallId": "call_c210c69d-19c",
+          "ms": 5198
+        }
+      ],
+      "ledgerRows": [
+        {
+          "order_id": "A-1043",
+          "tool_call_id": "call_79cbe938-e2d",
+          "idem_key": "refund:A-1043:call_79cbe938-e2d",
+          "amount_cents": 8900,
+          "state": "done",
+          "result": {
+            "status": "refunded",
+            "refundId": "re_6e019fc9-f",
+            "amountCents": 8900
+          },
+          "started_ms": "1798253605500",
+          "done_ms": "1798253608691",
+          "startedMs": 1339,
+          "doneMs": 4530
+        }
+      ]
+    }
+  }
+}

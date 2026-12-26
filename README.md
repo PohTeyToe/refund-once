@@ -1,8 +1,8 @@
 # Refund Once
 
-A crash test for a Mastra agent's side effects. A small refund agent built on Mastra 1.89.0, run on
-Postgres and Redis Streams in two configs from the Mastra docs, with a process killed on purpose at
-set points in every run. Code counts the refunds the mock payment service paid. Each case runs twice:
+A crash test for a Mastra agent's side effects. A small refund agent, run on Postgres and Redis
+Streams in two configs from the Mastra docs, with a process killed on purpose at set points in every
+run: first on Mastra 1.89.0 (2026-12-12), then on 1.91.0 (2026-12-26). Code counts the refunds the mock payment service paid. Each case runs twice:
 with no idempotency key (on purpose, to put a number on skipping the docs' advice) and with the
 documented key plus a ledger. Built by Abdallah Safi ([github.com/PohTeyToe](https://github.com/PohTeyToe)).
 Not affiliated with Mastra; self-hosted open source only, nothing on Mastra Platform.
@@ -20,12 +20,12 @@ It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
 
 ## The page
 
-The first screen is a crash replay. Pick the setup (one process or split workers), what fails (the
-API, a worker, or 150 ms of 503s), where it dies (K1, K2 or K3 on the track) and whether the
+The first screen is a crash replay. Pick the Mastra release, the setup (one process or split workers), what fails (the
+API, a worker, or 150 ms of 503s), where it dies (K1, K2 or K3 on the track, and KM on 1.91.0) and whether the
 idempotency key plus ledger is on. The page then replays one real logged run for that case,
 time-lapsed: payments, the SIGKILL, failed step requests, the Postgres snapshot rows, the restart and
 how it ends. The run shown is the first one in the case with its most common ending, and the page
-says how many runs ended that way (`data/replays.json`, built by `bench/harness/replays.ts` from the
+says how many runs ended that way (`data/replays.json` and `data/1.91.0/replays.json`, built by `bench/harness/replays.ts` from the
 logs in `data/raw/`; `tests/replay.test.ts` checks every replay ends as its run record says).
 
 Below it, "Send your own refund request" posts the visitor's text to the deployed agent and lights the
@@ -34,7 +34,7 @@ or no id, gets a reply asking for the order number and no refund. The deployed c
 second refund of an order it already paid, for as long as its function instance keeps its in-memory
 store (`bench/src/agent/tools.ts`; the bench's store runs over HTTP and never takes that path).
 
-## What it found (332 runs, 2026-12-12)
+## What it found on 1.89.0 (332 runs, 2026-12-12)
 
 - **Not what the docs describe. K1 to K3, split workers, the API dies mid-step**, with
   `recovery.durableAgents: 'auto'` on. The docs say the failed step is delivered again, and that an
@@ -42,9 +42,9 @@ store (`bench/src/agent/tools.ts`; the bench's store runs over HTTP and never ta
   failed within 227 ms of the kill, the run failed, and its snapshot rows were gone within 357 ms,
   before the API was back (1.5 s at the earliest). 120 of 120 dropped, 80 of them after the refund
   was paid (the customer is never told). The cap is `WorkflowEventProcessor.MAX_DELIVERY_ATTEMPTS = 3`
-  in core; the zero delay between attempts is the pubsub's consumer-group `nack()` (open issue
-  #33137). Raising the pubsub's `maxDeliveryAttempts` to 20 changed nothing (20 of 20 dropped). Write-up: `findings/split-api-crash-drops-run.md`.
-- **Known. K4** (API answers 503 for 150 ms): a run fails exactly when all three attempts land in the
+  in core; the zero delay between attempts is the pubsub's consumer-group `nack()`
+  ([#33137](https://github.com/mastra-ai/mastra/issues/33137)). Raising the pubsub's `maxDeliveryAttempts` to 20 changed nothing (20 of 20 dropped). Write-up: `findings/split-api-crash-drops-run.md`.
+- **Known, since fixed. K4** (API answers 503 for 150 ms): a run fails exactly when all three attempts land in the
   window (#33137).
 - **Documented. K2, single process, and K2 with the split worker dying**: recovery or a reclaimed
   event re-runs `issue_refund` with the same tool call id, as the durable agents docs say
@@ -55,20 +55,53 @@ store (`bench/src/agent/tools.ts`; the bench's store runs over HTTP and never ta
 Details, timelines, the docs quotes and the triage against open issues are on the page and in
 `findings/`.
 
+## Reported, and fixed since
+
+Another user opened [#33137](https://github.com/mastra-ai/mastra/issues/33137) on 2026-12-11 for a short
+API outage. I [added the crash case there](https://github.com/mastra-ai/mastra/issues/33137#issuecomment-7686613287)
+on 2026-12-14, when a fix was already in review. Mastra closed the issue the same day.
+[#33170](https://github.com/mastra-ai/mastra/pull/33170) waits between attempts, and
+[#33264](https://github.com/mastra-ai/mastra/pull/33264) replaces the fixed limit of three with the
+pubsub's own. Both shipped in core 1.90.0 and redis-streams 0.11.0.
+
+## What it finds on 1.91.0 (412 runs, 2026-12-26)
+
+The same harness and counts on core 1.91.0 and redis-streams 0.11.1, 20 runs per case:
+
+| Kill | 1.89.0, no key | 1.91.0, no key | 1.91.0, key + ledger |
+| --- | --- | --- | --- |
+| Split, API dies right after the payment (K2) | 20/20 lost, 20 after the refund | **20/20 refunded twice** | 20/20 refunded once |
+| Split, API dies as the refund tool starts (K1) | 20/20 lost | 20/20 refunded once | 20/20 refunded once |
+| Split, API dies before the reply (K3) | 20/20 lost, 20 after the refund | 20/20 refunded once | 20/20 refunded once |
+| Split, API dies before the model's answer is saved (KM) | not run | 20/20 refunded once | 20/20 refunded once |
+| Split, API answers 503 for 150 ms (K4) | 19/20 lost, 19 after the refund | 20/20 refunded once | 20/20 refunded once |
+| Split, a worker dies right after the payment | **20/20 refunded twice** | **20/20 refunded twice** | 20/20 refunded once |
+| One process, dies right after the payment (K2) | **20/20 refunded twice** | **20/20 refunded twice** | 20/20 refunded once |
+
+- **The API crash no longer loses the run.** 120 of 120 finished.
+- **So the refund can now be paid twice.** A lost run couldn't pay again. A run that comes back repeats any
+  tool whose result wasn't saved, as the docs say, so the key and ledger are what keep it to one.
+- **KM, new here: the process dies before the model's answer is saved.** No tool has run, so nothing is
+  paid. The model is asked again and gives the refund a new tool call id (80 of 80 runs), and 80 of 80
+  refunded once.
+- Not tested: an API that stays down longer than the five attempts cover (about 15 s).
+
 ## Layout
 
 | Path | What |
 | --- | --- |
 | `src/`, `index.html` | The page: static Vite, React and TypeScript, reads `data/` |
-| `data/` | Results, raw run logs, versions, findings. See `data/SOURCES.md` |
-| `findings/` | Issue-ready write-ups (not filed upstream) |
+| `data/` | Results, raw run logs, versions, findings for 1.89.0. See `data/SOURCES.md` |
+| `data/1.91.0/` | The same files for the rerun |
+| `findings/` | Write-ups: the API crash (reported on #33137, fixed since) and a build failure (not filed) |
 | `bench/src/agent/` | The agent, its three tools, the scripted model, the guard's ledger, the kill hooks |
 | `bench/src/mastra/` | The bench's Mastra config (single or split, picked by env) |
 | `bench/src/vercel/` | The same agent with `VercelDeployer` (scripted model, no key, no database) |
 | `bench/payments/` | The mock store and payment service |
-| `bench/harness/` | The harness (`run.ts`), run attribution (`attribution.ts`), the analysis (`analyze.ts`), the replay picker (`replays.ts`, Node builtins only: `node bench/harness/replays.ts data`), a local server for the Vercel build |
+| `bench/harness/` | The harness (`run.ts`), run attribution (`attribution.ts`), the analysis (`analyze.ts`; `publish.ts` stops it replacing a bigger set), the replay picker (`replays.ts`, Node builtins only: `node bench/harness/replays.ts data`), a local server for the Vercel build |
 | `bench/test/`, `tests/` | Tests: run attribution and the mock store (`cd bench && npm test`); the live agent stream reader and the crash replays checked against the run records (`npm test`) |
-| `bench/docker-compose.yml`, `bench/scripts/` | Postgres and Redis per stack; `run-all.sh` runs all 16 stacks side by side, `rerun-api-crash.sh` the review-round rerun |
+| `bench/releases/1.91.0/` | The package versions of the rerun |
+| `bench/docker-compose.yml`, `bench/scripts/` | Postgres and Redis per stack; `run-all.sh` runs all 20 stacks, `rerun-api-crash.sh` the review-round rerun |
 
 ## Run the page
 
@@ -91,10 +124,16 @@ npm install
 npm run build                        # mastra build + mastra worker build
 docker compose up -d --wait          # Postgres on 7432, Redis on 7379
 npx tsx harness/run.ts --config split --arm unguarded --points K0,K2W,K2 --n 3 --settle 10
-npx tsx harness/analyze.ts runs ../data
+npx tsx harness/analyze.ts           # prints the counts, writes runs/analysis/
 ```
 
-`N=20 bash scripts/run-all.sh` runs the full set, each stack with its own Compose project.
+That is 1.89.0. For the rerun's versions, before `npm install`:
+`cp releases/1.91.0/package*.json .`
+
+The analysis goes to `runs/analysis/` unless you name another folder. It never replaces a set that has
+more runs or is from another release, so a short run can't touch `data/`.
+
+`N=20 bash scripts/run-all.sh` runs the full set, each stack with its own Compose project (`JOBS=9` for fewer at once).
 
 ## Deploy
 

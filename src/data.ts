@@ -6,6 +6,9 @@ import versionsJson from '../data/versions.json';
 import findingsJson from '../data/findings.json';
 import replaysJson from '../data/replays.json';
 import ordersJson from '../data/orders.json';
+import newResultsJson from '../data/1.91.0/results.json';
+import newHeadlineJson from '../data/1.91.0/headline.json';
+import newReplaysJson from '../data/1.91.0/replays.json';
 import type { ReplayCell } from './replay';
 
 export type Cell = {
@@ -27,6 +30,8 @@ export type Cell = {
   recoveryMaxSec: number | null;
   sameToolCallIdOnReplay: number;
   refundToolRanTwice: number;
+  /** KM: the first answer was lost, so the model gave its refund a second tool call id. Not in the first set. */
+  askedAgainWithNewId?: number;
   guard: { reuse: number; reconciled: number; unknown: number; replayedByKey: number };
   blip: { allThree503: number; allThree503Dropped: number; fewer503: number; fewer503Finished: number };
   failedStepRequestsMedian: number | null;
@@ -49,7 +54,8 @@ export type Timeline = {
   ledgerRows: Record<string, any>[];
 };
 
-export const results = resultsJson as unknown as { meta: Record<string, any>; cells: Cell[]; variants: (Cell & { stack: string })[] };
+export type Results = { meta: Record<string, any>; cells: Cell[]; variants: (Cell & { stack: string })[] };
+export const results = resultsJson as unknown as Results;
 export const headline = headlineJson as Record<string, any>;
 export const timelines = timelinesJson as unknown as Record<string, { unguarded: Timeline; guarded: Timeline }>;
 export const versions = versionsJson;
@@ -60,10 +66,26 @@ export const replays = replaysData.cells;
 export const apiReadyAfterKillMs = replaysData.apiReadyAfterKillMs;
 export const orders = ordersJson.orders;
 
-export const cell = (config: string, arm: string, point: string) =>
-  results.cells.find((c) => c.config === config && c.arm === arm && c.point === point);
+// The same bench on two Mastra releases. `results`, `headline` and `replays` above are the first
+// set, the one the findings are about; the second repeats it on the release that carries the fix.
+export const RELEASES = ['1.89.0', '1.91.0'] as const;
+export type Release = (typeof RELEASES)[number];
+export const byRelease: Record<Release, { results: Results; headline: Record<string, any>; replays: Record<string, ReplayCell>; raw: string; date: string }> = {
+  '1.89.0': { results, headline, replays, raw: 'data/raw', date: results.meta.firstRunAt.slice(0, 10) },
+  '1.91.0': {
+    results: newResultsJson as unknown as Results,
+    headline: newHeadlineJson as Record<string, any>,
+    replays: (newReplaysJson as unknown as { cells: Record<string, ReplayCell> }).cells,
+    raw: 'data/1.91.0/raw',
+    date: (newResultsJson as unknown as Results).meta.firstRunAt.slice(0, 10),
+  },
+};
+
+export const cell = (config: string, arm: string, point: string, release: Release = '1.89.0') =>
+  byRelease[release].results.cells.find((c) => c.config === config && c.arm === arm && c.point === point);
 
 export const POINTS: { id: string; label: string; desc: string; configs: ('single' | 'split')[] }[] = [
+  { id: 'KM', label: 'KM', desc: "Model asked for the refund; its answer isn't saved yet.", configs: ['single', 'split'] },
   { id: 'K1', label: 'K1', desc: 'Model asked for the refund; issue_refund started, nothing paid yet.', configs: ['single', 'split'] },
   { id: 'K2', label: 'K2', desc: 'Payment service said 200; the tool has not returned. The process running the step dies.', configs: ['single', 'split'] },
   { id: 'K2W', label: 'K2, worker', desc: 'Same window, but the worker that sent the step to the API dies instead.', configs: ['split'] },

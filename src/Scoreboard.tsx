@@ -1,4 +1,5 @@
-import { cell, COLS, fmtSec, POINTS, results, type Cell } from './data';
+import { useState } from 'react';
+import { byRelease, cell, COLS, fmtSec, POINTS, RELEASES, results, type Cell, type Release } from './data';
 
 // One dot per run, in run order. Color is the refund count from the payment service log;
 // hollow means the agent never saved its final message.
@@ -59,8 +60,25 @@ function CellView({ c }: { c: Cell }) {
 }
 
 export function Scoreboard() {
+  const [release, setRelease] = useState<Release>('1.89.0');
+  const { results: shown, date } = byRelease[release];
+  const points = POINTS.filter((p) => shown.cells.some((c) => c.point === p.id));
+  const base = shown.cells.filter((c) => c.point === 'K0');
+  const sum = (cs: Cell[], k: 'runs' | 'right') => cs.reduce((n, c) => n + c[k], 0);
+  const dots = sum(shown.cells, 'runs') - sum(base, 'runs');
   return (
     <>
+      <div className="switch" role="group" aria-label="Mastra release">
+        {RELEASES.map((r) => (
+          <button key={r} aria-pressed={release === r} onClick={() => setRelease(r)}>
+            {r}, {byRelease[r].date}
+          </button>
+        ))}
+      </div>
+      <p className="lede prose">
+        {shown.meta.totalRuns} runs on Mastra {release}, {date}: {dots} with a failure, one dot each, and {sum(base, 'runs')} with
+        no kill, not drawn ({sum(base, 'right')} of {sum(base, 'runs')} refunded once and replied).
+      </p>
       <table className="board">
         <thead>
           <tr>
@@ -73,14 +91,14 @@ export function Scoreboard() {
           </tr>
         </thead>
         <tbody>
-          {POINTS.map((p) => (
+          {points.map((p) => (
             <tr key={p.id}>
               <th scope="row">
                 <span className="kpill">{p.label}</span>
                 <span className="kdesc">{p.desc}</span>
               </th>
               {COLS.map((col) => {
-                const c = cell(col.config, col.arm, p.id);
+                const c = cell(col.config, col.arm, p.id, release);
                 return (
                   <td key={col.label} className={c ? undefined : 'na-cell'}>
                     <span className="cell-label">{col.label}</span>

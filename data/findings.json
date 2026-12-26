@@ -1,5 +1,5 @@
 {
-  "label": "Analysis, written after the runs. Numbers on the page come from results.json, not from this file.",
+  "label": "Analysis of the 1.89.0 runs, written after them. Numbers on the page come from results.json, not from this file.",
   "issuesCheckedOn": "2026-12-12",
   "issues": {
     "25780": {
@@ -9,8 +9,10 @@
     },
     "33137": {
       "title": "Split workers on Redis/Valkey Streams permanently fail workflows on brief (~50-150ms) API blips due to 0ms nack() retry loop",
-      "state": "open",
-      "url": "https://github.com/mastra-ai/mastra/issues/33137"
+      "state": "closed",
+      "url": "https://github.com/mastra-ai/mastra/issues/33137",
+      "opened": "2026-12-11",
+      "closed": "2026-12-14"
     },
     "31256": {
       "title": "DurableAgent recovery hangs forever: restart() dispatches an already-running successor step, which the step guard rejects as stale",
@@ -35,7 +37,7 @@
         "apiCrashLimitation"
       ],
       "issue": "33137",
-      "relation": "Not what the docs describe: the run doesn't stay running, so 'auto' has nothing to pick up. Shares its root cause (the consumer-group nack() redelivers with no delay) with the open issue, which reports a 150 ms blip on a one-step workflow. Write-up: findings/split-api-crash-drops-run.md",
+      "relation": "Not what the docs describe: the run doesn't stay running, so 'auto' has nothing to pick up. Shares its root cause (the consumer-group nack() redelivers with no delay) with the issue, which reports a 150 ms blip on a one-step workflow. Write-up: findings/split-api-crash-drops-run.md",
       "evidence": [
         "data/raw/split-unguarded-K1",
         "data/raw/split-guarded-K1",
@@ -55,7 +57,7 @@
         "apiUnavailable"
       ],
       "issue": "33137",
-      "relation": "Reproduces the open issue inside an agent run, not only a one-step workflow.",
+      "relation": "Reproduces the issue inside an agent run, not only a one-step workflow.",
       "evidence": [
         "data/raw/split-unguarded-K4",
         "data/raw/split-guarded-K4"
@@ -220,5 +222,27 @@
       "page": "Workers, Known limitations",
       "url": "https://mastra.ai/docs/deployment/workers#known-limitations"
     }
+  },
+  "statesCheckedOn": "2026-12-25",
+  "upstream": {
+    "reported": {
+      "on": "2026-12-14",
+      "url": "https://github.com/mastra-ai/mastra/issues/33137#issuecomment-7686613287"
+    },
+    "fixes": [
+      {
+        "pr": "33170",
+        "url": "https://github.com/mastra-ai/mastra/pull/33170",
+        "merged": "2026-12-14",
+        "what": "waits between delivery attempts, 1 s at first and doubling"
+      },
+      {
+        "pr": "33264",
+        "url": "https://github.com/mastra-ai/mastra/pull/33264",
+        "merged": "2026-12-14",
+        "what": "replaces the fixed limit of three attempts with the pubsub's own, 5 by default on Redis Streams"
+      }
+    ],
+    "shippedIn": "@mastra/core 1.90.0 and @mastra/redis-streams 0.11.0"
   }
 }

@@ -16,6 +16,9 @@ jobs:
       - run: npm run build
   bench:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        mastra: ['1.89.0', '1.91.0']
     defaults:
       run:
         working-directory: bench
@@ -25,7 +28,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: bench/package-lock.json
+          cache-dependency-path: bench/**/package-lock.json
+      - if: matrix.mastra != '1.89.0'
+        run: cp releases/${{ matrix.mastra }}/package*.json .
       - run: npm ci
       - run: npx tsc --noEmit -p .
       - run: npm test

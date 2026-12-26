@@ -1481,3 +1481,78 @@ textarea:focus-visible {
 .live-out {
   max-width: 760px;
 }
+
+/* ---- two releases ------------------------------------------------------- */
+.cases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 22px;
+}
+.cases button {
+  font: inherit;
+  font-size: 0.92rem;
+  text-align: left;
+  color: var(--ink-2);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 10px 14px 12px;
+  cursor: pointer;
+}
+.cases button:hover {
+  border-color: var(--ink-2);
+}
+.cases button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--panel-2);
+}
+.cases .case-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.cases b {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.compare {
+  margin: 22px 0 28px;
+}
+.compare thead th:first-child {
+  width: 34%;
+}
+.compare td b {
+  font-size: 1.15rem;
+}
+/* The font's tabular figures also widen commas and full stops, so keep them to the counts. */
+.board thead th,
+.board .kdesc,
+.board .cell-label,
+.board .cell-meta,
+.compare td {
+  font-variant-numeric: normal;
+}
+.compare td b {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .cases {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .compare td {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 5px 0;
+    border: 0;
+  }
+  .compare .cell-label {
+    margin: 0;
+    flex: none;
+  }
+}

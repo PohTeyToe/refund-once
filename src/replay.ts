@@ -37,7 +37,7 @@ export type State = {
   payments: number;
   procs: Record<string, Proc>;
   /** 'unpolled': this run's log has no snapshot polling, so nothing is known either way. */
-  snapshot: 'unpolled' | 'none' | 'running' | 'deleted';
+  snapshot: 'unpolled' | 'none' | 'running' | 'deleted' | 'cleared';
   failedAttempts: number;
   guard: 'reuse' | 'reconciled' | null;
   killedAt: number | null;
@@ -83,6 +83,8 @@ export function beats(c: ReplayCell, deadlineSec: number): Beat[] {
   let failed = 0;
   let killed = false;
   let snapRunning = false;
+  const answerLost = c.events.some((e) => e.ev === 'kill' && e.point === 'KM');
+  let asked = 0;
   for (const e of c.events) {
     const role = e.role;
     switch (e.ev) {
@@ -94,7 +96,7 @@ export function beats(c: ReplayCell, deadlineSec: number): Beat[] {
         else if (e.tool === 'issue_refund') {
           refundStarts++;
           const again = refundStarts > 1;
-          out.push({ ms: e.ms, tone: again ? 'bad' : 'plain', text: again ? 'Recovery runs issue_refund again.' : 'issue_refund starts.', apply: (s) => lit(s, 'refund') });
+          out.push({ ms: e.ms, tone: again ? 'bad' : 'plain', text: again ? 'issue_refund runs again.' : 'issue_refund starts.', apply: (s) => lit(s, 'refund') });
         } else if (e.tool === 'reply')
           out.push({ ms: e.ms, tone: 'ok', text: 'reply goes out to the customer.', apply: (s) => ({ ...lit(s, 'reply'), told: true }) });
         break;
@@ -189,6 +191,11 @@ export function beats(c: ReplayCell, deadlineSec: number): Beat[] {
           out.push({ ms: e.ms, tone: 'plain', text: 'Postgres saves the run snapshot.', apply: (s) => ({ ...s, snapshot: 'running' }) });
         } else if (!rows.length && killed && snapRunning) {
           snapRunning = false;
+          // A run that finished has its rows cleared at the end; only a lost run leaves nothing to recover.
+          if (c.finished) {
+            out.push({ ms: e.ms, tone: 'plain', text: "Postgres clears the finished run's snapshot.", apply: (s) => ({ ...s, snapshot: 'cleared' }) });
+            break;
+          }
           out.push({
             ms: e.ms,
             tone: 'bad',
@@ -199,6 +206,16 @@ export function beats(c: ReplayCell, deadlineSec: number): Beat[] {
         break;
       }
       case 'model_step':
+        // Only worth a line when the kill took the model's answer with it (KM).
+        if (e.decision === 'issue_refund' && answerLost) {
+          asked++;
+          out.push({
+            ms: e.ms,
+            tone: 'plain',
+            text: asked > 1 ? 'The model is asked again and answers with a new tool call id.' : 'The model asks for issue_refund. Its answer is not saved yet.',
+            apply: (s) => s,
+          });
+        }
         if (e.decision === 'final_text' && c.finishedMs == null)
           out.push({ ms: e.ms, tone: 'plain', text: 'The model writes its final message.', apply: (s) => s });
         break;

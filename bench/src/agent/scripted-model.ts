@@ -96,6 +96,9 @@ async function respond(prompt: Msg[]) {
   if (d.kind === 'tool' && d.toolName === 'reply') await killPoint('K3', { orderId: d.input.orderId });
   const id = `call_${randomUUID().slice(0, 12)}`;
   logEvent('model_step', d.kind === 'tool' ? { decision: d.toolName, toolCallId: id } : { decision: 'final_text' });
+  // KM: the model has asked for the refund, but this process dies before Mastra sees the answer,
+  // so nothing about it (this tool call id included) can have been saved.
+  if (d.kind === 'tool' && d.toolName === 'issue_refund') await killPoint('KM', { orderId: d.input.orderId, toolCallId: id });
   return { d, id };
 }
 

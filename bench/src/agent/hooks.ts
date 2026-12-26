@@ -9,7 +9,7 @@
 import { appendFileSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-export type KillPoint = 'K1' | 'K2' | 'K3' | 'K4';
+export type KillPoint = 'KM' | 'K1' | 'K2' | 'K3' | 'K4';
 type Armed = { runTag: string; kill: KillPoint; target: 'self' | 'orchestrator' };
 
 const ctrlDir = process.env.BENCH_CTRL_DIR;

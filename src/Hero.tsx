@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { findings, headline, replays, results } from './data';
+import { byRelease, cell as cellOf, findings, headline, RELEASES, type Release } from './data';
 import { beats, fmtMs, initialState, money, polled, schedule, type State } from './replay';
 import { Track, type Receipt } from './Track';
 
@@ -11,7 +11,7 @@ const issueLink = (n: string) => (
 );
 type Config = 'single' | 'split';
 type Who = 'api' | 'worker' | 'blip';
-type Point = 'K0' | 'K1' | 'K2' | 'K3';
+type Point = 'K0' | 'KM' | 'K1' | 'K2' | 'K3';
 
 function cellKey(config: Config, who: Who, point: Point, guarded: boolean) {
   const arm = guarded ? 'guarded' : 'unguarded';
@@ -24,20 +24,22 @@ function cellKey(config: Config, who: Who, point: Point, guarded: boolean) {
 
 const KIND: Record<string, { label: string; issue?: string }> = {
   new: { label: 'Not what the docs describe' },
-  known: { label: 'Known issue', issue: '33137' },
+  known: { label: 'Known issue, since fixed', issue: '33137' },
   documented: { label: 'Documented replay', issue: '25780' },
   expected: { label: 'Expected' },
 };
-function kindOf(config: Config, point: string): { label: string; issue?: string } {
+function kindOf(release: Release, config: Config, point: string): { label: string; issue?: string } {
   if (point === 'K0') return { label: 'Baseline, no kill' };
+  // findings.json is about 1.89.0. On the later release every run finishes, and the one thing left
+  // is the documented replay of a tool whose result wasn't saved.
+  if (release !== '1.89.0') return point === 'K2' || point === 'K2W' ? KIND.documented : { label: 'Recovered' };
   const line = findings.statusLines.find(
     (s: any) => s.config === config && (s.point === point || s.point.split(', ').includes(point)),
   );
   return line ? KIND[line.kind] : { label: 'Expected' };
 }
 
-
-function Outcome({ s, amount, finishedMs }: { s: State; amount: string; finishedMs: number | null }) {
+function Outcome({ s, amount, finishedMs, answerLost }: { s: State; amount: string; finishedMs: number | null; answerLost: boolean }) {
   if (!s.over) return <p className="outcome pending">Watching the run…</p>;
   let main: string;
   let tone = 'bad';
@@ -48,7 +50,7 @@ function Outcome({ s, amount, finishedMs }: { s: State; amount: string; finished
   } else if (s.payments === 1) main = `Refunded ${amount}. Customer never told.`;
   else main = s.finished ? 'Finished with no refund.' : 'No refund, no reply. The customer waits.';
   let detail: React.ReactNode = null;
-  if (s.snapshot === 'deleted' && s.killedAt != null && s.deletedAt != null)
+  if (!s.finished && s.snapshot === 'deleted' && s.killedAt != null && s.deletedAt != null)
     detail = (
       <>
         The Postgres poll {s.deletedAt - s.killedAt} ms after the kill found the run's state gone
@@ -60,17 +62,24 @@ function Outcome({ s, amount, finishedMs }: { s: State; amount: string; finished
   else if (s.payments >= 2)
     detail = (
       <>
-        Recovery ran <code>issue_refund</code> again with no key, so the payment service paid again. {s.told ? 'Customer told once. ' : ''}
+        The run came back and <code>issue_refund</code> ran again with no key, so the payment service paid again. {s.told ? 'Customer told once. ' : ''}
         <span className="aside">The mock payment service pays a second full refund; a real card processor would refuse it.</span>
       </>
     );
   else if (s.guard === 'reuse')
-    detail = <>Recovery ran <code>issue_refund</code> again; its ledger row held the first refund, so it paid nothing. Finished at {fmtMs(finishedMs!)}.</>;
+    detail = <>The run came back and <code>issue_refund</code> ran again; its ledger row held the first refund, so it paid nothing. Finished at {fmtMs(finishedMs!)}.</>;
   else if (s.guard === 'reconciled')
     detail = (
       <>
-        Recovery ran <code>issue_refund</code> again; its ledger row was started but never confirmed, so it asked the
+        The run came back and <code>issue_refund</code> ran again; its ledger row was started but never confirmed, so it asked the
         payment service by key, found the first refund and paid nothing. Finished at {fmtMs(finishedMs!)}.
+      </>
+    );
+  else if (answerLost && s.finished)
+    detail = (
+      <>
+        The kill took the model's answer with it, before any tool ran. The model was asked again and gave the refund a new
+        tool call id. Nothing had been paid under the first one. Finished at {fmtMs(finishedMs!)}.
       </>
     );
   else if (s.finished && finishedMs != null) detail = <>Finished at {fmtMs(finishedMs)}.</>;
@@ -81,9 +90,11 @@ function Outcome({ s, amount, finishedMs }: { s: State; amount: string; finished
   );
 }
 
-type Pick = { config: Config; who: Who; point: Point; guarded: boolean };
+type Pick = { release: Release; config: Config; who: Who; point: Point; guarded: boolean };
 // A worker can only die in the K2 window; every other combination is a real cell.
+// KM was added for the later release, so the first set has no runs of it.
 function normalize(p: Pick): Pick {
+  if (p.release === '1.89.0' && p.point === 'KM') return { ...p, point: 'K1' };
   if (p.config === 'split' && p.who === 'worker' && p.point !== 'K0' && p.point !== 'K2') return { ...p, who: 'api' };
   return p;
 }
@@ -101,8 +112,9 @@ function useReducedMotion() {
 }
 
 export function Hero() {
-  const [sel, setSel] = useState<Pick>({ config: 'split', who: 'api', point: 'K2', guarded: false });
-  const { config, who, point, guarded } = sel;
+  const [sel, setSel] = useState<Pick>({ release: '1.91.0', config: 'split', who: 'api', point: 'K2', guarded: false });
+  const { release, config, who, point, guarded } = sel;
+  const { replays, results, raw, date } = byRelease[release];
   const choose = (next: Partial<Pick>) => setSel((p) => normalize({ ...p, ...next }));
   const reduce = useReducedMotion();
   const [t, setT] = useState(0);
@@ -120,7 +132,7 @@ export function Hero() {
   useEffect(() => {
     setT(reduce ? total : 0);
     setPlaying(!reduce);
-  }, [key, total, reduce]);
+  }, [release, key, total, reduce]);
 
   useEffect(() => {
     if (!playing) return;
@@ -150,12 +162,13 @@ export function Hero() {
   const clock = shown ? bs[shown - 1].ms : 0;
   const amount = money(cell.amountCents);
   const receipts: Receipt[] = Array.from({ length: state.payments }, (_, i) => ({ label: amount, bad: i > 0 }));
-  const baseKind = kindOf(config, key.split('|')[2]);
+  const baseKind = kindOf(release, config, key.split('|')[2]);
   const kind = guarded && baseKind.label === 'Documented replay' ? { ...baseKind, label: 'Documented replay, guarded' } : baseKind;
   const a = headline.apiCrash;
 
   const pick = (p: Point) => choose({ point: p, who: config === 'split' && who === 'blip' ? 'api' : who });
   const sockets = [
+    ...(release === '1.89.0' ? [] : [{ id: 'KM' as const, at: 1, label: "Kill after the model asks for the refund, before its answer is saved" }]),
     { id: 'K1' as const, at: 2, label: 'Kill after issue_refund starts, before the payment' },
     { id: 'K2' as const, at: 3, label: 'Kill after the payment answers 200, before the tool returns' },
     { id: 'K3' as const, at: 4, label: 'Kill after issue_refund returned, when the model asks for the reply' },
@@ -171,22 +184,51 @@ export function Hero() {
     setPlaying(true);
   };
 
+  // The case the page is about, on both releases: split workers, the API dies right after it pays.
+  const k2 = (r: Release, arm: string) => cellOf('split', arm, 'K2', r)!;
+  const [lost, twice, once] = [k2('1.89.0', 'unguarded'), k2('1.91.0', 'unguarded'), k2('1.91.0', 'guarded')];
+  const cases: { release: Release; guarded: boolean; n: string; what: string; tone: string }[] = [
+    { release: '1.89.0', guarded: false, n: `${lost.refundedNotTold}/${lost.runs}`, what: 'refunded, never told', tone: 'red' },
+    { release: '1.91.0', guarded: false, n: `${twice.paidTwice}/${twice.runs}`, what: 'refunded twice', tone: 'red' },
+    { release: '1.91.0', guarded: true, n: `${once.right}/${once.runs}`, what: 'refunded once', tone: 'green' },
+  ];
+
   return (
     <section className="hero" aria-label="Crash replay">
       <div className="hero-head">
-        <h1>Kill the API mid-refund and 'auto' recovery has nothing to recover.</h1>
+        <h1>Kill the API right after a refund: Mastra 1.89.0 lost the run, 1.91.0 pays twice without a key.</h1>
         <p className="hero-source">
-          {a.runs - a.finished} of {a.runs} runs on Mastra's split workers. The{' '}
-          <a href={findings.docs.apiCrashLimitation.url} target="_blank" rel="noreferrer">
-            Workers docs
-          </a>{' '}
-          say the run stays <code>running</code> for 'auto' to re-drive. Here it failed and its state was gone first.
-          Root cause shared with {issueLink('33137')}. <a href="#status">Write-up</a>
+          Split workers, the API killed mid-step. On 1.89.0 ({byRelease['1.89.0'].date}) {a.runs - a.finished} of {a.runs} runs were
+          lost, {a.refundedNotTold} of them after the refund. I added that to {issueLink('33137')}, where a fix was already in review;
+          it shipped in 1.90.0. Now the run comes back and the refund tool runs again, so it needs an idempotency key.{' '}
+          <a href="#fixed">Before and after</a>
         </p>
+        <div className="cases" role="group" aria-label="Same kill, three cases">
+          {cases.map((c) => (
+            <button
+              key={c.release + c.guarded}
+              aria-pressed={config === 'split' && who === 'api' && point === 'K2' && release === c.release && guarded === c.guarded}
+              onClick={() => choose({ release: c.release, guarded: c.guarded, config: 'split', who: 'api', point: 'K2' })}
+            >
+              <span className="case-label">
+                {c.release}, {c.guarded ? 'key + ledger' : 'no key'}
+              </span>
+              <b className={c.tone}>{c.n}</b> {c.what}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="machine">
         <div className="controls" role="group" aria-label="Scenario">
+          <div className="seg" role="group" aria-label="Mastra release">
+            <span className="seg-label">Mastra</span>
+            {RELEASES.map((r) => (
+              <button key={r} aria-pressed={release === r} onClick={() => choose({ release: r })}>
+                {r}
+              </button>
+            ))}
+          </div>
           <div className="seg" role="group" aria-label="Setup">
             <span className="seg-label">Setup</span>
             {(['single', 'split'] as const).map((c) => (
@@ -230,7 +272,7 @@ export function Hero() {
         </div>
 
         <p className="hint">
-          Where it dies: click a <b>bolt</b> on the track. Each replay is a real logged run.
+          Where it dies: click a <b>bolt</b> on the track. Each replay is a real logged run on {release}, {date}.
         </p>
         <Track
           steps={state.steps}
@@ -274,11 +316,11 @@ export function Hero() {
         </div>
 
         <div className="result">
-          <Outcome s={{ ...state, over: shown === bs.length }} amount={amount} finishedMs={cell.finishedMs} />
+          <Outcome s={{ ...state, over: shown === bs.length }} amount={amount} finishedMs={cell.finishedMs} answerLost={point === 'KM'} />
           <div className="proof">
             <span className={`kind kind-${kind.label === 'Not what the docs describe' ? 'new' : 'other'}`}>{kind.label}</span>{' '}
             {kind.issue ? <>({issueLink(kind.issue)}) </> : null}
-            Real run <a href={`${REPO}/tree/main/data/raw/${cell.stack}`}>{cell.runTag}</a>, time-lapsed from its log
+            Real run <a href={`${REPO}/tree/main/${raw}/${cell.stack}`}>{cell.runTag}</a>, time-lapsed from its log
             (clock +{fmtMs(clock)}). {cell.sameOutcome} of {cell.runs} runs here ended this way. Scripted model.
           </div>
           <div className="playback">

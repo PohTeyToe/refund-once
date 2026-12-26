@@ -1,0 +1,25 @@
+{
+  "apiCrash": {
+    "runs": 120,
+    "finished": 120,
+    "refundedNotTold": 0,
+    "lastFailAfterKillMsMax": 1098,
+    "apiReadyAfterKillMsMin": 2248,
+    "apiReadyAfterKillMsMax": 2736,
+    "gaveUpBeforeApiReady": 120,
+    "rowsGoneAfterKillMsMax": 5034,
+    "rowsGoneBeforeApiReady": 0,
+    "withSnapshotPolling": 120
+  },
+  "replay": {
+    "window": "K2: the payment service answered 200, the tool has not returned",
+    "unguarded": {
+      "runs": 40,
+      "paidTwice": 40
+    },
+    "guarded": {
+      "runs": 40,
+      "right": 40
+    }
+  }
+}

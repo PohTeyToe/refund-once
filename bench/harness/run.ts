@@ -388,6 +388,8 @@ async function runOne(point: string, i: number) {
       ...new Set(events.filter((e) => e.ev === 'tool_start' && e.tool === 'issue_refund').map((e) => e.toolCallId)),
     ].length,
     modelSteps: events.filter((e) => e.ev === 'model_step').length,
+    // Tool call ids the model gave its refund request. KM loses the first answer, so it asks again.
+    refundCallIdsAsked: new Set(events.filter((e) => e.ev === 'model_step' && e.decision === 'issue_refund').map((e) => e.toolCallId)).size,
     proxiedRequests: events.filter((e) => e.ev === 'proxy_req').length,
     proxied503: events.filter((e) => e.ev === 'proxy_req' && e.status === 503).length,
     secondsToFinish: finished ? (tFinal - t0) / 1000 : null,
@@ -416,7 +418,11 @@ const store = spawn(node, ['--import', 'tsx', 'payments/server.ts'], {
 await sleep(1500);
 for (const p of procs) startProc(p);
 await waitHealthy(120_000);
-hlog('stack_ready', { config, arm, ports, timings: { reclaimIdleMs: process.env.BENCH_RECLAIM_IDLE_MS ?? 8000 } });
+const installed = (name: string) => JSON.parse(readFileSync(`node_modules/${name}/package.json`, 'utf8')).version as string;
+const packages = Object.fromEntries(
+  ['@mastra/core', '@mastra/pg', '@mastra/redis-streams', '@mastra/redis', '@mastra/memory', 'mastra', 'ai'].map((p) => [p, installed(p)]),
+);
+hlog('stack_ready', { config, arm, ports, packages, node: process.version, timings: { reclaimIdleMs: process.env.BENCH_RECLAIM_IDLE_MS ?? 8000 } });
 
 const points = a.points!.split(',');
 const n = Number(a.n);

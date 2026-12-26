@@ -1,9 +1,10 @@
-import { apiReadyAfterKillMs, cell, findings, fmtSec, headline, results, versions } from './data';
+import { apiReadyAfterKillMs, byRelease, cell, findings, fmtSec, headline, results, versions } from './data';
 import { Scoreboard } from './Scoreboard';
 import { TimelineSection } from './Timeline';
 import { LiveAgent } from './LiveAgent';
 import { Hero } from './Hero';
 import { Setup } from './Setup';
+import { Compare } from './Compare';
 
 const REPO = 'https://github.com/PohTeyToe/refund-once';
 
@@ -41,7 +42,7 @@ function Headline() {
           <div className="h-value red">
             {k4Lost}/{k4Runs} runs lost
           </div>
-          <div className="h-note">Already reported: open issue {issueLink('33137')}. The same three attempts with no delay between them.</div>
+          <div className="h-note">Already reported when I found it: {issueLink('33137')}. The same three attempts with no delay between them.</div>
         </div>
         <div>
           <div className="h-label">Documented replay at K2, with no idempotency key on purpose.</div>
@@ -59,8 +60,8 @@ function Headline() {
       </div>
       <p className="headline-caption">
         K2 is the window after the payment service answered 200 and before the tool returned. Counts come from the mock
-        payment service's log and from Postgres, checked by code. {results.meta.totalRuns} runs in all on{' '}
-        {results.meta.firstRunAt.slice(0, 10)}.
+        payment service's log and from Postgres, checked by code. {results.meta.totalRuns} runs in all on
+        Mastra 1.89.0, {results.meta.firstRunAt.slice(0, 10)}.
       </p>
     </>
   );
@@ -83,7 +84,7 @@ function K4Counts() {
 
 const KIND: Record<string, string> = {
   new: 'Not what the docs describe',
-  known: 'Known issue',
+  known: 'Known issue, since fixed',
   documented: 'Documented',
   expected: 'Expected',
 };
@@ -145,7 +146,7 @@ function StatusLines() {
                 </ul>
               )}
               <div className="where">
-                Where: <code>{s.where}</code>. {s.issue ? <>Issue {issueLink(s.issue)} ({findings.issues[s.issue].state}). </> : null}
+                Where: <code>{s.where}</code>. {s.issue ? <>Issue {issueLink(s.issue)} ({findings.issues[s.issue].state} on {findings.statesCheckedOn}). </> : null}
                 {s.relation ? `${s.relation.replace(/\.?$/, '.')} ` : null}Evidence:{' '}
                 {s.evidence.map((p: string, i: number) => (
                   <span key={p}>
@@ -178,10 +179,10 @@ function Ship() {
   const count = (k: 'reuse' | 'reconciled' | 'unknown' | 'replayedByKey') => guardedAll.reduce((n, c) => n + c.guard[k], 0);
   const sameId = results.cells.reduce((n, c) => n + c.sameToolCallIdOnReplay, 0);
   const ranTwice = results.cells.reduce((n, c) => n + c.refundToolRanTwice, 0);
-  const a = headline.apiCrash;
-  // With three attempts, a 1 s then 2 s backoff puts the last attempt about 3 s after the first.
+  // Backoff doubles from 1 s: three attempts span 3 s, the five in 1.90.0 and later span 15 s.
   const ready = apiReadyAfterKillMs;
   const inBackoff = ready.filter((ms) => ms <= 3000).length;
+  const slowest = byRelease['1.91.0'].headline.apiCrash.apiReadyAfterKillMsMax;
   const evidence = (e: string) => {
     if (e === 'replayed')
       return (
@@ -213,7 +214,7 @@ function Ship() {
           <tr>
             <th>Policy</th>
             <th>The guard in this bench</th>
-            <th>What the runs say</th>
+            <th>What the 1.89.0 runs say</th>
             <th>In the framework</th>
           </tr>
         </thead>
@@ -232,13 +233,13 @@ function Ship() {
         </tbody>
       </table>
       <p className="prose" style={{ marginTop: 22 }}>
-        No guard inside the tool fixes the split-setup API crash, because the run is gone before anyone can tell the
-        customer. The exponential backoff proposed in {issueLink('33137')} keeps three attempts, so the last one lands
-        about 3 s after the first (1 s, then 2 s). The restarted API answered within 3 s of the kill in only{' '}
-        {inBackoff} of {ready.length} runs here; the slowest took {fmtSec(a.apiReadyAfterKillMsMax / 1000)}. What would
-        cover every restart: when a step fails because the API can't be
-        reached, leave the run <code>running</code> instead of failing it, so <code>recovery.durableAgents: 'auto'</code>{' '}
-        re-drives it on the next boot. That is what the Workers page's known limitations section already describes.
+        No guard inside the tool could fix the split-setup API crash on 1.89.0: the run was gone before anyone could
+        tell the customer. Since the fix, the defaults wait 1 s, 2 s, 4 s and 8 s between five attempts, about 15 s in
+        all, and the slowest restart in the rerun took {fmtSec(slowest / 1000)}. Three attempts with the same waits would have
+        covered about 3 s, and in the 1.89.0 runs only {inBackoff} of {ready.length} restarts were that
+        quick. An API that stays down past 15 s was not tested. For that, I'd leave the run <code>running</code> instead
+        of failing it, so <code>recovery.durableAgents: 'auto'</code> re-drives it on the next boot, as the Workers page
+        describes.
       </p>
     </>
   );
@@ -262,16 +263,25 @@ function Notes() {
 function Method() {
   const m = results.meta;
   const ac = m.attributionCheck;
+  const n = byRelease['1.91.0'].results.meta;
   return (
     <div className="prose">
       <p>
-        <strong>Counts.</strong> 20 runs per kill point, per arm, per config. Each config and arm also got 3 runs with
+        <strong>Counts, 1.89.0.</strong> 20 runs per kill point, per arm, per config. Each config and arm also got 3 runs with
         no kill as a baseline, 12 in all. {m.totalRuns} runs between {m.firstRunAt.slice(11, 16)} and{' '}
         {m.lastRunAt.slice(11, 16)} UTC on {m.firstRunAt.slice(0, 10)}. Each run gets {m.deadlineSec} s to finish, then{' '}
         {m.settleSec.split} s more ({m.settleSec.single} s single) so a late duplicate still lands in its own run. Runs in
         a stack go one at a time; stacks ran side by side, each with its own Postgres and Redis, on one 16-core PC whose
         load average sat between about 19 and 28. Recovery times are loose for that reason; the counts don't depend on
         them.
+      </p>
+      <p>
+        <strong>Counts, 1.91.0.</strong> The same harness, timings and counts, plus the KM kill point: {n.totalRuns} runs on{' '}
+        {n.firstRunAt.slice(0, 10)} between {n.firstRunAt.slice(11, 16)} and {n.lastRunAt.slice(11, 16)} UTC, 12 stacks side by side at a
+        load average under 9 on a 16-thread PC. The Mastra packages are the only dependencies that changed. {n.attributionCheck.payments}{' '}
+        payments and {n.attributionCheck.replies} replies were checked the same way: {n.attributionCheck.orphans} belonged to no run and{' '}
+        {n.attributionCheck.mislabelled} carried another run's tag. The sections below the comparison are about 1.89.0 unless they say
+        otherwise.
       </p>
       <p>
         <strong>Checks, by code.</strong> Finished means the agent saved its final message to Postgres within the
@@ -355,15 +365,14 @@ function Calls() {
         </li>
       ) : null}
       <li>
-        <strong>No new issue.</strong> It shares the zero-delay retry with open issue {issueLink('33137')}, so I wrote
-        it up as a comment for that thread, with a repro. Not posted.
+        <strong>No new issue.</strong> It shares the zero-delay retry with {issueLink('33137')}, which another user had
+        already opened, so I added the crash case there with a repro.
       </li>
     </ol>
   );
 }
 
 export function App() {
-  const m = results.meta;
   return (
     <>
       <header className="topbar">
@@ -371,6 +380,7 @@ export function App() {
           <strong>Refund Once</strong> <span className="muted">a crash test for a Mastra agent, by Abdallah Safi</span>
         </span>
         <nav aria-label="Sections">
+          <a href="#fixed">The fix</a>
           <a href="#live">Live agent</a>
           <a href="#scoreboard">All runs</a>
           <a href={REPO}>Code</a>
@@ -379,9 +389,16 @@ export function App() {
       <main className="page">
         <Hero />
 
+        <section id="fixed">
+          <h2>
+            <span className="num">01</span>Before and after the fix
+          </h2>
+          <Compare />
+        </section>
+
         <section id="live">
           <h2>
-            <span className="num">01</span>Send your own refund request
+            <span className="num">02</span>Send your own refund request
           </h2>
           <p className="lede prose">
             The same agent, deployed with Mastra's <code>VercelDeployer</code>. Your text goes to it as the customer's
@@ -392,44 +409,44 @@ export function App() {
 
         <section id="calls">
           <h2>
-            <span className="num">02</span>Calls I made
+            <span className="num">03</span>Calls I made
           </h2>
           <Calls />
         </section>
 
         <section id="scoreboard">
           <h2>
-            <span className="num">03</span>All {m.totalRuns} runs
+            <span className="num">04</span>Every run, dot by dot
           </h2>
           <p className="lede prose">
             Rows are kill points, columns are config by arm. Each dot is one run, in order. Counts come from the mock
-            payment service's log and from Postgres, checked by code, on {m.firstRunAt.slice(0, 10)}.
+            payment service's log and from Postgres, checked by code.
           </p>
           <Scoreboard />
         </section>
 
         <section id="status">
           <h2>
-            <span className="num">04</span>What broke, and what the docs say
+            <span className="num">05</span>What broke on 1.89.0, and what the docs say
           </h2>
           <Headline />
           <p className="lede prose">
             One line per case, with the docs' own words next to it. Issues were searched, open and closed, on{' '}
-            {findings.issuesCheckedOn}. Nothing was filed upstream.
+            {findings.issuesCheckedOn}. The crash case has been fixed since: <a href="#fixed">before and after</a>.
           </p>
           <StatusLines />
         </section>
 
         <section id="ship">
           <h2>
-            <span className="num">05</span>What I'd ship
+            <span className="num">06</span>What I'd ship
           </h2>
           <Ship />
         </section>
 
         <section id="timeline">
           <h2>
-            <span className="num">06</span>The K2 logs, side by side
+            <span className="num">07</span>The K2 logs on 1.89.0, side by side
           </h2>
           <p className="lede prose">
             One real run of each, from the logs. Times are from the customer's message. Pick which process dies.
@@ -439,21 +456,21 @@ export function App() {
 
         <section id="setup">
           <h2>
-            <span className="num">07</span>The setup
+            <span className="num">08</span>The setup
           </h2>
           <Setup />
         </section>
 
         <section id="notes">
           <h2>
-            <span className="num">08</span>Notes from building it
+            <span className="num">09</span>Notes from building it
           </h2>
           <Notes />
         </section>
 
         <section id="method">
           <h2>
-            <span className="num">09</span>Method and limits
+            <span className="num">10</span>Method and limits
           </h2>
           <Method />
         </section>
@@ -461,8 +478,7 @@ export function App() {
         <footer>
           Refund Once, by Abdallah Safi (<a href="https://github.com/PohTeyToe">github.com/PohTeyToe</a>). My own test
           of the open-source framework, self-hosted. Mastra didn't ask for it, it says nothing about Mastra Platform, and
-          it is not affiliated with Mastra. Data files: results.json, headline.json, replays.json, timelines.json,
-          findings.json.
+          it is not affiliated with Mastra. Data files: data/ for 1.89.0, data/1.91.0/ for the rerun.
         </footer>
       </main>
     </>

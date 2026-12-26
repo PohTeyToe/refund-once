@@ -1,4 +1,6 @@
-import { versions } from './data';
+import { byRelease, versions } from './data';
+
+const rerun = byRelease['1.91.0'];
 
 export function Setup() {
   return (
@@ -76,6 +78,13 @@ export function Setup() {
         {versions.packages.map((p) => (
           <span key={p.name}>
             {p.name} {p.version}
+          </span>
+        ))}
+        <br />
+        <span>Rerun of {rerun.date}:</span>{' '}
+        {Object.entries(rerun.results.meta.packages as Record<string, string>).map(([name, version]) => (
+          <span key={name}>
+            {name} {version}
           </span>
         ))}
         <br />

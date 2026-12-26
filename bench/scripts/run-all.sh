@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Runs every stack side by side, each with its own Postgres and Redis (Docker Compose
-# project), then tears each stack's containers and volumes down. Run after `npm run build`.
-#   N=20 bash scripts/run-all.sh
+# Runs every stack, each with its own Postgres and Redis (Docker Compose project), then tears
+# each stack's containers and volumes down. Run after `npm run build`.
+#   N=20 bash scripts/run-all.sh           # all 20 stacks at once
+#   N=20 JOBS=9 bash scripts/run-all.sh    # for a machine with less room
 set -u
 N=${N:-20}
+JOBS=${JOBS:-20}
 mkdir -p runs
 i=0
 run_stack() {
@@ -17,13 +19,18 @@ run_stack() {
     > "runs/${config}-${arm}-${points//,/}.out" 2>&1
   docker compose down -v >/dev/null 2>&1
 }
+start() {
+  while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n; done
+  i=$((i + 1)); run_stack $i "$@" &
+}
+# Longest stacks first, so a limited JOBS finishes sooner.
 for arm in unguarded guarded; do
-  for points in K0,K1 K2 K3; do
-    i=$((i + 1)); run_stack $i single $arm $points 5 &
-  done
-  for points in K0,K2W K1 K2 K3 K4; do
-    i=$((i + 1)); run_stack $i split $arm $points 10 &
-  done
+  start split $arm K0,K2W 10
+  start single $arm K0,K1 5
+done
+for arm in unguarded guarded; do
+  for points in KM K1 K2 K3 K4; do start split $arm $points 10; done
+  for points in KM K2 K3; do start single $arm $points 5; done
 done
 wait
 echo "all stacks done"

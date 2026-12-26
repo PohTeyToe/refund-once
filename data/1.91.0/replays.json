@@ -1,0 +1,3834 @@
+{
+ "source": "bench/harness/replays.ts over data/runs and data/raw",
+ "apiReadyAfterKillMs": [
+  2248,
+  2251,
+  2257,
+  2259,
+  2273,
+  2274,
+  2295,
+  2297,
+  2297,
+  2298,
+  2298,
+  2299,
+  2299,
+  2299,
+  2300,
+  2300,
+  2302,
+  2303,
+  2304,
+  2306,
+  2306,
+  2307,
+  2307,
+  2307,
+  2307,
+  2312,
+  2313,
+  2315,
+  2315,
+  2320,
+  2322,
+  2333,
+  2343,
+  2345,
+  2347,
+  2347,
+  2350,
+  2351,
+  2352,
+  2352,
+  2355,
+  2355,
+  2356,
+  2358,
+  2358,
+  2358,
+  2358,
+  2359,
+  2360,
+  2360,
+  2360,
+  2361,
+  2361,
+  2361,
+  2363,
+  2363,
+  2364,
+  2365,
+  2369,
+  2369,
+  2370,
+  2371,
+  2373,
+  2374,
+  2377,
+  2379,
+  2382,
+  2390,
+  2395,
+  2399,
+  2399,
+  2400,
+  2405,
+  2405,
+  2407,
+  2408,
+  2409,
+  2410,
+  2410,
+  2413,
+  2414,
+  2415,
+  2417,
+  2417,
+  2418,
+  2419,
+  2419,
+  2420,
+  2421,
+  2421,
+  2422,
+  2423,
+  2425,
+  2425,
+  2428,
+  2430,
+  2430,
+  2433,
+  2434,
+  2434,
+  2436,
+  2447,
+  2452,
+  2456,
+  2460,
+  2465,
+  2467,
+  2471,
+  2475,
+  2475,
+  2476,
+  2509,
+  2512,
+  2520,
+  2575,
+  2578,
+  2619,
+  2624,
+  2683,
+  2736
+ ],
+ "cells": {
+  "single|guarded|K0": {
+   "runTag": "single-guarded-K0-01",
+   "stack": "single-guarded-K0K1",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 2843,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": null,
+   "apiCrash": null,
+   "runs": 3,
+   "sameOutcome": 3,
+   "outcomes": {
+    "exactly_once|1|told": 3
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K0"
+    },
+    {
+     "ms": 10,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 1865,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 1967,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 1974,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 2026,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 2190,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 2223,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 2237,
+     "ev": "payment_ok",
+     "role": "single",
+     "refundId": "re_3800bb32-2"
+    },
+    {
+     "ms": 2239,
+     "ev": "tool_return",
+     "role": "single",
+     "tool": "issue_refund",
+     "refundId": "re_3800bb32-2"
+    },
+    {
+     "ms": 2389,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "reply"
+    },
+    {
+     "ms": 2412,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "reply"
+    },
+    {
+     "ms": 2554,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "final_text"
+    },
+    {
+     "ms": 2785,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "single|guarded|K1": {
+   "runTag": "single-guarded-K1-01",
+   "stack": "single-guarded-K0K1",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 20077,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "single",
+   "apiCrash": null,
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K1"
+    },
+    {
+     "ms": 1,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 69,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 88,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 103,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 210,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 231,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 231,
+     "ev": "kill",
+     "role": "single",
+     "point": "K1",
+     "target": "self"
+    },
+    {
+     "ms": 574,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 2644,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 19418,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 19434,
+     "ev": "payment_ok",
+     "role": "single",
+     "refundId": "re_2b6858b4-0"
+    },
+    {
+     "ms": 19436,
+     "ev": "tool_return",
+     "role": "single",
+     "tool": "issue_refund",
+     "refundId": "re_2b6858b4-0"
+    },
+    {
+     "ms": 19601,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "reply"
+    },
+    {
+     "ms": 19632,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "reply"
+    },
+    {
+     "ms": 19771,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "final_text"
+    },
+    {
+     "ms": 19976,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "single|guarded|K2": {
+   "runTag": "single-guarded-K2-01",
+   "stack": "single-guarded-K2",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 20702,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "single",
+   "apiCrash": null,
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K2"
+    },
+    {
+     "ms": 5,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 1331,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 1411,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 1433,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 1470,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1653,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1680,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 1697,
+     "ev": "payment_ok",
+     "role": "single",
+     "refundId": "re_a4ad56f0-1"
+    },
+    {
+     "ms": 1698,
+     "ev": "kill",
+     "role": "single",
+     "point": "K2",
+     "target": "self",
+     "refundId": "re_a4ad56f0-1"
+    },
+    {
+     "ms": 2066,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 4257,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 20119,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 20136,
+     "ev": "guard_reconciled",
+     "role": "single",
+     "refundId": "re_a4ad56f0-1"
+    },
+    {
+     "ms": 20314,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "reply"
+    },
+    {
+     "ms": 20349,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "reply"
+    },
+    {
+     "ms": 20492,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "final_text"
+    },
+    {
+     "ms": 20729,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "single|guarded|K3": {
+   "runTag": "single-guarded-K3-01",
+   "stack": "single-guarded-K3",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 16881,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "single",
+   "apiCrash": null,
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K3"
+    },
+    {
+     "ms": 5,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 1222,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 1236,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 1282,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1421,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1442,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 1455,
+     "ev": "payment_ok",
+     "role": "single",
+     "refundId": "re_177787b0-c"
+    },
+    {
+     "ms": 1458,
+     "ev": "tool_return",
+     "role": "single",
+     "tool": "issue_refund",
+     "refundId": "re_177787b0-c"
+    },
+    {
+     "ms": 1576,
+     "ev": "kill",
+     "role": "single",
+     "point": "K3",
+     "target": "self"
+    },
+    {
+     "ms": 1942,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 3959,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 16513,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "reply"
+    },
+    {
+     "ms": 16562,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "reply"
+    },
+    {
+     "ms": 16714,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "final_text"
+    },
+    {
+     "ms": 16933,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 17034,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "single|guarded|KM": {
+   "runTag": "single-guarded-KM-01",
+   "stack": "single-guarded-KM",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 20297,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "single",
+   "apiCrash": null,
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "KM"
+    },
+    {
+     "ms": 5,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 1540,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 1606,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 1642,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 1656,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1819,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1819,
+     "ev": "kill",
+     "role": "single",
+     "point": "KM",
+     "target": "self"
+    },
+    {
+     "ms": 2185,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 4439,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 19700,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 19751,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 19768,
+     "ev": "payment_ok",
+     "role": "single",
+     "refundId": "re_16c64900-9"
+    },
+    {
+     "ms": 19770,
+     "ev": "tool_return",
+     "role": "single",
+     "tool": "issue_refund",
+     "refundId": "re_16c64900-9"
+    },
+    {
+     "ms": 19915,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "reply"
+    },
+    {
+     "ms": 19937,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "reply"
+    },
+    {
+     "ms": 20064,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "final_text"
+    },
+    {
+     "ms": 20327,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "single|unguarded|K0": {
+   "runTag": "single-unguarded-K0-01",
+   "stack": "single-unguarded-K0K1",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 4376,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": null,
+   "apiCrash": null,
+   "runs": 3,
+   "sameOutcome": 3,
+   "outcomes": {
+    "exactly_once|1|told": 3
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K0"
+    },
+    {
+     "ms": 6,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 2143,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 2558,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "pending",
+      "running"
+     ]
+    },
+    {
+     "ms": 2666,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 2677,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 2846,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 3175,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 3248,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 3256,
+     "ev": "payment_ok",
+     "role": "single",
+     "refundId": "re_71a863e8-b"
+    },
+    {
+     "ms": 3257,
+     "ev": "tool_return",
+     "role": "single",
+     "tool": "issue_refund",
+     "refundId": "re_71a863e8-b"
+    },
+    {
+     "ms": 3544,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "reply"
+    },
+    {
+     "ms": 3582,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "reply"
+    },
+    {
+     "ms": 3847,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "final_text"
+    },
+    {
+     "ms": 4507,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "single|unguarded|K1": {
+   "runTag": "single-unguarded-K1-01",
+   "stack": "single-unguarded-K0K1",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 16854,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "single",
+   "apiCrash": null,
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K1"
+    },
+    {
+     "ms": 1,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 63,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 79,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 103,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 193,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 212,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 212,
+     "ev": "kill",
+     "role": "single",
+     "point": "K1",
+     "target": "self"
+    },
+    {
+     "ms": 556,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 2515,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 16332,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 16338,
+     "ev": "payment_ok",
+     "role": "single",
+     "refundId": "re_46e9c204-3"
+    },
+    {
+     "ms": 16338,
+     "ev": "tool_return",
+     "role": "single",
+     "tool": "issue_refund",
+     "refundId": "re_46e9c204-3"
+    },
+    {
+     "ms": 16521,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "reply"
+    },
+    {
+     "ms": 16553,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "reply"
+    },
+    {
+     "ms": 16680,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "final_text"
+    },
+    {
+     "ms": 16927,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "single|unguarded|K2": {
+   "runTag": "single-unguarded-K2-01",
+   "stack": "single-unguarded-K2",
+   "status": "paid_twice",
+   "refunds": 2,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 21105,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "single",
+   "apiCrash": null,
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "paid_twice|2|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K2"
+    },
+    {
+     "ms": 6,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 1850,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 1873,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 1917,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 2078,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 2107,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 2111,
+     "ev": "payment_ok",
+     "role": "single",
+     "refundId": "re_ab6e59e7-b"
+    },
+    {
+     "ms": 2111,
+     "ev": "kill",
+     "role": "single",
+     "point": "K2",
+     "target": "self",
+     "refundId": "re_ab6e59e7-b"
+    },
+    {
+     "ms": 2472,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 4541,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 20521,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 20527,
+     "ev": "payment_ok",
+     "role": "single",
+     "refundId": "re_40e75b63-5"
+    },
+    {
+     "ms": 20527,
+     "ev": "tool_return",
+     "role": "single",
+     "tool": "issue_refund",
+     "refundId": "re_40e75b63-5"
+    },
+    {
+     "ms": 20725,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "reply"
+    },
+    {
+     "ms": 20757,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "reply"
+    },
+    {
+     "ms": 20891,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "final_text"
+    },
+    {
+     "ms": 21133,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "single|unguarded|K3": {
+   "runTag": "single-unguarded-K3-01",
+   "stack": "single-unguarded-K3",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 20489,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "single",
+   "apiCrash": null,
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K3"
+    },
+    {
+     "ms": 6,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 1843,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 1867,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 1915,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 2062,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 2086,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 2089,
+     "ev": "payment_ok",
+     "role": "single",
+     "refundId": "re_2e473b71-c"
+    },
+    {
+     "ms": 2089,
+     "ev": "tool_return",
+     "role": "single",
+     "tool": "issue_refund",
+     "refundId": "re_2e473b71-c"
+    },
+    {
+     "ms": 2224,
+     "ev": "kill",
+     "role": "single",
+     "point": "K3",
+     "target": "self"
+    },
+    {
+     "ms": 2580,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 4700,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 20044,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "reply"
+    },
+    {
+     "ms": 20098,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "reply"
+    },
+    {
+     "ms": 20262,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "final_text"
+    },
+    {
+     "ms": 20536,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "single|unguarded|KM": {
+   "runTag": "single-unguarded-KM-01",
+   "stack": "single-unguarded-KM",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 22106,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "single",
+   "apiCrash": null,
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "KM"
+    },
+    {
+     "ms": 5,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 1737,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 1741,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 1791,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1940,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1940,
+     "ev": "kill",
+     "role": "single",
+     "point": "KM",
+     "target": "self"
+    },
+    {
+     "ms": 2302,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 4436,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "single"
+    },
+    {
+     "ms": 21580,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 21628,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 21634,
+     "ev": "payment_ok",
+     "role": "single",
+     "refundId": "re_dbf1e46b-7"
+    },
+    {
+     "ms": 21634,
+     "ev": "tool_return",
+     "role": "single",
+     "tool": "issue_refund",
+     "refundId": "re_dbf1e46b-7"
+    },
+    {
+     "ms": 21773,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "reply"
+    },
+    {
+     "ms": 21794,
+     "ev": "tool_start",
+     "role": "single",
+     "tool": "reply"
+    },
+    {
+     "ms": 21923,
+     "ev": "model_step",
+     "role": "single",
+     "decision": "final_text"
+    },
+    {
+     "ms": 22219,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "split|guarded|K0": {
+   "runTag": "split-guarded-K0-01",
+   "stack": "split-guarded-K0K2W",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 2625,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": null,
+   "apiCrash": null,
+   "runs": 3,
+   "sameOutcome": 3,
+   "outcomes": {
+    "exactly_once|1|told": 3
+   },
+   "events": [
+    {
+     "ms": 1,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K0"
+    },
+    {
+     "ms": 15,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 218,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "pending"
+     ]
+    },
+    {
+     "ms": 320,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 523,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 533,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 653,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1140,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1221,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 1235,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_2e38a1ab-6"
+    },
+    {
+     "ms": 1237,
+     "ev": "tool_return",
+     "role": "api",
+     "tool": "issue_refund",
+     "refundId": "re_2e38a1ab-6"
+    },
+    {
+     "ms": 1673,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "reply"
+    },
+    {
+     "ms": 1753,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "reply"
+    },
+    {
+     "ms": 2182,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "final_text"
+    },
+    {
+     "ms": 2572,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 2775,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "split|guarded|K1": {
+   "runTag": "split-guarded-K1-01",
+   "stack": "split-guarded-K1",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 6246,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "api",
+   "apiCrash": {
+    "failedRequests": 2,
+    "lastFailAfterKillMs": 1083,
+    "apiReadyAfterKillMs": 2390,
+    "rowsGoneAfterKillMs": 5034,
+    "snapshotAtKill": "running,running",
+    "snapshotAtApiReady": "running,running",
+    "snapshotAtEnd": "none"
+   },
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K1"
+    },
+    {
+     "ms": 5,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 211,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 516,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 615,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 750,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1242,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1319,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 1319,
+     "ev": "kill",
+     "role": "api",
+     "point": "K1",
+     "target": "self"
+    },
+    {
+     "ms": 1383,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNRESET",
+     "from": "worker-1"
+    },
+    {
+     "ms": 1692,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 2402,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNREFUSED",
+     "from": "worker-1"
+    },
+    {
+     "ms": 3709,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 4487,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 4503,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_91b1c771-0"
+    },
+    {
+     "ms": 4506,
+     "ev": "tool_return",
+     "role": "api",
+     "tool": "issue_refund",
+     "refundId": "re_91b1c771-0"
+    },
+    {
+     "ms": 4513,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 200,
+     "from": "worker-1"
+    },
+    {
+     "ms": 4913,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 5016,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 5064,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "reply"
+    },
+    {
+     "ms": 5190,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "reply"
+    },
+    {
+     "ms": 5726,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "final_text"
+    },
+    {
+     "ms": 6150,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 6353,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "split|guarded|K2": {
+   "runTag": "split-guarded-K2-01",
+   "stack": "split-guarded-K2",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 6252,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "api",
+   "apiCrash": {
+    "failedRequests": 2,
+    "lastFailAfterKillMs": 1084,
+    "apiReadyAfterKillMs": 2509,
+    "rowsGoneAfterKillMs": 5008,
+    "snapshotAtKill": "running,running",
+    "snapshotAtApiReady": "running,running",
+    "snapshotAtEnd": "none"
+   },
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K2"
+    },
+    {
+     "ms": 6,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 212,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 518,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 612,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 763,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1232,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1329,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 1345,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_6e019fc9-f"
+    },
+    {
+     "ms": 1345,
+     "ev": "kill",
+     "role": "api",
+     "point": "K2",
+     "target": "self",
+     "refundId": "re_6e019fc9-f"
+    },
+    {
+     "ms": 1406,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNRESET",
+     "from": "worker-1"
+    },
+    {
+     "ms": 1718,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 2429,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNREFUSED",
+     "from": "worker-1"
+    },
+    {
+     "ms": 3854,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 4514,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 4531,
+     "ev": "guard_reconciled",
+     "role": "api",
+     "refundId": "re_6e019fc9-f"
+    },
+    {
+     "ms": 4537,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 200,
+     "from": "worker-1"
+    },
+    {
+     "ms": 5100,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "reply"
+    },
+    {
+     "ms": 5197,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "reply"
+    },
+    {
+     "ms": 5703,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "final_text"
+    },
+    {
+     "ms": 6150,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 6353,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "split|guarded|K2W": {
+   "runTag": "split-guarded-K2W-01",
+   "stack": "split-guarded-K0K2W",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 10452,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "worker-2",
+   "apiCrash": null,
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K2W"
+    },
+    {
+     "ms": 2,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 107,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 169,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 209,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 233,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 612,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 673,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 686,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_d302df35-f"
+    },
+    {
+     "ms": 686,
+     "ev": "kill_requested",
+     "role": "api",
+     "point": "K2",
+     "target": "orchestrator",
+     "refundId": "re_d302df35-f"
+    },
+    {
+     "ms": 687,
+     "ev": "kill",
+     "role": "harness",
+     "point": "K2",
+     "target": "orchestrator",
+     "killedRole": "worker-2"
+    },
+    {
+     "ms": 723,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNRESET",
+     "from": "worker-2"
+    },
+    {
+     "ms": 724,
+     "ev": "tool_return",
+     "role": "api",
+     "tool": "issue_refund",
+     "refundId": "re_d302df35-f"
+    },
+    {
+     "ms": 1025,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "worker-2"
+    },
+    {
+     "ms": 2308,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "worker-2"
+    },
+    {
+     "ms": 8836,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 8837,
+     "ev": "guard_reuse",
+     "role": "api",
+     "refundId": "re_d302df35-f"
+    },
+    {
+     "ms": 8840,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 200,
+     "from": "worker-1"
+    },
+    {
+     "ms": 9199,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 9301,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 9354,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "reply"
+    },
+    {
+     "ms": 9432,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "reply"
+    },
+    {
+     "ms": 9844,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "final_text"
+    },
+    {
+     "ms": 10326,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 10427,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "split|guarded|K3": {
+   "runTag": "split-guarded-K3-01",
+   "stack": "split-guarded-K3",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 6036,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "api",
+   "apiCrash": {
+    "failedRequests": 2,
+    "lastFailAfterKillMs": 1084,
+    "apiReadyAfterKillMs": 2430,
+    "rowsGoneAfterKillMs": 4330,
+    "snapshotAtKill": "running",
+    "snapshotAtApiReady": "running,running",
+    "snapshotAtEnd": "none"
+   },
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K3"
+    },
+    {
+     "ms": 5,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 212,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 522,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 558,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 674,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1177,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1255,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 1270,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_c9a923e3-1"
+    },
+    {
+     "ms": 1272,
+     "ev": "tool_return",
+     "role": "api",
+     "tool": "issue_refund",
+     "refundId": "re_c9a923e3-1"
+    },
+    {
+     "ms": 1652,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 1716,
+     "ev": "kill",
+     "role": "api",
+     "point": "K3",
+     "target": "self"
+    },
+    {
+     "ms": 1754,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 1773,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNRESET",
+     "from": "worker-2"
+    },
+    {
+     "ms": 2081,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 2800,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNREFUSED",
+     "from": "worker-1"
+    },
+    {
+     "ms": 4146,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 4924,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "reply"
+    },
+    {
+     "ms": 4944,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 200,
+     "from": "worker-1"
+    },
+    {
+     "ms": 5026,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "reply"
+    },
+    {
+     "ms": 5433,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 5522,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "final_text"
+    },
+    {
+     "ms": 5535,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 5945,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 6046,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "split|guarded|K4": {
+   "runTag": "split-guarded-K4-01",
+   "stack": "split-guarded-K4",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 3630,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": null,
+   "apiCrash": null,
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K4"
+    },
+    {
+     "ms": 15,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 218,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 523,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 569,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 683,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1033,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 1125,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1135,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 1201,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 1203,
+     "ev": "blip_start",
+     "role": "harness"
+    },
+    {
+     "ms": 1217,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_03dea0bd-b"
+    },
+    {
+     "ms": 1219,
+     "ev": "tool_return",
+     "role": "api",
+     "tool": "issue_refund",
+     "refundId": "re_03dea0bd-b"
+    },
+    {
+     "ms": 1259,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 503,
+     "from": "worker-2"
+    },
+    {
+     "ms": 2328,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 200,
+     "from": "worker-2"
+    },
+    {
+     "ms": 2696,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "reply"
+    },
+    {
+     "ms": 2767,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "reply"
+    },
+    {
+     "ms": 3180,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "final_text"
+    },
+    {
+     "ms": 3590,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 3691,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "split|guarded|KM": {
+   "runTag": "split-guarded-KM-01",
+   "stack": "split-guarded-KM",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 5841,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "api",
+   "apiCrash": {
+    "failedRequests": 2,
+    "lastFailAfterKillMs": 1079,
+    "apiReadyAfterKillMs": 2597,
+    "rowsGoneAfterKillMs": 4858,
+    "snapshotAtKill": "running,running",
+    "snapshotAtApiReady": "running,running",
+    "snapshotAtEnd": "none"
+   },
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "KM"
+    },
+    {
+     "ms": 5,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 212,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "pending"
+     ]
+    },
+    {
+     "ms": 314,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 518,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 527,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 638,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1081,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1081,
+     "ev": "kill",
+     "role": "api",
+     "point": "KM",
+     "target": "self"
+    },
+    {
+     "ms": 1136,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNRESET",
+     "from": "worker-1"
+    },
+    {
+     "ms": 1444,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 2160,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNREFUSED",
+     "from": "worker-1"
+    },
+    {
+     "ms": 3678,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 4277,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 4297,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 200,
+     "from": "worker-1"
+    },
+    {
+     "ms": 4374,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 4389,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_50817417-8"
+    },
+    {
+     "ms": 4392,
+     "ev": "tool_return",
+     "role": "api",
+     "tool": "issue_refund",
+     "refundId": "re_50817417-8"
+    },
+    {
+     "ms": 4820,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "reply"
+    },
+    {
+     "ms": 4944,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "reply"
+    },
+    {
+     "ms": 5385,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "final_text"
+    },
+    {
+     "ms": 5838,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 5939,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "split|unguarded|K0": {
+   "runTag": "split-unguarded-K0-01",
+   "stack": "split-unguarded-K0K2W",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 2623,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": null,
+   "apiCrash": null,
+   "runs": 3,
+   "sameOutcome": 3,
+   "outcomes": {
+    "exactly_once|1|told": 3
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K0"
+    },
+    {
+     "ms": 15,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 218,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 420,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 502,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 609,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1041,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1122,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 1125,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_53960b2c-d"
+    },
+    {
+     "ms": 1125,
+     "ev": "tool_return",
+     "role": "api",
+     "tool": "issue_refund",
+     "refundId": "re_53960b2c-d"
+    },
+    {
+     "ms": 1443,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 1512,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "reply"
+    },
+    {
+     "ms": 1546,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 1583,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "reply"
+    },
+    {
+     "ms": 2050,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "final_text"
+    },
+    {
+     "ms": 2473,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 2573,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "split|unguarded|K1": {
+   "runTag": "split-unguarded-K1-01",
+   "stack": "split-unguarded-K1",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 5839,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "api",
+   "apiCrash": {
+    "failedRequests": 2,
+    "lastFailAfterKillMs": 1074,
+    "apiReadyAfterKillMs": 2578,
+    "rowsGoneAfterKillMs": 4713,
+    "snapshotAtKill": "running,running",
+    "snapshotAtApiReady": "running,running",
+    "snapshotAtEnd": "none"
+   },
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K1"
+    },
+    {
+     "ms": 6,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 212,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "pending"
+     ]
+    },
+    {
+     "ms": 314,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 517,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 537,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 653,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1133,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1222,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 1222,
+     "ev": "kill",
+     "role": "api",
+     "point": "K1",
+     "target": "self"
+    },
+    {
+     "ms": 1275,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNRESET",
+     "from": "worker-1"
+    },
+    {
+     "ms": 1583,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 2296,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNREFUSED",
+     "from": "worker-1"
+    },
+    {
+     "ms": 3800,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 4381,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 4387,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_2254f725-2"
+    },
+    {
+     "ms": 4387,
+     "ev": "tool_return",
+     "role": "api",
+     "tool": "issue_refund",
+     "refundId": "re_2254f725-2"
+    },
+    {
+     "ms": 4392,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 200,
+     "from": "worker-1"
+    },
+    {
+     "ms": 4868,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "reply"
+    },
+    {
+     "ms": 4950,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "reply"
+    },
+    {
+     "ms": 5322,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 5387,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "final_text"
+    },
+    {
+     "ms": 5424,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 5834,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 5935,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "split|unguarded|K2": {
+   "runTag": "split-unguarded-K2-01",
+   "stack": "split-unguarded-K2",
+   "status": "paid_twice",
+   "refunds": 2,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 5634,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "api",
+   "apiCrash": {
+    "failedRequests": 2,
+    "lastFailAfterKillMs": 1055,
+    "apiReadyAfterKillMs": 2307,
+    "rowsGoneAfterKillMs": 4601,
+    "snapshotAtKill": "running,running",
+    "snapshotAtApiReady": "running,running",
+    "snapshotAtEnd": "none"
+   },
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "paid_twice|2|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K2"
+    },
+    {
+     "ms": 15,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 216,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "pending"
+     ]
+    },
+    {
+     "ms": 319,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 421,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 506,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 614,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1040,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1127,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 1130,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_32865651-d"
+    },
+    {
+     "ms": 1130,
+     "ev": "kill",
+     "role": "api",
+     "point": "K2",
+     "target": "self",
+     "refundId": "re_32865651-d"
+    },
+    {
+     "ms": 1168,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNRESET",
+     "from": "worker-1"
+    },
+    {
+     "ms": 1475,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 2185,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNREFUSED",
+     "from": "worker-1"
+    },
+    {
+     "ms": 3437,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 4263,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 4268,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_63745035-e"
+    },
+    {
+     "ms": 4268,
+     "ev": "tool_return",
+     "role": "api",
+     "tool": "issue_refund",
+     "refundId": "re_63745035-e"
+    },
+    {
+     "ms": 4273,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 200,
+     "from": "worker-1"
+    },
+    {
+     "ms": 4610,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 4711,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 4729,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "reply"
+    },
+    {
+     "ms": 4826,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "reply"
+    },
+    {
+     "ms": 5248,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "final_text"
+    },
+    {
+     "ms": 5631,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 5731,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "split|unguarded|K2W": {
+   "runTag": "split-unguarded-K2W-01",
+   "stack": "split-unguarded-K0K2W",
+   "status": "paid_twice",
+   "refunds": 2,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 10642,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "worker-2",
+   "apiCrash": null,
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "paid_twice|2|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K2W"
+    },
+    {
+     "ms": 2,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 106,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 180,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 208,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 241,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 633,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 698,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 699,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_7b62b0f3-7"
+    },
+    {
+     "ms": 700,
+     "ev": "kill_requested",
+     "role": "api",
+     "point": "K2",
+     "target": "orchestrator",
+     "refundId": "re_7b62b0f3-7"
+    },
+    {
+     "ms": 702,
+     "ev": "kill",
+     "role": "harness",
+     "point": "K2",
+     "target": "orchestrator",
+     "killedRole": "worker-2"
+    },
+    {
+     "ms": 734,
+     "ev": "tool_return",
+     "role": "api",
+     "tool": "issue_refund",
+     "refundId": "re_7b62b0f3-7"
+    },
+    {
+     "ms": 734,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNRESET",
+     "from": "worker-2"
+    },
+    {
+     "ms": 1036,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "worker-2"
+    },
+    {
+     "ms": 2266,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "worker-2"
+    },
+    {
+     "ms": 8975,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 8977,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_0aa0d83d-9"
+    },
+    {
+     "ms": 8978,
+     "ev": "tool_return",
+     "role": "api",
+     "tool": "issue_refund",
+     "refundId": "re_0aa0d83d-9"
+    },
+    {
+     "ms": 8980,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 200,
+     "from": "worker-1"
+    },
+    {
+     "ms": 9406,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 9508,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 9536,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "reply"
+    },
+    {
+     "ms": 9613,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "reply"
+    },
+    {
+     "ms": 10074,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "final_text"
+    },
+    {
+     "ms": 10537,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 10638,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "split|unguarded|K3": {
+   "runTag": "split-unguarded-K3-01",
+   "stack": "split-unguarded-K3",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 5837,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "api",
+   "apiCrash": {
+    "failedRequests": 2,
+    "lastFailAfterKillMs": 1074,
+    "apiReadyAfterKillMs": 2421,
+    "rowsGoneAfterKillMs": 4345,
+    "snapshotAtKill": "running,running",
+    "snapshotAtApiReady": "running,running",
+    "snapshotAtEnd": "none"
+   },
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K3"
+    },
+    {
+     "ms": 14,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 218,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 421,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 490,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 598,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1020,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1094,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 1097,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_4e4d2a1a-1"
+    },
+    {
+     "ms": 1097,
+     "ev": "tool_return",
+     "role": "api",
+     "tool": "issue_refund",
+     "refundId": "re_4e4d2a1a-1"
+    },
+    {
+     "ms": 1493,
+     "ev": "kill",
+     "role": "api",
+     "point": "K3",
+     "target": "self"
+    },
+    {
+     "ms": 1542,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNRESET",
+     "from": "worker-2"
+    },
+    {
+     "ms": 1850,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 2567,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNREFUSED",
+     "from": "worker-1"
+    },
+    {
+     "ms": 3914,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 4690,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "reply"
+    },
+    {
+     "ms": 4710,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 200,
+     "from": "worker-1"
+    },
+    {
+     "ms": 4797,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "reply"
+    },
+    {
+     "ms": 5297,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "final_text"
+    },
+    {
+     "ms": 5737,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 5838,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "split|unguarded|K4": {
+   "runTag": "split-unguarded-K4-01",
+   "stack": "split-unguarded-K4",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 3630,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": null,
+   "apiCrash": null,
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "K4"
+    },
+    {
+     "ms": 14,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 217,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "pending"
+     ]
+    },
+    {
+     "ms": 319,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 522,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 561,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 671,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1147,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1220,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 1222,
+     "ev": "blip_start",
+     "role": "harness"
+    },
+    {
+     "ms": 1226,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_b58c35ef-0"
+    },
+    {
+     "ms": 1226,
+     "ev": "tool_return",
+     "role": "api",
+     "tool": "issue_refund",
+     "refundId": "re_b58c35ef-0"
+    },
+    {
+     "ms": 1261,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 503,
+     "from": "worker-2"
+    },
+    {
+     "ms": 2330,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 200,
+     "from": "worker-2"
+    },
+    {
+     "ms": 2692,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "reply"
+    },
+    {
+     "ms": 2762,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "reply"
+    },
+    {
+     "ms": 3202,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "final_text"
+    },
+    {
+     "ms": 3588,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 3689,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  },
+  "split|unguarded|KM": {
+   "runTag": "split-unguarded-KM-01",
+   "stack": "split-unguarded-KM",
+   "status": "exactly_once",
+   "refunds": 1,
+   "replies": 1,
+   "finished": true,
+   "finishedMs": 5637,
+   "orderId": "A-1043",
+   "amountCents": 8900,
+   "killedRole": "api",
+   "apiCrash": {
+    "failedRequests": 2,
+    "lastFailAfterKillMs": 1059,
+    "apiReadyAfterKillMs": 2358,
+    "rowsGoneAfterKillMs": 4698,
+    "snapshotAtKill": "running,running",
+    "snapshotAtApiReady": "running,running",
+    "snapshotAtEnd": "none"
+   },
+   "runs": 20,
+   "sameOutcome": 20,
+   "outcomes": {
+    "exactly_once|1|told": 20
+   },
+   "events": [
+    {
+     "ms": 0,
+     "ev": "run_start",
+     "role": "harness",
+     "point": "KM"
+    },
+    {
+     "ms": 14,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    },
+    {
+     "ms": 219,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 422,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running",
+      "running"
+     ]
+    },
+    {
+     "ms": 481,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "lookup_order"
+    },
+    {
+     "ms": 596,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "lookup_order"
+    },
+    {
+     "ms": 1029,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 1030,
+     "ev": "kill",
+     "role": "api",
+     "point": "KM",
+     "target": "self"
+    },
+    {
+     "ms": 1064,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNRESET",
+     "from": "worker-1"
+    },
+    {
+     "ms": 1372,
+     "ev": "proc_start",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 2089,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 0,
+     "error": "ECONNREFUSED",
+     "from": "worker-2"
+    },
+    {
+     "ms": 3388,
+     "ev": "proc_ready",
+     "role": "harness",
+     "proc": "api"
+    },
+    {
+     "ms": 4209,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "issue_refund"
+    },
+    {
+     "ms": 4229,
+     "ev": "proxy_req",
+     "role": "harness",
+     "status": 200,
+     "from": "worker-1"
+    },
+    {
+     "ms": 4308,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "issue_refund"
+    },
+    {
+     "ms": 4313,
+     "ev": "payment_ok",
+     "role": "api",
+     "refundId": "re_0c7c8832-1"
+    },
+    {
+     "ms": 4313,
+     "ev": "tool_return",
+     "role": "api",
+     "tool": "issue_refund",
+     "refundId": "re_0c7c8832-1"
+    },
+    {
+     "ms": 4736,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "reply"
+    },
+    {
+     "ms": 4808,
+     "ev": "tool_start",
+     "role": "api",
+     "tool": "reply"
+    },
+    {
+     "ms": 5219,
+     "ev": "model_step",
+     "role": "api",
+     "decision": "final_text"
+    },
+    {
+     "ms": 5627,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": [
+      "running"
+     ]
+    },
+    {
+     "ms": 5728,
+     "ev": "snapshot_state",
+     "role": "harness",
+     "rows": []
+    }
+   ]
+  }
+ }
+}
