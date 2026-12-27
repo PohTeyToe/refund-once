@@ -7,5 +7,5 @@ import tempfile
 from pathlib import Path
 
 folder = Path(tempfile.gettempdir()) / "refund-once-crewai" / Path(os.environ["BENCH_CTRL_DIR"]).name / sys.argv[1] / "main"
-for newer in sorted(folder.glob("*.json"))[2:]:
+for newer in sorted(folder.glob("*.json"), key=lambda f: f.stat().st_mtime_ns)[2:]:
     newer.unlink()

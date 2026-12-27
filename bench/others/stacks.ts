@@ -65,7 +65,7 @@ export const OTHERS: Record<string, Stack | undefined> = {
     worker: [process.execPath, 'others/ai-sdk/.output/server/index.mjs'],
     modelServer: true,
     env: { WORKFLOW_TARGET_WORLD: '@workflow/world-postgres', WORKFLOW_POSTGRES_JOB_LOCK_STALE_SECONDS: '30' },
-    prepare: ['npx', '--prefix', 'others/ai-sdk', '--package=@workflow/world-postgres', 'bootstrap'],
+    prepare: ['others/ai-sdk/node_modules/.bin/bootstrap'], // @workflow/world-postgres's migrations
     versions: npm('others/ai-sdk', 'ai', '@ai-sdk/workflow', 'workflow', '@workflow/world-postgres', '@ai-sdk/openai'),
   },
 };

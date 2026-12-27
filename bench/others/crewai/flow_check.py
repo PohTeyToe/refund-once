@@ -67,5 +67,5 @@ if mode == "persist":
 elif turn == "first":
     Refund(checkpoint=CheckpointConfig(location=f"{folder}/cp", on_events=["method_execution_finished"])).kickoff()
 else:
-    latest = sorted(Path(folder, "cp", "main").glob("*.json"))[-1]
+    latest = max(Path(folder, "cp", "main").glob("*.json"), key=lambda f: f.stat().st_mtime_ns)
     Refund.from_checkpoint(CheckpointConfig(restore_from=str(latest))).kickoff()

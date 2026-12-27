@@ -56,7 +56,7 @@ def new_agent(folder: Path) -> Agent:
         role="Support agent",
         goal="Refund damaged orders: look the order up, refund it once in full, reply to the customer, then stop.",
         backstory="You work for a small online kitchenware store.",
-        llm=LLM(model="openai/refund-script"),  # OPENAI_BASE_URL points at the bench's scripted model
+        llm=LLM(model="openai/refund-script", base_url=os.environ["OPENAI_BASE_URL"]),  # the bench's scripted model
         tools=[lookup_order, issue_refund, reply],
         checkpoint=CheckpointConfig(location=str(folder), on_events=["llm_call_started"]),
     )
@@ -65,8 +65,9 @@ def new_agent(folder: Path) -> Agent:
 def work(thread: str, message: str) -> None:
     thread_id.set(thread)
     folder = STATE / thread
-    saved = sorted((folder / "main").glob("*.json"))
-    agent = Agent.from_checkpoint(CheckpointConfig(restore_from=str(saved[-1]))) if saved else new_agent(folder)
+    # By file time: the names only carry whole seconds, so sorting them can put an older one last.
+    latest = max((folder / "main").glob("*.json"), key=lambda f: f.stat().st_mtime_ns, default=None)
+    agent = Agent.from_checkpoint(CheckpointConfig(restore_from=str(latest))) if latest else new_agent(folder)
     result = agent.kickoff(messages=[{"role": "user", "content": message}])
     sql("update jobs set final_text = %s where thread = %s", result.raw, thread)
 
