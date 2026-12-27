@@ -27,7 +27,11 @@ test('every run finished, and every kill fired', () => {
   }
 });
 
-test('the order key refunded every order exactly once', () => {
+test('the order key refunded every order exactly once, or left it for a person', () => {
   for (const c of [...cells, ...variants].filter((c: any) => c.arm === 'order')) assert.equal(c.refundedOnce, c.runs, `${c.config} ${c.point}`);
-  for (const c of cases) assert.equal(c.arms.order.once, c.arms.order.orders, c.id);
+  for (const { id, arms } of cases) {
+    const { orders, once, never, forAPerson } = arms.order;
+    if (id === 'service-stays-down') assert.deepEqual([never, forAPerson], [orders, orders], id);
+    else assert.equal(once, orders, id);
+  }
 });

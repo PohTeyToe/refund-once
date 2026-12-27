@@ -16,6 +16,22 @@ same tool call and nothing else. These get past it, and past the ledger, whose r
 A key made from the order covers all four, if the refund code also asks the payment service about the
 order before it pays. That is the `order` guard in `bench/src/agent/refund.ts`.
 
+The first version of that guard had its own hole. When the payment service answered with an error it told the
+agent that a person must check, and told no person. With the service down for 3 seconds, 20 of 20 refunds were never
+paid, while a plain retry would have paid each once. It now waits, asks again, and marks the order in its ledger if it has to
+give up. `bench/harness/cases.ts` runs that case and three more like it.
+
+What it needs from the outside:
+
+- **A key from the thing being paid for.** Here one order has one refund. With partial refunds, payouts or credits the key
+  has to come from a return or claim, and that record has to be created once. If the agent creates it, a repeat creates
+  a second one and the problem is back.
+- **A payment service that shows a refund as soon as it is made.** A search that lags behind would miss it, and only the key would
+  be left, for as long as the service keeps it.
+- **No error saved under the order's key.** Stripe v1 replays a saved 500 for as long as it keeps the key, so asking again under
+  the same key gets the same answer. The guard then pays nothing and leaves the order for a person.
+- **Someone who reads the list.** A row marked for a person is a refund the customer is waiting for.
+
 ## Earlier work
 
 Sajjad Khan measured crash and resume behaviour across five agent frameworks in
@@ -36,7 +52,7 @@ Python packages of July 2026 and this project tests the JavaScript ones of Decem
 | --- | --- | --- | --- |
 | Mastra core 1.91.0 (2026-12-18) | Any tool call whose result isn't in the last snapshot | The tool call id plus the payment id | The docs [warn](https://mastra.ai/docs/harness/durable-agents#use-the-tool-call-id-as-an-idempotency-key) that Stripe can remove a key after 24 hours and that a restarted subagent gets new tool call ids. They were already there at 1.89.0, and this project didn't repeat them |
 | LangGraph.js 1.8.2 (2026-12-22) | The step that was running. With the default `async` durability, perhaps the one before it too | None on the checkpointer page | [Durability modes](https://docs.langchain.com/oss/javascript/langgraph/checkpointers#durability-modes): "there is a small risk that LangGraph does not write checkpoints if the process crashes during execution". The page says `sync` can lose recent checkpoints as well, and the paper above found a gap in it. The crash tested here, right after the payment, didn't hit one |
-| Temporal TypeScript SDK 1.28.0 (2026-12-09) | An activity whose completion never reached the server | [Workflow run id plus activity id](https://docs.temporal.io/activity-definition#idempotency) | [A reset](https://docs.temporal.io/workflow-execution/event#reset) starts a new execution from a point in the history, so a key with the run id in it changes. That is my reading of the two pages. What I ran is a reset with the tool call id as the key |
+| Temporal TypeScript SDK 1.28.0 (2026-12-09) | An activity whose completion never reached the server | [Workflow run id plus activity id](https://docs.temporal.io/activity-definition#idempotency) | [A reset](https://docs.temporal.io/workflow-execution/event#reset) starts a new execution from a point in the history, so a key with the run id in it changes. That is my reading of the two pages. The published runs use the tool call id as the key. In a small try with the documented key, not in the data files, a reset and a second message each paid twice in 3 of 3 runs, and a crash during or after the payment paid once |
 | Inngest 4.28.1 (2026-12-18), docs only, not run | A step whose result wasn't recorded | "[a stable operation key](https://www.inngest.com/docs/guides/handling-idempotency)" of your own | Event ids and function keys stop a duplicate run for 24 hours. They don't cover a step that runs again |
 
 So the lesson holds on current versions of all of them: a crash between the payment and the saved
