@@ -5,8 +5,14 @@ import { LiveAgent } from './LiveAgent';
 import { Hero } from './Hero';
 import { Setup } from './Setup';
 import { Compare } from './Compare';
+import { Guards } from './Guards';
 
 const REPO = 'https://github.com/PohTeyToe/refund-once';
+const RUN = `git clone https://github.com/PohTeyToe/refund-once
+cd refund-once/bench
+npm install
+docker compose up -d --wait postgres
+npx tsx harness/cases.ts`;
 
 // Text in data files marks code with backticks, as in the docs it quotes.
 const ticks = (text: string) => text.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
@@ -199,7 +205,11 @@ function Ship() {
   return (
     <>
       <p className="prose">
-        The guard starts from Mastra's own advice. The durable agents page has a refund tool that sends the tool call
+        <strong>For a refund I'd ship the order key</strong>, from <a href="#guards">the first section</a>: it held in every case there, and the
+        guard described here didn't. What follows is the guard the Mastra runs used, and what those runs say about it.
+      </p>
+      <p className="prose">
+        That guard starts from Mastra's own advice. The durable agents page has a refund tool that sends the tool call
         id to Stripe as the idempotency key (
         <a href={findings.docs.idempotencyKey.url} target="_blank" rel="noreferrer">
           Use the tool call ID as an idempotency key
@@ -207,7 +217,8 @@ function Ship() {
         ). This bench does the same with the mock payment service and adds a ledger row in Postgres, keyed by order id
         and tool call id, written before the payment call. The first row is the docs' advice and the second is close to
         it. The last two are policies {issueLink('25780')} proposes and the docs don't cover yet; the bench builds them
-        in userland, and the runs exercise one of them.
+        in userland, and the runs exercise one of them. Mastra's page also warns about two of this key's gaps: Stripe can drop it after 24 hours, and a
+        subagent that starts over gets new tool call ids.
       </p>
       <table className="policy">
         <thead>
@@ -380,7 +391,8 @@ export function App() {
           <strong>Refund Once</strong> <span className="muted">a crash test for a Mastra agent, by Abdallah Safi</span>
         </span>
         <nav aria-label="Sections">
-          <a href="#fixed">The fix</a>
+          <a href="#guards">What holds</a>
+          <a href="#run">Run it</a>
           <a href="#live">Live agent</a>
           <a href="#scoreboard">All runs</a>
           <a href={REPO}>Code</a>
@@ -389,16 +401,39 @@ export function App() {
       <main className="page">
         <Hero />
 
+        <section id="guards">
+          <h2>
+            <span className="num">01</span>What stops the second refund, and what doesn't
+          </h2>
+          <Guards />
+        </section>
+
+        <section id="run">
+          <h2>
+            <span className="num">02</span>Run it yourself
+          </h2>
+          <p className="lede prose">
+            Node 22.13 or later and Docker. No accounts, no keys, no model calls. The last line kills real processes and prints how many
+            refunds each guard let through. It takes about a minute.
+          </p>
+          <pre className="run">
+            <code>{RUN}</code>
+          </pre>
+          <p className="prose">
+            The agent runs on Mastra, LangGraph and Temporal are in the <a href={`${REPO}#run-the-bench`}>README</a>.
+          </p>
+        </section>
+
         <section id="fixed">
           <h2>
-            <span className="num">01</span>Before and after the fix
+            <span className="num">03</span>Mastra before and after the fix
           </h2>
           <Compare />
         </section>
 
         <section id="live">
           <h2>
-            <span className="num">02</span>Send your own refund request
+            <span className="num">04</span>Send your own refund request
           </h2>
           <p className="lede prose">
             The same agent, deployed with Mastra's <code>VercelDeployer</code>. Your text goes to it as the customer's
@@ -409,14 +444,14 @@ export function App() {
 
         <section id="calls">
           <h2>
-            <span className="num">03</span>Calls I made
+            <span className="num">05</span>Calls I made
           </h2>
           <Calls />
         </section>
 
         <section id="scoreboard">
           <h2>
-            <span className="num">04</span>Every run, dot by dot
+            <span className="num">06</span>Every run, dot by dot
           </h2>
           <p className="lede prose">
             Rows are kill points, columns are config by arm. Each dot is one run, in order. Counts come from the mock
@@ -427,7 +462,7 @@ export function App() {
 
         <section id="status">
           <h2>
-            <span className="num">05</span>What broke on 1.89.0, and what the docs say
+            <span className="num">07</span>What broke on 1.89.0, and what the docs say
           </h2>
           <Headline />
           <p className="lede prose">
@@ -439,14 +474,14 @@ export function App() {
 
         <section id="ship">
           <h2>
-            <span className="num">06</span>What I'd ship
+            <span className="num">08</span>What I'd ship
           </h2>
           <Ship />
         </section>
 
         <section id="timeline">
           <h2>
-            <span className="num">07</span>The K2 logs on 1.89.0, side by side
+            <span className="num">09</span>The K2 logs on 1.89.0, side by side
           </h2>
           <p className="lede prose">
             One real run of each, from the logs. Times are from the customer's message. Pick which process dies.
@@ -456,21 +491,21 @@ export function App() {
 
         <section id="setup">
           <h2>
-            <span className="num">08</span>The setup
+            <span className="num">10</span>The setup
           </h2>
           <Setup />
         </section>
 
         <section id="notes">
           <h2>
-            <span className="num">09</span>Notes from building it
+            <span className="num">11</span>Notes from building it
           </h2>
           <Notes />
         </section>
 
         <section id="method">
           <h2>
-            <span className="num">10</span>Method and limits
+            <span className="num">12</span>Method and limits
           </h2>
           <Method />
         </section>
@@ -478,7 +513,8 @@ export function App() {
         <footer>
           Refund Once, by Abdallah Safi (<a href="https://github.com/PohTeyToe">github.com/PohTeyToe</a>). My own test
           of the open-source framework, self-hosted. Mastra didn't ask for it, it says nothing about Mastra Platform, and
-          it is not affiliated with Mastra. Data files: data/ for 1.89.0, data/1.91.0/ for the rerun.
+          it is not affiliated with Mastra. Data files: data/ for 1.89.0, data/1.91.0/ for the rerun, data/frameworks/
+          for the three frameworks and the guard cases.
         </footer>
       </main>
     </>

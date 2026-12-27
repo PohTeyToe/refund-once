@@ -4,7 +4,7 @@
 // The output goes to runs/analysis unless another folder is named. A folder that already holds
 // a bigger set, or another release's, is left alone (harness/publish.ts).
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { attribute, type Ev, type Rec, type RunWindow } from './attribution';
 import { whyNotReplace } from './publish';
 
@@ -236,17 +236,20 @@ mkdirSync(join(outDir, 'raw'), { recursive: true });
 mkdirSync(join(outDir, 'runs'), { recursive: true });
 writeFileSync(join(outDir, 'results.json'), JSON.stringify({ meta, cells: cellOut, variants }, null, 2) + '\n');
 for (const s of stacks) {
-  // Raw evidence, copied as is (process logs included). The only edit: the bench box's home
-  // directory in stack traces becomes /srv. Old fired-*.json kill markers are left out
+  // Raw evidence, copied as is (process logs included). The only edit: this folder's path,
+  // and any other path in the bench box's home directory, becomes /srv. Old fired-*.json kill markers are left out
   // (events.jsonl logs every kill).
   cpSync(join(runsDir, s), join(outDir, 'raw', s), { recursive: true, filter: (f) => !/fired-[^/\\]*\.json$/.test(f) });
   for (const f of readdirSync(join(outDir, 'raw', s)).filter((f) => f.endsWith('.log'))) {
     const p = join(outDir, 'raw', s, f);
-    writeFileSync(p, readFileSync(p, 'utf8').replace(/\/home\/[^/\s]+\/work\//g, '/srv/'));
+    writeFileSync(p, readFileSync(p, 'utf8').replaceAll(resolve('..'), '/srv/refund-once').replace(/\/home\/[^/\s]+\/(work\/)?/g, '/srv/'));
   }
   const runs = all.filter((r) => r.stack === s).map(({ client, ...r }) => ({ ...r, clientStreamError: client?.error ?? null }));
   writeFileSync(join(outDir, 'runs', `${s}.json`), JSON.stringify(runs, null, 2) + '\n');
 }
+
+// The first screen and the K2 timelines are about the split setup. A set without it stops here.
+const hasSplit = cellOut.some((c) => c.config === 'split');
 
 // Headline. First the result the docs don't predict: in the split setup an API crash
 // mid-step fails the run (K1, K2, K3, both arms). Then the cost of the documented
@@ -260,7 +263,7 @@ const most = (f: 'min' | 'max', xs: number[]) => (xs.length ? Math[f](...xs) : n
 const apiCells = some(['unguarded', 'guarded'].flatMap((arm) => ['K1', 'K2', 'K3'].map((p) => cell('split', arm, p))));
 const crash = apiCells.map((c) => c.apiCrash).filter(Boolean);
 const replayCells = { unguarded: some([cell('single', 'unguarded', 'K2'), cell('split', 'unguarded', 'K2W')]), guarded: some([cell('single', 'guarded', 'K2'), cell('split', 'guarded', 'K2W')]) };
-writeFileSync(
+if (hasSplit) writeFileSync(
   join(outDir, 'headline.json'),
   JSON.stringify(
     {
@@ -337,7 +340,7 @@ for (const [name, config, point] of [
   const g = hasLedger || !cap ? main : cap.runTag;
   tl[name] = { unguarded: timeline(stackOf(u), u), guarded: timeline(stackOf(g), g) };
 }
-writeFileSync(join(outDir, 'timelines.json'), JSON.stringify(tl, null, 2) + '\n');
+if (hasSplit) writeFileSync(join(outDir, 'timelines.json'), JSON.stringify(tl, null, 2) + '\n');
 console.log(`stacks=${stacks.length} runs=${all.length} cells=${cellOut.length} attribution=${JSON.stringify(meta.attributionCheck)}`);
 for (const v of variants) console.log(`variant ${v.stack} ${JSON.stringify(v.statuses)} crash=${JSON.stringify(v.apiCrash)}`);
 for (const c of cellOut)

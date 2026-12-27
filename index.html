@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Refund Once: kill a Mastra agent mid-refund and watch what recovery does</title>
+    <title>Refund Once: an agent crashes after paying a refund. Does it pay twice?</title>
     <meta
       name="description"
-      content="A refund agent on Mastra, killed on purpose mid-refund on Postgres and Redis Streams. 1.89.0 lost the run; 1.91.0 brings it back and pays twice without an idempotency key. Replay the real logged runs."
+      content="A small refund agent, killed on purpose at every step on Mastra, LangGraph and Temporal. Which idempotency keys stop a second refund, which don't, and the real logged runs to replay."
     />
     <meta name="theme-color" content="#0b0d0b" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

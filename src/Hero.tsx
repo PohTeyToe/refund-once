@@ -196,12 +196,16 @@ export function Hero() {
   return (
     <section className="hero" aria-label="Crash replay">
       <div className="hero-head">
-        <h1>Kill the API right after a refund: Mastra 1.89.0 lost the run, 1.91.0 pays twice without a key.</h1>
+        <h1>An AI agent pays a refund, then crashes. Does the customer get paid twice?</h1>
+        <p className="hero-answer">
+          If it dies right after the payment, yes. The agent restarts, finds no saved result for the refund, and pays it again. I killed a
+          small refund agent on purpose at every step and counted what a mock payment service paid out.
+        </p>
         <p className="hero-source">
-          Split workers, the API killed mid-step. On 1.89.0 ({byRelease['1.89.0'].date}) {a.runs - a.finished} of {a.runs} runs were
-          lost, {a.refundedNotTold} of them after the refund. I added that to {issueLink('33137')}, where a fix was already in review;
-          it shipped in 1.90.0. Now the run comes back and the refund tool runs again, so it needs an idempotency key.{' '}
-          <a href="#fixed">Before and after</a>
+          The three cases below kill the API of a Mastra agent right after it pays. On Mastra 1.89.0 ({byRelease['1.89.0'].date}) {a.runs - a.finished} of {a.runs} runs
+          killed mid-step were lost, {a.refundedNotTold} of them after the refund. I added that to {issueLink('33137')}, where a fix was already in review;
+          it shipped in 1.90.0. Now the run comes back and the refund tool runs again, so something has to recognise the repeat.{' '}
+          <a href="#guards">Which guards hold, and on which frameworks</a>
         </p>
         <div className="cases" role="group" aria-label="Same kill, three cases">
           {cases.map((c) => (

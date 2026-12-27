@@ -9,11 +9,13 @@ import ordersJson from '../data/orders.json';
 import newResultsJson from '../data/1.91.0/results.json';
 import newHeadlineJson from '../data/1.91.0/headline.json';
 import newReplaysJson from '../data/1.91.0/replays.json';
+import frameworksJson from '../data/frameworks/results.json';
+import casesJson from '../data/frameworks/cases.json';
 import type { ReplayCell } from './replay';
 
 export type Cell = {
-  config: 'single' | 'split';
-  arm: 'unguarded' | 'guarded';
+  config: 'single' | 'split' | 'langgraph' | 'temporal';
+  arm: 'unguarded' | 'key' | 'guarded' | 'order';
   point: string;
   runs: number;
   killFired: number;
@@ -26,6 +28,9 @@ export type Cell = {
   finishedRuns: boolean[];
   paidTwice: number;
   refundedNotTold: number;
+  /** Finished with one refund, however many replies. In the framework runs only. */
+  refundedOnce?: number;
+  toldTwice?: number;
   recoveryMedianSec: number | null;
   recoveryMaxSec: number | null;
   sameToolCallIdOnReplay: number;
@@ -102,3 +107,8 @@ export const COLS = [
 
 export const fmtSec = (s: number | null) => (s == null ? 'n/a' : `${s.toFixed(1)}\u00a0s`);
 
+// The same crashes on Mastra, LangGraph and Temporal with four guards, and the cases that run the
+// refund code alone.
+export const frameworks = frameworksJson as unknown as Results;
+type Case = { id: string; what: string; arms: Record<string, { orders: number; once: number; twice: number; never: number }> };
+export const cases = casesJson as unknown as { ranOn: string; cases: Case[] };

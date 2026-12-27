@@ -1568,3 +1568,23 @@ textarea:focus-visible {
     flex: none;
   }
 }
+
+.hero-answer {
+  max-width: 62ch;
+  margin: 0 0 14px;
+  color: var(--ink-2);
+}
+.run {
+  max-width: var(--measure);
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  overflow-x: auto;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  line-height: 1.7;
+}
+.guards td {
+  width: 18%;
+}
+

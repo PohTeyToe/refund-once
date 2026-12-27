@@ -34,3 +34,23 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit -p .
       - run: npm test
+  # Kills real processes: the refund code's cases, then LangGraph and Temporal at every kill point.
+  crash:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: bench/**/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix others
+      - run: npx tsc --noEmit -p others
+      - run: docker compose --profile temporal up -d --wait postgres temporal
+      - run: npx tsx harness/cases.ts --n 5 --check ../data/frameworks/cases.json
+      - run: npx tsx harness/run.ts --config langgraph --arm order --points KM,K1,KP,K2,K3,KR,OLD,DUP --n 1 --settle 3 --latency 250 --fresh-orders --expect-once
+      - run: npx tsx harness/run.ts --config temporal --arm order --points KM,K1,KP,K2,K3,KR,OLD,DUP --n 1 --settle 3 --latency 250 --fresh-orders --expect-once

@@ -114,15 +114,16 @@ export function Compare() {
         </tbody>
       </table>
       <p className="prose">
-        <strong>The fix makes the key matter more.</strong> A lost run couldn't pay again. A run that comes back repeats any tool whose
-        result wasn't saved, which is what the docs say it will do. The three 1.89.0 cases where the API dies were lost with the key too.
+        <strong>The fix makes the guard matter more.</strong> A lost run couldn't pay again. A run that comes back repeats any tool whose
+        result wasn't saved, which is what the docs say it will do. In these seven cases the key plus ledger held;{' '}
+        <a href="#guards">in others it doesn't</a>. The three 1.89.0 cases where the API dies were lost with the key too.
       </p>
       <p className="prose">
         <strong>What if the kill lands before the model's answer is saved?</strong> That's KM, added for this rerun. No tool has run, so
         nothing is paid. The model is asked again and gives the refund a new tool call id ({asked} of {sum(km, (c) => c.runs)} runs), and{' '}
         {sum(km, (c) => c.right)} of {sum(km, (c) => c.runs)} refunded once. A new id means a new key, but nothing was ever sent under the
         old one: Mastra saves the answer before it runs a tool, and at K1, the first moment the tool runs, the replay kept its id in{' '}
-        {sum(k1, (c) => c.sameToolCallIdOnReplay)} of {sum(k1, (c) => c.runs)} runs. A real model could also answer differently the second
+        {sum(k1, (c) => c.sameToolCallIdOnReplay)} of {sum(k1, (c) => c.runs)} runs. That holds as long as the run restarts from its latest saved state; <a href="#guards">from an older one</a> it paid twice. A real model could also answer differently the second
         time. The scripted one can't.
       </p>
     </>

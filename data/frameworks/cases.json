@@ -1,0 +1,236 @@
+{
+  "ranOn": "2026-12-27",
+  "node": "v24.23.0",
+  "cases": [
+    {
+      "id": "two-workers",
+      "what": "Two workers run the same tool call at the same moment",
+      "arms": {
+        "unguarded": {
+          "orders": 20,
+          "once": 0,
+          "twice": 20,
+          "never": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 13.1
+        },
+        "key": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "answers": {
+            "error": 20
+          },
+          "load": 13.9
+        },
+        "guarded": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "answers": {
+            "error": 20
+          },
+          "load": 13.9
+        },
+        "order": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 13.2
+        }
+      }
+    },
+    {
+      "id": "slow-service",
+      "what": "The payment service is slow: the worker dies waiting, and the retry comes before the first request is paid",
+      "arms": {
+        "unguarded": {
+          "orders": 20,
+          "once": 0,
+          "twice": 20,
+          "never": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 13.2
+        },
+        "key": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "answers": {
+            "error": 20
+          },
+          "load": 13.2
+        },
+        "guarded": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "answers": {
+            "error": 20
+          },
+          "load": 13.4
+        },
+        "order": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 13.4
+        }
+      }
+    },
+    {
+      "id": "other-amount",
+      "what": "The same tool call comes back with another amount",
+      "arms": {
+        "unguarded": {
+          "orders": 20,
+          "once": 0,
+          "twice": 20,
+          "never": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 13.1
+        },
+        "key": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "answers": {
+            "error": 20
+          },
+          "load": 13.1
+        },
+        "guarded": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 13.1
+        },
+        "order": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "answers": {
+            "unknown": 20
+          },
+          "load": 13.1
+        }
+      }
+    },
+    {
+      "id": "expired-key",
+      "what": "The worker dies after the payment and the retry comes 25 hours later, when the key has expired",
+      "arms": {
+        "unguarded": {
+          "orders": 20,
+          "once": 0,
+          "twice": 20,
+          "never": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 13.1
+        },
+        "key": {
+          "orders": 20,
+          "once": 0,
+          "twice": 20,
+          "never": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 12.8
+        },
+        "guarded": {
+          "orders": 20,
+          "once": 0,
+          "twice": 20,
+          "never": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 12.4
+        },
+        "order": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 12.4
+        }
+      }
+    },
+    {
+      "id": "clock-moves",
+      "what": "The worker dies after the payment; the next worker's clock is a day ahead and the service's an hour behind",
+      "arms": {
+        "unguarded": {
+          "orders": 20,
+          "once": 0,
+          "twice": 20,
+          "never": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 12.1
+        },
+        "key": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 17.6
+        },
+        "guarded": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 18.3
+        },
+        "order": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 18.3
+        }
+      }
+    }
+  ]
+}

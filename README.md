@@ -1,11 +1,61 @@
 # Refund Once
 
-A crash test for a Mastra agent's side effects. A small refund agent, run on Postgres and Redis
-Streams in two configs from the Mastra docs, with a process killed on purpose at set points in every
-run: first on Mastra 1.89.0 (2026-12-12), then on 1.91.0 (2026-12-26). Code counts the refunds the mock payment service paid. Each case runs twice:
-with no idempotency key (on purpose, to put a number on skipping the docs' advice) and with the
-documented key plus a ledger. Built by Abdallah Safi ([github.com/PohTeyToe](https://github.com/PohTeyToe)).
-Not affiliated with Mastra; self-hosted open source only, nothing on Mastra Platform.
+An AI agent pays a refund, then its process crashes. When it comes back, does the customer get paid
+twice? This project kills a small refund agent on purpose at every step, restarts it, and counts what
+a mock payment service paid out. Built by Abdallah Safi ([github.com/PohTeyToe](https://github.com/PohTeyToe)).
+
+What it shows:
+
+- **Without an idempotency key, a crash right after the payment refunds twice.** Mastra 1.91.0,
+  LangGraph.js 1.8.2 and the Temporal TypeScript SDK 1.28.0 all did it, @@K2_NONE@@ runs.
+- **A key made from the model's tool call id stops that, but not everything.** It still refunds twice when the run
+  restarts from older saved state, when the customer asks twice, and when the key has expired.
+- **A key made from the order, plus asking the payment service first, held in every case here.**
+- **Mastra 1.89.0 lost the run instead** when the API of a split setup died: 120 of 120, 80 of them after the
+  refund. That is fixed since 1.90.0.
+
+Everything is made up and local: the store, the orders, the payment service and a scripted model. No keys, no accounts,
+no model calls. Not affiliated with Mastra, LangChain or Temporal.
+
+## Try it
+
+Needs Node 22.13+ and Docker with Compose.
+
+```bash
+git clone https://github.com/PohTeyToe/refund-once
+cd refund-once/bench
+npm install
+docker compose up -d --wait postgres
+npx tsx harness/cases.ts             # kills real processes, prints refunds per guard, about a minute
+```
+
+## What stops the second refund, and what doesn't
+
+Whole agent runs, @@N@@ per framework and cell, on Mastra (one process), LangGraph and Temporal (2026-12-27). Counts are
+the three frameworks added up. The model and the payment service each took 250 ms to answer.
+
+@@TABLE_CRASH@@
+
+The refund code alone, @@NC@@ orders per cell, in real processes against Postgres:
+
+@@TABLE_CASES@@
+
+- **Key from the tool call id** is the advice in Mastra's docs. **Plus a ledger** adds a Postgres row per tool call, the
+  guard published here first. **Key from the order** has one ledger row and one key per order, and asks the
+  payment service about the order before it pays (`refundOrder` in `bench/src/agent/refund.ts`). If the amounts differ
+  or the service can't say, it pays nothing and hands over to a person.
+- The order key fits a store that refunds an order in full, once. With partial refunds the key has to name the
+  return as well.
+- Only the refund is guarded. When the process died right after the reply, the customer got the reply twice in @@KR@@
+  runs, on every guard.
+- **LangGraph saves in the background by default.** With a model and a payment service that answer at once, the
+  crash beat the save in some runs: the model was asked again, gave a new tool call id, and the tool call key paid twice in
+  @@LG_ASYNC@@. With `durability: 'sync'` it was @@LG_SYNC@@, and with the order key @@LG_ORDER@@. At 250 ms per answer it didn't happen.
+
+What Mastra, LangGraph, Temporal, Inngest and Stripe say about this, with links and versions:
+`findings/what-the-tool-call-key-misses.md`.
+
+## Links
 
 Live: https://refund-once.vercel.app. The same agent (scripted model, no key, in-memory storage,
 no kills) answers at https://refund-once-agent.vercel.app:
@@ -20,7 +70,7 @@ It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
 
 ## The page
 
-The first screen is a crash replay. Pick the Mastra release, the setup (one process or split workers), what fails (the
+The first screen says what goes wrong and replays it. Pick the Mastra release, the setup (one process or split workers), what fails (the
 API, a worker, or 150 ms of 503s), where it dies (K1, K2 or K3 on the track, and KM on 1.91.0) and whether the
 idempotency key plus ledger is on. The page then replays one real logged run for that case,
 time-lapsed: payments, the SIGKILL, failed step requests, the Postgres snapshot rows, the restart and
@@ -28,13 +78,16 @@ how it ends. The run shown is the first one in the case with its most common end
 says how many runs ended that way (`data/replays.json` and `data/1.91.0/replays.json`, built by `bench/harness/replays.ts` from the
 logs in `data/raw/`; `tests/replay.test.ts` checks every replay ends as its run record says).
 
-Below it, "Send your own refund request" posts the visitor's text to the deployed agent and lights the
+Below it are the guard tables from this README and how to run them. "Send your own refund request" posts the visitor's text to the deployed agent and lights the
 same six steps from the stream. The scripted model reads the order id from the text. An unknown id,
 or no id, gets a reply asking for the order number and no refund. The deployed copy also refuses a
 second refund of an order it already paid, for as long as its function instance keeps its in-memory
 store (`bench/src/agent/tools.ts`; the bench's store runs over HTTP and never takes that path).
 
-## What it found on 1.89.0 (332 runs, 2026-12-12)
+## Mastra 1.89.0: the run was lost (332 runs, 2026-12-12)
+
+Two configs from the Mastra docs, one process and split workers, on Postgres and Redis Streams. Each case ran without a key
+(on purpose, to put a number on skipping the docs' advice) and with the documented key plus a ledger.
 
 - **Not what the docs describe. K1 to K3, split workers, the API dies mid-step**, with
   `recovery.durableAgents: 'auto'` on. The docs say the failed step is delivered again, and that an
@@ -50,7 +103,8 @@ store (`bench/src/agent/tools.ts`; the bench's store runs over HTTP and never ta
   event re-runs `issue_refund` with the same tool call id, as the durable agents docs say
   ("Any tool call whose result isn't in that snapshot runs again."). With no key, 40 of 40 paid twice;
   with the documented key plus a ledger, 40 of 40 refunded once. The ledger answered first in every
-  replay (20 reuse, 20 reconcile by key), so the key alone is not measured separately.
+  replay (20 reuse, 20 reconcile by key), so these runs don't measure the key alone. The runs of
+  2026-12-27 above do.
 
 Details, timelines, the docs quotes and the triage against open issues are on the page and in
 `findings/`.
@@ -64,7 +118,7 @@ on 2026-12-14, when a fix was already in review. Mastra closed the issue the sam
 [#33264](https://github.com/mastra-ai/mastra/pull/33264) replaces the fixed limit of three with the
 pubsub's own. Both shipped in core 1.90.0 and redis-streams 0.11.0.
 
-## What it finds on 1.91.0 (412 runs, 2026-12-26)
+## Mastra 1.91.0: the run comes back (412 runs, 2026-12-26)
 
 The same harness and counts on core 1.91.0 and redis-streams 0.11.1, 20 runs per case:
 
@@ -80,7 +134,8 @@ The same harness and counts on core 1.91.0 and redis-streams 0.11.1, 20 runs per
 
 - **The API crash no longer loses the run.** 120 of 120 finished.
 - **So the refund can now be paid twice.** A lost run couldn't pay again. A run that comes back repeats any
-  tool whose result wasn't saved, as the docs say, so the key and ledger are what keep it to one.
+  tool whose result wasn't saved, as the docs say. In these cases the key and ledger kept it to one. They don't
+  in others: see the tables above.
 - **KM, new here: the process dies before the model's answer is saved.** No tool has run, so nothing is
   paid. The model is asked again and gives the refund a new tool call id (80 of 80 runs), and 80 of 80
   refunded once.
@@ -93,15 +148,17 @@ The same harness and counts on core 1.91.0 and redis-streams 0.11.1, 20 runs per
 | `src/`, `index.html` | The page: static Vite, React and TypeScript, reads `data/` |
 | `data/` | Results, raw run logs, versions, findings for 1.89.0. See `data/SOURCES.md` |
 | `data/1.91.0/` | The same files for the rerun |
-| `findings/` | Write-ups: the API crash (reported on #33137, fixed since) and a build failure (not filed) |
-| `bench/src/agent/` | The agent, its three tools, the scripted model, the guard's ledger, the kill hooks |
+| `data/frameworks/` | The runs on Mastra, LangGraph and Temporal with four guards, and `cases.json` |
+| `findings/` | Write-ups: what the tool call key misses, the API crash (reported on #33137, fixed since) and a build failure (not filed) |
+| `bench/src/agent/` | The agent, its three tools, the scripted model, the guards (`refund.ts`) and their ledgers, the kill hooks |
+| `bench/others/` | The same agent on LangGraph and Temporal, with their own packages |
 | `bench/src/mastra/` | The bench's Mastra config (single or split, picked by env) |
 | `bench/src/vercel/` | The same agent with `VercelDeployer` (scripted model, no key, no database) |
 | `bench/payments/` | The mock store and payment service |
-| `bench/harness/` | The harness (`run.ts`), run attribution (`attribution.ts`), the analysis (`analyze.ts`; `publish.ts` stops it replacing a bigger set), the replay picker (`replays.ts`, Node builtins only: `node bench/harness/replays.ts data`), a local server for the Vercel build |
-| `bench/test/`, `tests/` | Tests: run attribution and the mock store (`cd bench && npm test`); the live agent stream reader and the crash replays checked against the run records (`npm test`) |
+| `bench/harness/` | The harness (`run.ts`), the cases for the refund code alone (`cases.ts`), run attribution (`attribution.ts`), the analysis (`analyze.ts`; `publish.ts` stops it replacing a bigger set), the replay picker (`replays.ts`, Node builtins only: `node bench/harness/replays.ts data`), a local server for the Vercel build |
+| `bench/test/`, `tests/` | Tests: run attribution, the mock store and its key rules (`cd bench && npm test`); the live agent stream reader and the crash replays checked against the run records (`npm test`) |
 | `bench/releases/1.91.0/` | The package versions of the rerun |
-| `bench/docker-compose.yml`, `bench/scripts/` | Postgres and Redis per stack; `run-all.sh` runs all 20 stacks, `rerun-api-crash.sh` the review-round rerun |
+| `bench/docker-compose.yml`, `bench/scripts/` | Postgres and Redis per stack; `run-all.sh` runs all 20 stacks, `rerun-api-crash.sh` the review-round rerun, `run-frameworks.sh` the three frameworks |
 
 ## Run the page
 
@@ -135,6 +192,19 @@ more runs or is from another release, so a short run can't touch `data/`.
 
 `N=20 bash scripts/run-all.sh` runs the full set, each stack with its own Compose project (`JOBS=9` for fewer at once).
 
+LangGraph and Temporal run on the same harness. Temporal's server is its dev server, from Temporal's own Docker image.
+
+```bash
+npm install --prefix others
+docker compose --profile temporal up -d --wait
+npx tsx harness/run.ts --config langgraph --arm key --points K2,OLD --n 3 --latency 250 --fresh-orders
+npx tsx harness/run.ts --config temporal --arm order --points K2,OLD --n 3 --latency 250 --fresh-orders
+```
+
+`--arm` is `unguarded`, `key`, `guarded` (key plus ledger) or `order`. `--points` takes KM, K1, KP, K2, K3, KR, OLD and DUP, described in the
+table above in that order. `N=10 bash scripts/run-frameworks.sh` runs all of it; for its Mastra stacks, install and build
+the 1.91.0 packages first. CI runs the cases and both frameworks' order key at every kill point on each push.
+
 ## Deploy
 
 - Page: a plain Vite build, `dist/`. No secrets, no server.
@@ -150,7 +220,8 @@ more runs or is from another release, so a short run can't touch `data/`.
   count.
 - Mock: the store, its six orders and customers, the amounts, the payment service (`orders.json` is
   flagged `mock: true`, and the page says so). The payment mock allows a second full refund of the
-  same order, which a real card processor would refuse. The model is scripted
+  same order. Stripe would refuse that for one charge, but not a second partial refund, a payout or a store credit.
+  Its idempotency keys follow Stripe's rules: forgotten after 24 hours, refused with another amount, 409 while the first request runs. The model is scripted
   (`MockLanguageModelV2`), which takes provider variability out of the numbers.
 
 ## Cut from the brief, and why
