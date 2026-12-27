@@ -6,15 +6,21 @@
 //
 //   tsx harness/run.ts --config split --arm guarded --points K0,K1,K2,K3,K4 --n 20 --base 7200 \
 //       --pg 7432 --redis 7379
-import { spawn, type ChildProcess } from 'node:child_process';
+//
+// --config langgraph and --config temporal run the same agent, kills and counts on the workers in
+// others/ (their own package). --fresh-orders gives every run an order of its own, which the `order`
+// arm needs: it refunds an order once, ever. --latency makes the model and the payment service take
+// that many ms to answer. --expect-once exits 1 unless every run finished with exactly one refund.
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
+import { loadavg } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import pg from 'pg';
 import { LEDGER_DDL } from '../src/agent/ledger';
 import { attribute, type RunWindow } from './attribution';
-import { ORDERS } from '../src/agent/store';
+import { orderById, ORDERS } from '../src/agent/store';
 
 const { values: a } = parseArgs({
   options: {
@@ -28,11 +34,17 @@ const { values: a } = parseArgs({
     deadline: { type: 'string', default: '45' },
     tag: { type: 'string' },
     settle: { type: 'string', default: '10' },
+    temporal: { type: 'string', default: '7233' },
+    'fresh-orders': { type: 'boolean', default: false },
+    latency: { type: 'string', default: '0' },
+    'expect-once': { type: 'boolean', default: false },
   },
 });
 
-const config = a.config as 'single' | 'split';
-const arm = a.arm as 'unguarded' | 'guarded';
+const config = a.config as 'single' | 'split' | 'langgraph' | 'temporal';
+const arm = a.arm as 'unguarded' | 'key' | 'guarded' | 'order';
+const isMastra = config === 'single' || config === 'split';
+if (arm === 'order' && !a['fresh-orders']) throw new Error('--arm order needs --fresh-orders');
 const stack = `${config}-${arm}`;
 const base = Number(a.base);
 const ports = { store: base + 1, ctrl: base + 2, api: base + 10, w1: base + 11, w2: base + 12, proxy1: base + 21, proxy2: base + 22 };
@@ -59,6 +71,8 @@ const sharedEnv = {
   STORE_URL: `http://127.0.0.1:${ports.store}`,
   DATABASE_URL,
   REDIS_URL,
+  TEMPORAL_ADDRESS: `127.0.0.1:${a.temporal}`,
+  BENCH_LATENCY_MS: a.latency!,
 };
 
 // ---- process supervision -------------------------------------------------------------
@@ -86,8 +100,19 @@ function startProc(p: Proc) {
   child.on('exit', (code, signal) => {
     hlog('proc_exit', { proc: p.role, childPid: child.pid, code, signal });
     if (stopping) return;
+    // Only the bench's own SIGKILL is part of a run. Anything else is a broken process, not a result.
+    if (signal !== 'SIGKILL') {
+      console.error(`${p.role} exited on its own (code ${code}, signal ${signal}). See ${dir}/${p.role}.log`);
+      stopping = true;
+      for (const q of procs) q.child?.kill('SIGKILL');
+      store.kill();
+      process.exit(1);
+    }
     p.restarts++;
-    setTimeout(() => startProc(p), 300);
+    setTimeout(async () => {
+      if (savedRun) await restoreState();
+      startProc(p);
+    }, 300);
   });
 }
 
@@ -110,8 +135,52 @@ async function waitHealthy(timeoutMs = 60_000) {
   throw new Error('processes did not become healthy');
 }
 
+// ---- OLD: the run restarts from state saved before the model's answer ------------------
+// For Mastra and LangGraph that is every table in Postgres (the run's state and the guards' ledgers),
+// copied when the hook asks and put back after the kill. Temporal keeps its own history, so there the
+// workflow is reset to the same moment with Temporal's reset call; its ledger rows survive.
+let savedRun: string | null = null;
+async function publicTables() {
+  const r = await db.query(`select quote_ident(tablename) as t from pg_tables where schemaname = 'public'`);
+  return r.rows.map((x) => x.t as string);
+}
+async function saveState(runTag: string) {
+  if (config !== 'temporal') {
+    await db.query('drop schema if exists saved cascade; create schema saved');
+    for (const t of await publicTables()) await db.query(`create table saved.${t} as table public.${t}`);
+  }
+  savedRun = runTag;
+  hlog('state_saved', { runTag });
+}
+async function restoreState() {
+  const runTag = savedRun;
+  savedRun = null;
+  if (config === 'temporal') {
+    const r = spawnSync(node, ['--import', 'tsx', 'others/temporal/rewind.ts', runTag!], { env: sharedEnv, encoding: 'utf8' });
+    if (r.status !== 0) throw new Error(`rewind failed: ${r.stderr}`);
+  } else {
+    const c = await db.connect();
+    try {
+      await c.query('begin; set local session_replication_role = replica');
+      for (const t of await publicTables()) await c.query(`delete from public.${t}; insert into public.${t} select * from saved.${t}`);
+      await c.query('commit');
+    } finally {
+      c.release();
+    }
+  }
+  hlog('state_restored', { runTag });
+}
+
 const node = process.execPath;
-if (config === 'single') {
+if (!isMastra) {
+  procs.push({
+    role: config,
+    cmd: [node, '--import', 'tsx', `others/${config}/worker.ts`],
+    env: { PORT: String(ports.api) },
+    health: `http://127.0.0.1:${ports.api}/health`,
+    restarts: 0,
+  });
+} else if (config === 'single') {
   procs.push({
     role: 'single',
     cmd: [node, '.mastra/output/index.mjs'],
@@ -153,6 +222,7 @@ createServer(async (req, res) => {
     blipUntil = Date.now() + 150;
     hlog('blip_start', { until: blipUntil });
   }
+  if (url.pathname === '/save-state') await saveState(url.searchParams.get('runTag')!);
   if (url.pathname === '/kill-orchestrator') {
     const victim = procs.find((p) => p.role.startsWith('worker') && inflight[p.role] > 0);
     if (victim?.child) {
@@ -223,16 +293,21 @@ const readJsonl = (f: string) =>
     : [];
 
 async function finalText(thread: string): Promise<string | null> {
+  if (!isMastra) {
+    const r = await fetch(`http://127.0.0.1:${ports.api}/final?thread=${encodeURIComponent(thread)}`);
+    return ((await r.json()) as { text: string | null }).text;
+  }
   const r = await db.query(`select content::text as c from mastra_messages where thread_id = $1 and role = 'assistant'`, [thread]);
   for (const row of r.rows) {
     // jsonb reorders keys, so match the final text part on its own.
-    const m = /"text":\s*"((?:Refunded order|Refund for order)[^"]*)"/.exec(row.c);
+    const m = /"text":\s*"((?:Refunded order|Refund for order|Order \S+ was already refunded)[^"]*)"/.exec(row.c);
     if (m) return m[1];
   }
   return null;
 }
 
 async function activeSnapshots(thread: string): Promise<number> {
+  if (!isMastra) return 0;
   const r = await db.query(`select count(*)::int as n from mastra_workflow_snapshot where snapshot::text like $1`, [`%${thread}%`]);
   return r.rows[0].n;
 }
@@ -249,16 +324,20 @@ async function snapshotRows(thread: string) {
   return r.rows as { w: string; s: string }[];
 }
 
+const notOnce: string[] = [];
 const windows: RunWindow[] = [];
+let freshOrders = 0;
+// Points where nothing is killed: K0 is the baseline, DUP the customer sending the same message twice.
+const noKill = (point: string) => point === 'K0' || point === 'DUP';
 
 async function runOne(point: string, i: number) {
   const runTag = `${stack}-${a.tag ? a.tag + '-' : ''}${point}-${String(i).padStart(2, '0')}`;
-  const order = ORDERS[i % ORDERS.length];
+  const order = a['fresh-orders'] ? orderById(`A-${2000 + freshOrders++}`)! : ORDERS[i % ORDERS.length];
   await waitHealthy();
   await fetch(`${sharedEnv.STORE_URL}/_bench/run`, { method: 'POST', body: JSON.stringify({ runTag }) });
   // K2W: the K2 window, but the harness kills the orchestrating worker instead of the
   // process running the tool.
-  if (point !== 'K0')
+  if (!noKill(point))
     writeFileSync(
       join(dir, 'armed.json'),
       JSON.stringify({ runTag, kill: point === 'K2W' ? 'K2' : point, target: point === 'K2W' ? 'orchestrator' : 'self' }),
@@ -267,7 +346,7 @@ async function runOne(point: string, i: number) {
   const t0 = Date.now();
   hlog('run_start', { runTag, point, orderId: order.orderId });
   let polling = true;
-  const snapPoll = (async () => {
+  const snapPoll = !isMastra ? Promise.resolve() : (async () => {
     let last = '';
     while (polling) {
       const rows = await snapshotRows(runTag).catch(() => null);
@@ -280,14 +359,14 @@ async function runOne(point: string, i: number) {
   })();
   const client = { chunks: 0, finishSeen: false, error: null as string | null, closedAt: 0 };
   const ac = new AbortController();
-  const streamDone = (async () => {
+  const send = async (thread: string) => {
     try {
-      const res = await fetch(`http://127.0.0.1:${ports.api}/api/agents/refundAgent/stream`, {
+      const res = await fetch(`http://127.0.0.1:${ports.api}${isMastra ? '/api/agents/refundAgent/stream' : '/run'}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           messages: [{ role: 'user', content: `Hi, order ${order.orderId} arrived damaged. Please refund it.` }],
-          memory: { thread: runTag, resource: order.customer },
+          memory: { thread, resource: order.customer },
         }),
         signal: ac.signal,
       });
@@ -304,22 +383,26 @@ async function runOne(point: string, i: number) {
       client.error = String((e as Error).message ?? e).slice(0, 200);
     }
     client.closedAt = Date.now();
-  })();
-
-  let tFinal = 0;
-  let text: string | null = null;
-  while (Date.now() - t0 < DEADLINE_MS) {
-    text = await finalText(runTag).catch(() => null);
-    if (text) {
-      tFinal = Date.now();
-      break;
+  };
+  const answer = async (thread: string) => {
+    while (Date.now() - t0 < DEADLINE_MS) {
+      const text = await finalText(thread).catch(() => null);
+      if (text) return text;
+      await sleep(200);
     }
-    await sleep(200);
+    return null;
+  };
+  const streams = [send(runTag)];
+  let text = await answer(runTag);
+  if (point === 'DUP' && text) {
+    streams.push(send(`${runTag}-again`));
+    text = await answer(`${runTag}-again`);
   }
+  const tFinal = Date.now();
   // Settle: wait past the reclaim window so a late duplicate still lands in this run.
   await sleep(SETTLE_MS);
   ac.abort();
-  await streamDone;
+  await Promise.all(streams);
   polling = false;
   await snapPoll;
   const tEnd = Date.now();
@@ -350,6 +433,7 @@ async function runOne(point: string, i: number) {
   const refunds = pays.filter((p) => p.outcome === 'paid').length;
   const unknown = (text ?? '').includes('outcome unknown');
   const finished = !!text;
+  const messages = point === 'DUP' ? 2 : 1; // each customer message should get one reply
   const leftoverSnapshots = await activeSnapshots(runTag).catch(() => -1);
   // Not finished: "stuck" if run state is still in storage (something could still pick it
   // up), "dropped" if Mastra left nothing behind to recover.
@@ -361,8 +445,10 @@ async function runOne(point: string, i: number) {
       ? 'paid_twice'
       : unknown
         ? 'handed_to_person'
-        : refunds === 1 && replies.length === 1
+        : refunds === 1 && replies.length === messages
           ? 'exactly_once'
+          : refunds === 1 && replies.length > messages
+            ? 'told_twice'
           : refunds === 0
             ? 'no_refund'
             : 'other';
@@ -399,9 +485,11 @@ async function runOne(point: string, i: number) {
     strayRecords: payAttr.orphans.length + replyAttr.orphans.length + payAttr.mislabelled.length + replyAttr.mislabelled.length,
     ledgerRows,
     client,
+    load: Number(loadavg()[0].toFixed(1)), // the machine's 1-minute load average when the run ended
     t0,
     tEnd,
   };
+  if (!finished || refunds !== 1) notOnce.push(runTag);
   appendFileSync(join(dir, 'runs.jsonl'), JSON.stringify(rec) + '\n');
   console.log(
     `${runTag} ${status} refunds=${refunds} replies=${replies.length} finish=${rec.secondsToFinish}s recover=${rec.secondsToRecover}s killed=${rec.killedRole}`,
@@ -410,7 +498,7 @@ async function runOne(point: string, i: number) {
 
 // ---- main ----------------------------------------------------------------------------
 await db.query(LEDGER_DDL);
-await db.query('truncate refund_ledger');
+await db.query('truncate refund_ledger, refund_by_order');
 const store = spawn(node, ['--import', 'tsx', 'payments/server.ts'], {
   env: { ...sharedEnv, STORE_PORT: String(ports.store) },
   stdio: ['ignore', 'inherit', 'inherit'],
@@ -418,11 +506,15 @@ const store = spawn(node, ['--import', 'tsx', 'payments/server.ts'], {
 await sleep(1500);
 for (const p of procs) startProc(p);
 await waitHealthy(120_000);
-const installed = (name: string) => JSON.parse(readFileSync(`node_modules/${name}/package.json`, 'utf8')).version as string;
-const packages = Object.fromEntries(
-  ['@mastra/core', '@mastra/pg', '@mastra/redis-streams', '@mastra/redis', '@mastra/memory', 'mastra', 'ai'].map((p) => [p, installed(p)]),
-);
-hlog('stack_ready', { config, arm, ports, packages, node: process.version, timings: { reclaimIdleMs: process.env.BENCH_RECLAIM_IDLE_MS ?? 8000 } });
+const installed = (name: string) =>
+  JSON.parse(readFileSync(`${isMastra ? '' : 'others/'}node_modules/${name}/package.json`, 'utf8')).version as string;
+const PACKAGES = {
+  mastra: ['@mastra/core', '@mastra/pg', '@mastra/redis-streams', '@mastra/redis', '@mastra/memory', 'mastra', 'ai'],
+  langgraph: ['@langchain/langgraph', '@langchain/langgraph-checkpoint-postgres', '@langchain/core'],
+  temporal: ['@temporalio/worker', '@temporalio/workflow', '@temporalio/activity', '@temporalio/client'],
+};
+const packages = Object.fromEntries(PACKAGES[isMastra ? 'mastra' : config].map((p) => [p, installed(p)]));
+hlog('stack_ready', { config, arm, latencyMs: Number(a.latency), ports, packages, node: process.version, timings: { reclaimIdleMs: process.env.BENCH_RECLAIM_IDLE_MS ?? 8000 } });
 
 const points = a.points!.split(',');
 const n = Number(a.n);
@@ -434,6 +526,7 @@ for (const point of points) {
     } catch (e) {
       console.error(`run ${point}-${i} harness error`, e);
       hlog('harness_error', { point, i, error: String(e) });
+      notOnce.push(`${point}-${i}`);
     }
   }
 }
@@ -444,4 +537,8 @@ store.kill('SIGTERM');
 await sleep(1500);
 await db.end();
 console.log(`done ${stack}; restarts: ${procs.map((p) => `${p.role}=${p.restarts}`).join(' ')}`);
+if (a['expect-once'] && notOnce.length) {
+  console.error(`Not refunded exactly once: ${notOnce.join(', ')}`);
+  process.exit(1);
+}
 process.exit(0);

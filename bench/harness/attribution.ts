@@ -27,7 +27,8 @@ export function attribute<T extends Rec>(recs: T[], runs: RunWindow[], events: E
       continue;
     }
     byRun.get(r.runTag)!.push(rec);
-    if (rec.runTag !== r.runTag) mislabelled.push(rec);
+    // DUP sends the same message in a second thread, named after the first.
+    if (rec.runTag !== r.runTag && rec.runTag !== `${r.runTag}-again`) mislabelled.push(rec);
   }
   return { byRun, orphans, mislabelled };
 }

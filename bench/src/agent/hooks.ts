@@ -9,7 +9,7 @@
 import { appendFileSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-export type KillPoint = 'KM' | 'K1' | 'K2' | 'K3' | 'K4';
+export type KillPoint = 'KM' | 'K1' | 'KP' | 'K2' | 'K3' | 'KR' | 'K4' | 'OLD';
 type Armed = { runTag: string; kill: KillPoint; target: 'self' | 'orchestrator' };
 
 const ctrlDir = process.env.BENCH_CTRL_DIR;
@@ -22,19 +22,23 @@ export function logEvent(ev: string, data: Record<string, unknown> = {}): void {
   appendFileSync(join(ctrlDir, 'events.jsonl'), line + '\n');
 }
 
-/** Claims the armed kill point if it matches. Returns it when this process won the rename. */
-function claim(point: KillPoint): Armed | null {
+function armedFor(point: KillPoint): Armed | null {
   if (!ctrlDir) return null;
-  let armed: Armed;
   try {
-    armed = JSON.parse(readFileSync(join(ctrlDir, 'armed.json'), 'utf8'));
+    const armed: Armed = JSON.parse(readFileSync(join(ctrlDir, 'armed.json'), 'utf8'));
+    return armed.kill === point ? armed : null;
   } catch {
     return null;
   }
-  if (armed.kill !== point) return null;
+}
+
+/** Claims the armed kill point if it matches. Returns it when this process won the rename. */
+function claim(point: KillPoint): Armed | null {
+  const armed = armedFor(point);
+  if (!armed) return null;
   try {
-    const fired = join(ctrlDir, `fired-${armed.runTag}.json`);
-    renameSync(join(ctrlDir, 'armed.json'), fired);
+    const fired = join(ctrlDir!, `fired-${armed.runTag}.json`);
+    renameSync(join(ctrlDir!, 'armed.json'), fired);
     rmSync(fired); // the rename was the claim; the kill itself is logged in events.jsonl
     return armed;
   } catch {
@@ -42,9 +46,10 @@ function claim(point: KillPoint): Armed | null {
   }
 }
 
-export async function killPoint(point: KillPoint, data: Record<string, unknown> = {}): Promise<void> {
+export async function killPoint(point: KillPoint, data: Record<string, unknown> = {}, before?: () => Promise<void>): Promise<void> {
   const armed = claim(point);
   if (!armed) return;
+  await before?.();
   if (armed.target === 'orchestrator') {
     logEvent('kill_requested', { point, runTag: armed.runTag, target: 'orchestrator', ...data });
     await fetch(`${ctrlUrl}/kill-orchestrator?runTag=${encodeURIComponent(armed.runTag)}&point=${point}`, { method: 'POST' }).catch(
@@ -62,4 +67,11 @@ export async function blipPoint(data: Record<string, unknown> = {}): Promise<voi
   if (!armed) return;
   logEvent('blip_requested', { point: 'K4', runTag: armed.runTag, ...data });
   await fetch(`${ctrlUrl}/blip`, { method: 'POST' }).catch(() => undefined);
+}
+
+/** OLD: have the harness keep a copy of the saved state as it is now. After the kill it puts the copy
+ *  back, as a database restored from a backup, or failed over to a replica that was behind, would. */
+export async function savePoint(): Promise<void> {
+  const armed = armedFor('OLD');
+  if (armed) await fetch(`${ctrlUrl}/save-state?runTag=${encodeURIComponent(armed.runTag)}`, { method: 'POST' });
 }

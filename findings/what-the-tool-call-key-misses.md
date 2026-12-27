@@ -1,0 +1,50 @@
+# What a key made from the tool call id misses, and how other tools handle it
+
+Docs and packages read on 2026-12-27. Runs from the same day are in `data/frameworks/`.
+
+The first version of this project ended at "the documented key plus a ledger refunds once". That was true of
+the crashes it ran. The key in question is `refund:<order>:<tool call id>`. It recognises a repeat of the
+same tool call and nothing else. These get past it, and past the ledger, whose rows use the same id:
+
+- **The run restarts from older saved state.** A database restored from a backup, a failover to a
+  replica that was behind, or a workflow reset by hand. The model is asked again and gives its refund a
+  new tool call id, so a new key.
+- **The customer asks twice.** Two messages are two runs with two tool call ids.
+- **The key is older than 24 hours.** Stripe can drop it by then and treats the request as new.
+- **On LangGraph, a crash before the last step is stored**, when the refund answers faster than the save.
+
+A key made from the order covers all four, if the refund code also asks the payment service about the
+order before it pays. That is the `order` guard in `bench/src/agent/refund.ts`.
+
+## What each tool says
+
+| Tool and version | What runs again after a crash | What its docs give you as a key | What that leaves open |
+| --- | --- | --- | --- |
+| Mastra core 1.91.0 (2026-12-18) | Any tool call whose result isn't in the last snapshot | The tool call id plus the payment id | The docs [warn](https://mastra.ai/docs/harness/durable-agents#use-the-tool-call-id-as-an-idempotency-key) that Stripe can remove a key after 24 hours and that a restarted subagent gets new tool call ids. They were already there at 1.89.0, and this project didn't repeat them |
+| LangGraph.js 1.8.2 (2026-12-22) | The step that was running. With the default `async` durability, perhaps the one before it too | None on the checkpointer page | [Durability modes](https://docs.langchain.com/oss/javascript/langgraph/checkpointers#durability-modes): "there is a small risk that LangGraph does not write checkpoints if the process crashes during execution". The page says `sync` can lose recent checkpoints as well. In the runs here it didn't |
+| Temporal TypeScript SDK 1.28.0 (2026-12-09) | An activity whose completion never reached the server | [Workflow run id plus activity id](https://docs.temporal.io/activity-definition#idempotency) | [A reset](https://docs.temporal.io/workflow-execution/event#reset) starts a new execution from a point in the history, so a key with the run id in it changes. That is my reading of the two pages. What I ran is a reset with the tool call id as the key |
+| Inngest 4.28.1 (2026-12-18), docs only, not run | A step whose result wasn't recorded | "[a stable operation key](https://www.inngest.com/docs/guides/handling-idempotency)" of your own | Event ids and function keys stop a duplicate run for 24 hours. They don't cover a step that runs again |
+
+So the lesson holds on current versions of all of them: a crash between the payment and the saved
+result runs the payment again, and only a key the payment service recognises stops it. No tool here
+claims otherwise. The choice of key is where they differ, and where this project was too narrow.
+
+## Stripe's rules, and what the mock does with them
+
+From [Idempotent requests](https://docs.stripe.com/api/idempotent_requests),
+[Low-level errors](https://docs.stripe.com/error-low-level#idempotency) and
+[API v2](https://docs.stripe.com/api-v2-overview#idempotency):
+
+| Rule | The mock payment service |
+| --- | --- |
+| v1 returns the first response for a repeated key | Same |
+| v1 removes keys once they are at least 24 hours old; the request then counts as new. v2 keeps 30 days | Drops them at 24 hours |
+| The same key with other parameters is an error | 400 |
+| The same key while the first request is running is a conflict | 409 |
+| v1 also replays a saved 500 | Not modelled. A 500 from Stripe means "unknown", so ask before paying again |
+| [Refunds can't add up to more than the charge](https://docs.stripe.com/refunds) | Not modelled, on purpose: the mock pays a second full refund |
+
+The last row matters when reading the numbers. Stripe itself would refuse a second **full** refund of one
+charge. A second partial refund within what is left of the charge, a payout or a store credit has no such stop.
+Until 2026-12-27 the mock kept keys forever and ignored changed amounts. No run on 1.89.0 or 1.91.0
+depended on either.

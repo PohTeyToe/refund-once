@@ -126,7 +126,7 @@ for (const r of all.filter((x) => !isExtra(x.stack))) {
   cells.get(key(r))!.push(r);
 }
 
-const POINT_ORDER = ['K0', 'KM', 'K1', 'K2', 'K2W', 'K3', 'K4'];
+const POINT_ORDER = ['K0', 'KM', 'K1', 'KP', 'K2', 'K2W', 'K3', 'KR', 'K4', 'OLD', 'DUP'];
 function summarize(runs: Run[]) {
   runs.sort((a, b) => a.i - b.i);
   const r0 = runs[0];
@@ -148,6 +148,8 @@ function summarize(runs: Run[]) {
     finishedRuns: runs.map((r) => r.finished),
     paidTwice: runs.filter((r) => r.refunds >= 2).length,
     refundedNotTold: runs.filter((r) => !r.finished && r.refunds >= 1 && r.replies === 0).length,
+    refundedOnce: runs.filter((r) => r.finished && r.refunds === 1).length,
+    toldTwice: runs.filter((r) => r.status === 'told_twice').length,
     recoveryMedianSec: median(rec),
     recoveryMaxSec: rec.length ? round1(Math.max(...rec)) : null,
     sameToolCallIdOnReplay: runs.filter((r) => r.refundToolStarts > 1 && r.distinctRefundToolCallIds === 1).length,
@@ -165,6 +167,8 @@ function summarize(runs: Run[]) {
       fewer503: runs.filter((r) => r.proxied503 > 0 && r.proxied503 < 3).length,
       fewer503Finished: runs.filter((r) => r.proxied503 > 0 && r.proxied503 < 3 && r.finished).length,
     },
+    // How busy the machine was, for judging cells whose outcome depends on timing.
+    loadMax: runs.some((r) => r.load != null) ? Math.max(...runs.map((r) => r.load ?? 0)) : null,
     failedStepRequestsMedian: median(runs.map((r) => r.failedStepRequests)),
     failedStepRequestSpanMsMax: Math.max(...runs.map((r) => r.failedStepRequestSpanMs)),
     apiCrash: crashSummary(runs),
@@ -202,13 +206,14 @@ const cellOut = [...cells.values()]
   );
 
 // The release under test, from the versions each stack logged when it came up.
-const packagesOf = [...eventsByStack.values()].map((ev) => ev.find((e) => e.ev === 'stack_ready')?.packages).filter(Boolean);
-const cores = [...new Set(packagesOf.map((p) => p['@mastra/core'] as string))];
+const ready = [...eventsByStack.values()].map((ev) => ev.find((e) => e.ev === 'stack_ready')).filter((e) => e?.packages);
+const packagesOf = ready.map((e) => e!.packages);
+const cores = [...new Set(packagesOf.map((p) => p['@mastra/core'] as string).filter(Boolean))];
 if (cores.length > 1) throw new Error(`these runs mix @mastra/core releases: ${cores.join(', ')}`);
 
 const meta = {
   core: cores[0] ?? null,
-  packages: packagesOf[0] ?? null,
+  packages: Object.assign({}, ...packagesOf),
   generatedAt: new Date().toISOString(),
   ranOn: 'Docker (Postgres 16, Redis 7) and Node on one Linux PC, stacks side by side',
   firstRunAt: new Date(Math.min(...all.map((r) => r.t0))).toISOString(),
