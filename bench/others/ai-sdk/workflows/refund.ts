@@ -17,6 +17,13 @@ import { issueRefund, lookupOrder, sendReply } from '../../../src/agent/refund';
 type Options = { toolCallId: string; context: { threadId: string } };
 const contextSchema = z.object({ threadId: z.string() });
 
+// The third form under "Model Resolution". The provider instance itself doesn't survive being passed to
+// the model step (this.config.url is not a function).
+async function createModel() {
+  'use step';
+  return openai.chat('refund-script'); // OPENAI_BASE_URL points at the bench's scripted model
+}
+
 async function lookup({ orderId }: { orderId: string }, { toolCallId, context }: Options) {
   'use step';
   return lookupOrder(orderId, { toolCallId, ...context });
@@ -36,7 +43,7 @@ async function sendAnswer({ orderId, message }: { orderId: string; message: stri
 export async function refundAgent(message: string, threadId: string) {
   'use workflow';
   const agent = new WorkflowAgent({
-    model: openai.chat('refund-script'), // OPENAI_BASE_URL points at the bench's scripted model
+    model: createModel,
     instructions: 'Look the order up, refund it once in full, reply to the customer, then stop.',
     tools: {
       lookup_order: tool({

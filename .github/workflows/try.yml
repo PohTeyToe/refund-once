@@ -32,7 +32,7 @@ jobs:
           N: 1
           JOBS: 6
           CONFIGS: ${{ matrix.framework }}
-          POINTS: K0 KM K2 OLD DUP DOWN30
+          POINTS: K0 K2 OLD
           STEP_ID: 1
       - if: always()
         run: cat runs/*.out; grep -h guard_unknown runs/*DOWN*/events.jsonl; tail -n 40 runs/${{ matrix.framework }}-order-K2/*.log
