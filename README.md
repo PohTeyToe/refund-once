@@ -1,8 +1,8 @@
 # Refund Once
 
 An AI agent pays a refund, then its process crashes. When it comes back, does the customer get paid
-twice? This project kills a small refund agent on purpose at every step, restarts it, and counts what
-a mock payment service paid out. Built by Abdallah Safi ([github.com/PohTeyToe](https://github.com/PohTeyToe)).
+twice? This project kills a small refund agent on purpose at six points around the payment and the
+reply, restarts it, and counts what a mock payment service paid out. Built by Abdallah Safi ([github.com/PohTeyToe](https://github.com/PohTeyToe)).
 
 What it shows:
 
@@ -10,7 +10,8 @@ What it shows:
   LangGraph.js 1.8.2 and the Temporal TypeScript SDK 1.28.0 all did it, 60 of 60 runs.
 - **A key made from the model's tool call id stops that, but not everything.** It still refunds twice when the run
   restarts from older saved state, when the customer asks twice, and when the key has expired.
-- **A key made from the order, plus asking the payment service first, held in every case here.**
+- **A key made from the order, plus asking the payment service first, never paid twice in any case tested here.**
+  When the payment service stayed down it paid nothing and left the order for a person.
 - **Mastra 1.89.0 lost the run instead** when the API of a split setup died: 120 of 120, 80 of them after the
   refund. Fixed upstream in 1.90.0; on 1.91.0 all 120 finished.
 
@@ -26,7 +27,7 @@ git clone https://github.com/PohTeyToe/refund-once
 cd refund-once/bench
 npm install
 docker compose up -d --wait postgres
-npx tsx harness/cases.ts             # kills real processes, prints refunds per guard, about a minute
+npx tsx harness/cases.ts             # kills real processes, prints refunds per guard, under a minute
 ```
 
 ## What stops the second refund, and what doesn't
@@ -54,18 +55,31 @@ The refund code alone, 20 orders per cell, in real processes against Postgres:
 | The payment service is slow: the worker dies waiting, and the retry comes before the first request is paid | **20/20 twice** | 20/20 once | 20/20 once | 20/20 once |
 | The same tool call comes back with another amount | **20/20 twice** | 20/20 once | 20/20 once | 20/20 once |
 | The worker dies after the payment and the retry comes 25 hours later, when the key has expired | **20/20 twice** | **20/20 twice** | **20/20 twice** | 20/20 once |
-| The worker dies after the payment; the next worker's clock is a day ahead and the service's an hour behind | **20/20 twice** | 20/20 once | 20/20 once | 20/20 once |
+| The payment service pays, but its answer gets lost and the tool call is run again | **20/20 twice** | 20/20 once | 20/20 once | 20/20 once |
+| The payment service is down for 3 seconds | 20/20 once | 20/20 once | 20/20 once | 20/20 once |
+| The payment service stays down | 20/20 not paid | 20/20 not paid | 20/20 not paid | 20/20 not paid, left for a person |
+| The database fails between the payment and the ledger update | 20/20 once | 20/20 once | 20/20 once | 20/20 once |
 
 - "Once" counts payments. With a key from the tool call id, the repeat got an error in the first two rows, because the first
-  request was still running, and the agent has to handle that. The order key waits and returns the refund. With another
-  amount, the order key hands over to a person.
+  request was still running, and the agent has to handle that. The order key waits and returns the refund.
+- Where the payment service or the database fails, a tool call that ended in an error is run once more, as a framework
+  would.
+- With another amount, the tool call key got an error, its ledger returned the first refund without a word about the
+  change, and the order key left the order for a person.
+- All frameworks ran the same four guards, not the ones they suggest themselves. Temporal's own answer to a repeated
+  request is a workflow id made from the order, which isn't tested here.
+- To restart from older state, Mastra and LangGraph get a copy of Postgres back, the ledgers included. Temporal's workflow
+  is reset instead, and its ledgers stay as they were.
 - **Key from the tool call id** is the advice in Mastra's docs. **Plus a ledger** adds a Postgres row per tool call, the
   guard published here first. **Key from the order** has one ledger row and one key per order, and asks the
-  payment service about the order before it pays (`refundOrder` in `bench/src/agent/refund.ts`). If the amounts differ
-  or the service can't say, it pays nothing and hands over to a person.
-- The order key fits a store that refunds an order in full, once. With partial refunds the key has to name the
-  return as well.
-- Only the refund is guarded. When the process died right after the reply, the customer got the reply twice in 240 of 240
+  payment service about the order before it pays (`refundOrder` in `bench/src/agent/refund.ts`). It waits out an outage of
+  up to 14 seconds. If the service still can't say, or the amounts differ, it pays nothing more, notes why in the order's
+  ledger row and tells the agent that a person will check.
+- **It shows a principle, not a drop-in.** The key has to come from the thing being paid for, not from the agent's run.
+  Here that is the order, because this store refunds an order in full, once. With partial refunds it is the return, and
+  something before the agent has to create that return exactly once. The lookup only helps if the payment service shows a
+  refund as soon as it is made: a search that lags behind doesn't. A refund that failed later would have to count as none.
+- Only the refund is guarded, not the reply. When the process died right after the reply, the customer got the reply twice in 240 of 240
   runs, on every guard.
 - **LangGraph saves in the background by default.** With a model and a payment service that answer at once, the
   crash beat the save in half the runs: the model was asked again, gave a new tool call id, and the tool call key paid twice in
@@ -157,14 +171,14 @@ The same harness and counts on core 1.91.0 and redis-streams 0.11.1, 20 runs per
 | Split, a worker dies right after the payment | **20/20 refunded twice** | **20/20 refunded twice** | 20/20 refunded once |
 | One process, dies right after the payment (K2) | **20/20 refunded twice** | **20/20 refunded twice** | 20/20 refunded once |
 
-- **The API crash no longer loses the run.** 120 of 120 finished.
+- **An API crash no longer loses the run**, if the API is back within about 15 seconds. 120 of 120 finished.
 - **So the refund can now be paid twice.** A lost run couldn't pay again. A run that comes back repeats any
   tool whose result wasn't saved, as the docs say. In these cases the key and ledger kept it to one. They don't
   in others: see the tables above.
 - **KM, new here: the process dies before the model's answer is saved.** No tool has run, so nothing is
   paid. The model is asked again and gives the refund a new tool call id (80 of 80 runs), and 80 of 80
   refunded once.
-- Not tested: an API that stays down longer than the five attempts cover (about 15 s).
+- Not tested: an API that stays down longer than that, which is what the five attempts cover.
 
 Both sets were repeated from the published code on GitHub's machines on 2026-12-27. Every cell came out the same except K4 on
 1.89.0, described above: `data/rerun-2026-12-27.json`.
@@ -255,17 +269,10 @@ on each push. What it takes to add a framework is at the top of `bench/others/st
   Its idempotency keys follow Stripe's rules: forgotten after 24 hours, refused with another amount, 409 while the first request runs. The model is scripted
   (`MockLanguageModelV2`), which takes provider variability out of the numbers.
 
-## Cut from the brief, and why
+## Not tested
 
-- **Real-model runs (about 10 through Mastra's model router with Gemini).** Not done; every number
-  uses the scripted model. The only model key available answered HTTP 402 (prepaid credits used up),
-  and no new paid account was opened.
-- **Postgres or Redis restarted mid-run (stretch).** Not run; the main set took the time.
-- **A core branch for #25780 (stretch).** Not built. The page maps the userland guard onto the
-  proposed policy instead.
-- **Kill points as written for the split config.** The brief assumed the worker runs the tool. In
-  the documented split setup (`MASTRA_STEP_EXECUTION_URL`) the API runs every agent step, so K1 to K3
-  kill the API, and an extra point, "K2, worker", kills the worker that sent the step during the K2
-  window. Both are reported.
-- **Default timings.** `reclaimIdleMs` 8 s (default 60 s), `reclaimIntervalMs` 1 s, worker
-  `leaseRenewIntervalMs` 2 s, so a run recovers in seconds. Listed on the page.
+- A real model. Every number uses the scripted one.
+- Postgres or Redis restarting in the middle of a run.
+- A payment service that answers wrongly, or shows its refunds late.
+- Mastra's default timings. `reclaimIdleMs` is 8 s here (default 60 s), `reclaimIntervalMs` 1 s and the worker's
+  `leaseRenewIntervalMs` 2 s, so that a run recovers in seconds.

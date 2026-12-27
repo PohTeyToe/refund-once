@@ -40,7 +40,8 @@ export function Guards() {
   const all = [...Object.entries(CRASHES).map(([id, what]) => ({ id, what })), ...cases.cases].map((r) => ({ ...r, counts: counts(r.id) }));
   // A failure that refunds once even without a key says nothing about the guards, so it gets a line, not a row.
   const rows = all.filter((r) => r.counts.some((c) => c.twice));
-  const harmless = all.filter((r) => !r.counts.some((c) => c.twice));
+  const harmless = all.filter((r) => CRASHES[r.id] && !r.counts.some((c) => c.twice));
+  const [down, gone] = ['service-down', 'service-stays-down'].map((id) => cases.cases.find((c) => c.id === id)!);
   return (
     <>
       <p className="lede prose">
@@ -85,7 +86,7 @@ export function Guards() {
         agent has to handle.
       </p>
       <p className="prose">
-        <strong>Where no guard was needed.</strong> With or without a key, every run refunded once when the process died at these points:{' '}
+        <strong>Where no refund guard was needed.</strong> With or without a key, every run refunded once when the process died at these points:{' '}
         {harmless.map((r) => r.what.replace(/^Dies /, '')).join('; ')}. {harmless[0].counts[0].runs} runs per point and guard.
       </p>
       <p className="prose">
@@ -96,11 +97,17 @@ export function Guards() {
       <p className="prose">
         <strong>What the order key does.</strong> The ledger row and the key belong to the order, so a new tool call finds the first one. Before
         paying, it asks the payment service whether this order already has a refund, which still works when the key has expired or the database
-        lost its row. If the amounts differ or the service can't say, it pays nothing and hands over to a person.
+        lost its row. If the amounts differ, it pays nothing more and leaves the order for a person.
       </p>
       <p className="prose">
-        <strong>What it costs.</strong> This store refunds an order in full, once. With partial refunds the key has to name the return as well, or
-        it would block the second one. And only the refund is guarded: when the process died right after the reply, the customer got it twice in{' '}
+        <strong>When the payment service is down.</strong> The order key waits up to 14 seconds and keeps asking. After {down.what.match(/\d+ seconds/)![0]} without the
+        service, {down.arms.order.once} of {down.arms.order.orders} orders were refunded once. When it stayed down, nothing was paid and {gone.arms.order.forAPerson} of{' '}
+        {gone.arms.order.orders} were on the list for a person. With the other guards the tool call just fails, and what happens next is up to the agent.
+      </p>
+      <p className="prose">
+        <strong>What it costs.</strong> This store refunds an order in full, once. With partial refunds the key has to come from the return
+        instead, something before the agent has to create that return exactly once, and the payment service has to show a refund as soon as it
+        is made. And only the refund is guarded: when the process died right after the reply, the customer got it twice in{' '}
         {sum(kr, 'toldTwice')} of {sum(kr, 'runs')} runs.
       </p>
       <p className="prose">

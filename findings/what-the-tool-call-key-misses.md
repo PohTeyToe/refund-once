@@ -16,6 +16,20 @@ same tool call and nothing else. These get past it, and past the ledger, whose r
 A key made from the order covers all four, if the refund code also asks the payment service about the
 order before it pays. That is the `order` guard in `bench/src/agent/refund.ts`.
 
+The first version of that guard had its own hole. When the payment service answered with an error it told the
+agent that a person must check, and told no person. With the service down for 3 seconds, 20 of 20 refunds were never
+paid, while a plain retry would have paid each once. It now waits, asks again, and marks the order in its ledger if it has to
+give up. `bench/harness/cases.ts` runs that case and three more like it.
+
+What it needs from the outside:
+
+- **A key from the thing being paid for.** Here one order has one refund. With partial refunds, payouts or credits the key
+  has to come from a return or claim, and that record has to be created once. If the agent creates it, a repeat creates
+  a second one and the problem is back.
+- **A payment service that shows a refund as soon as it is made.** A search that lags behind would miss it, and only the key would
+  be left, for as long as the service keeps it.
+- **Someone who reads the list.** A row marked for a person is a refund the customer is waiting for.
+
 ## Earlier work
 
 Sajjad Khan measured crash and resume behaviour across five agent frameworks in

@@ -16,6 +16,9 @@ const dir = process.env.BENCH_CTRL_DIR!;
 let slowMs = Number(process.env.BENCH_LATENCY_MS ?? 0);
 // How wrong the service's clock is. Only harness/cases.ts moves it.
 let clockOffsetMs = 0;
+// What is wrong with the service: 'down' refuses every request with a 503, 'mute' does what it is asked
+// and drops the connection instead of answering. Only harness/cases.ts sets it.
+let fault: 'down' | 'mute' | null = null;
 const store = createStore(() => Date.now() + clockOffsetMs);
 let activeRunTag = 'none';
 
@@ -47,6 +50,11 @@ createServer(async (req, res) => {
       slowMs = (await body(req)).ms;
       return send(200, { slowMs });
     }
+    if (req.method === 'POST' && url.pathname === '/_bench/fault') {
+      fault = (await body(req)).fault;
+      return send(200, { fault });
+    }
+    if (fault === 'down' && url.pathname === '/refunds') return send(503, { error: 'down' });
     if (req.method === 'GET' && url.pathname.startsWith('/orders/')) {
       return send(200, { order: store.getOrder(url.pathname.split('/')[2]) });
     }
@@ -58,7 +66,7 @@ createServer(async (req, res) => {
       try {
         const { answer, record } = await store.refundSlowly(request, Number(req.headers['x-bench-slow'] ?? slowMs));
         log('payments.jsonl', { ...record, activeRunTag });
-        return send(200, answer);
+        return fault === 'mute' ? req.socket.destroy() : send(200, answer);
       } catch (e) {
         if (!(e instanceof KeyError)) throw e;
         log('payments.jsonl', { t: Date.now(), refundId: null, ...request, outcome: 'refused', status: e.status, activeRunTag });
