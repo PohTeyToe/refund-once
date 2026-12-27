@@ -3,12 +3,14 @@
 //
 //   docker compose up -d --wait postgres
 //   npx tsx harness/cases.ts [--n 20] [--out runs/cases.json] [--check ../data/frameworks/cases.json]
+//   npx tsx harness/cases.ts --python others/crewai/.venv/bin/python     # the Python port instead
 //
 // --check exits 1 when a case ends differently from the published file.
-import { fork, spawn, type ChildProcess } from 'node:child_process';
+import { fork, spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { cpus, loadavg, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { createInterface } from 'node:readline';
 import { parseArgs } from 'node:util';
 import pg from 'pg';
 import { LEDGER_DDL } from '../src/agent/ledger';
@@ -21,6 +23,7 @@ const { values: a } = parseArgs({
     port: { type: 'string', default: '7301' },
     out: { type: 'string', default: 'runs/cases.json' },
     check: { type: 'string' },
+    python: { type: 'string' },
   },
 });
 const ARMS: Arm[] = ['unguarded', 'key', 'guarded', 'order'];
@@ -43,7 +46,15 @@ class Worker {
   private waiting = new Map<number, (a: Answer) => void>();
   private n = 0;
   private constructor(arm: Arm, clockOffsetMs: number) {
-    this.child = fork('harness/caller.ts', { execArgv: ['--import', 'tsx'], env: { ...env, BENCH_ARM: arm, CLOCK_OFFSET_MS: String(clockOffsetMs) } });
+    const callerEnv = { ...env, BENCH_ARM: arm, CLOCK_OFFSET_MS: String(clockOffsetMs) };
+    this.child = a.python
+      ? spawn(a.python, ['others/python/caller.py'], { env: callerEnv, stdio: ['pipe', 'pipe', 'inherit'] })
+      : fork('harness/caller.ts', { execArgv: ['--import', 'tsx'], env: callerEnv });
+    if (a.python) createInterface(this.child.stdout!).on('line', (l) => this.child.emit('message', JSON.parse(l)));
+  }
+  private send(message: object) {
+    if (a.python) this.child.stdin!.write(JSON.stringify(message) + '\n');
+    else this.child.send(message);
   }
   static async start(arm: Arm, clockOffsetMs = 0) {
     const w = new Worker(arm, clockOffsetMs);
@@ -53,7 +64,7 @@ class Worker {
   }
   refund(orderId: string, amountCents: number, toolCallId: string) {
     const n = this.n++;
-    this.child.send({ n, orderId, amountCents, toolCallId });
+    this.send({ n, orderId, amountCents, toolCallId });
     return new Promise<Answer>((r) => this.waiting.set(n, r));
   }
   async kill() {
@@ -164,7 +175,7 @@ store.kill();
 rmSync(dir, { recursive: true, force: true });
 
 mkdirSync(dirname(a.out!), { recursive: true });
-writeFileSync(a.out!, JSON.stringify({ ranOn: new Date().toISOString().slice(0, 10), node: process.version, machine: `${process.env.GITHUB_ACTIONS ? 'GitHub Actions, ' : ''}${cpus()[0].model.trim()}, ${cpus().length} threads`, cases }, null, 2) + '\n');
+writeFileSync(a.out!, JSON.stringify({ ranOn: new Date().toISOString().slice(0, 10), node: process.version, ...(a.python ? { python: spawnSync(a.python, ['-V'], { encoding: 'utf8' }).stdout.trim() } : {}), machine: `${process.env.GITHUB_ACTIONS ? 'GitHub Actions, ' : ''}${cpus()[0].model.trim()}, ${cpus().length} threads`, cases }, null, 2) + '\n');
 if (a.check) {
   // The run size may differ, so compare what every order in a cell did.
   const ending = (file: string) =>

@@ -5,6 +5,8 @@
 //   target "self":         log the kill and SIGKILL this process (the one running the step).
 //   target "orchestrator": ask the harness to SIGKILL the worker whose step request this
 //                          process is serving, wait until it is dead, then carry on.
+// The model server (harness/model-server.ts) always asks: the worker is another process, and with it
+// gone there is no one left to answer.
 // With BENCH_CTRL_DIR unset (the Vercel deploy, the real-model runs) every hook is a no-op.
 import { appendFileSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -50,11 +52,12 @@ export async function killPoint(point: KillPoint, data: Record<string, unknown> 
   const armed = claim(point);
   if (!armed) return;
   await before?.();
-  if (armed.target === 'orchestrator') {
+  if (armed.target === 'orchestrator' || role === 'model') {
     logEvent('kill_requested', { point, runTag: armed.runTag, target: 'orchestrator', ...data });
     await fetch(`${ctrlUrl}/kill-orchestrator?runTag=${encodeURIComponent(armed.runTag)}&point=${point}`, { method: 'POST' }).catch(
       () => undefined,
     );
+    if (role === 'model') throw new Error('the worker that asked is dead');
     return;
   }
   logEvent('kill', { point, runTag: armed.runTag, target: 'self', ...data });

@@ -1,0 +1,18 @@
+{
+  "name": "refund-once-ai-sdk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nitro build"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "4.0.145",
+    "@ai-sdk/workflow": "2.0.143",
+    "@workflow/world-postgres": "5.9.0",
+    "ai": "7.1.21",
+    "nitro": "3.0.26122300",
+    "pg": "8.23.1",
+    "workflow": "5.13.2",
+    "zod": "4.1.13"
+  }
+}
