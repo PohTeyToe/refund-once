@@ -48,7 +48,8 @@ function Headline() {
           <div className="h-value red">
             {k4Lost}/{k4Runs} runs lost
           </div>
-          <div className="h-note">Already reported when I found it: {issueLink('33137')}. The same three attempts with no delay between them.</div>
+          <div className="h-note">Already reported when I found it: {issueLink('33137')}. The same three attempts with no delay between them. 40 of 40 when repeated on
+            other machines.</div>
         </div>
         <div>
           <div className="h-label">Documented replay at K2, with no idempotency key on purpose.</div>
@@ -83,7 +84,8 @@ function K4Counts() {
     <>
       {' '}
       Across both arms: all three attempts got a 503 in {all3} runs and {all3Dropped} of those failed; fewer did in{' '}
-      {fewer} runs and {fewerOk} of those finished.
+      {fewer} runs and {fewerOk} of those finished. How often all three land depends on the machine: repeated on GitHub's machines on
+      2026-12-27, all 40 runs did, and all 40 were lost.
     </>
   );
 }

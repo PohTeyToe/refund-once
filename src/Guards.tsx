@@ -74,7 +74,8 @@ export function Guards() {
       </table>
       <p className="small muted prose">
         The first {Object.keys(CRASHES).length} rows are whole agent runs, {cellsOf('K2', 'key')[0].runs} per framework. The rest run the refund code alone, in real
-        processes against Postgres and the mock payment service. The model and the payment service each took 250 ms to answer in the agent runs.
+        processes against Postgres and the mock payment service. “Once” counts payments: when two requests overlapped, the tool call key paid once but the second
+        request got an error the agent has to handle. The model and the payment service each took 250 ms to answer in the agent runs.
       </p>
       <p className="prose">
         <strong>Earlier work.</strong> Sajjad Khan's <Ext href="https://arxiv.org/abs/2608.03836">Resume Means Resume</Ext> (August 2026)

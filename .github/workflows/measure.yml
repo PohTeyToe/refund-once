@@ -8,9 +8,6 @@ on:
       n:
         description: Runs per cell and framework
         default: '20'
-  push:
-    branches: [key-by-order]
-    paths: [.github/workflows/measure.yml]
 permissions:
   contents: read
 concurrency:
