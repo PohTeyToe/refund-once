@@ -22,16 +22,16 @@ jobs:
   crash:
     name: ${{ matrix.framework }}, ${{ matrix.point }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 14
       matrix:
-        framework: [single, langgraph, temporal]
-        point: [K0 KM, K1, KP, K2, K3, KR, OLD, DUP]
+        framework: [single, langgraph, temporal, crewai, pydantic-ai, openai-agents, ai-sdk]
+        point: [K0 KM, K1, KP, K2, K3, KR, OLD, DUP, DOWN8 DOWN30]
         include:
-          - framework: langgraph
-            point: instant
+          - { framework: langgraph, point: instant }
+          - { framework: ai-sdk, point: step id }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,15 +41,17 @@ jobs:
           cache-dependency-path: bench/**/package-lock.json
       - run: cp releases/1.91.0/package*.json .
       - run: npm ci
-      - run: npm ci --prefix others
-      - if: matrix.framework == 'single'
-        run: npm run build
+      - run: pipx install uv
+      - run: bash others/setup.sh ${{ matrix.framework }}
       - run: lscpu | grep -E 'Model name|^CPU\(s\)'; free -h; node --version; docker --version; uptime
       - run: bash scripts/run-frameworks.sh
         env:
-          CONFIGS: ${{ matrix.point != 'instant' && matrix.framework || '' }}
+          CONFIGS: ${{ !contains(fromJSON('["instant", "step id"]'), matrix.point) && matrix.framework || '' }}
           POINTS: ${{ matrix.point }}
           INSTANT: ${{ matrix.point == 'instant' && '1' || '' }}
+          STEP_ID: ${{ matrix.point == 'step id' && '1' || '' }}
+          # A dead worker costs the AI SDK about 45 s of waiting, so its runs overlap more.
+          JOBS: ${{ matrix.framework == 'ai-sdk' && '4' || '2' }}
       - if: always()
         run: cat runs/*.out; uptime
       - if: always()
@@ -72,6 +74,13 @@ jobs:
         with:
           name: cases
           path: bench/runs/cases.json
+      # The Python port of the refund code has to end every case the same way.
+      - run: pipx install uv && bash others/setup.sh pydantic-ai
+      - run: npx tsx harness/cases.ts --n "$N" --python others/pydantic-ai/.venv/bin/python --out runs/cases-python.json --check runs/cases.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cases-python
+          path: bench/runs/cases-python.json
   tables:
     needs: [crash, cases]
     runs-on: ubuntu-latest

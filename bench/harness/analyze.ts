@@ -150,6 +150,8 @@ function summarize(runs: Run[]) {
     refundedNotTold: runs.filter((r) => !r.finished && r.refunds >= 1 && r.replies === 0).length,
     refundedOnce: runs.filter((r) => r.finished && r.refunds === 1).length,
     toldTwice: runs.filter((r) => r.status === 'told_twice').length,
+    neverRefunded: runs.filter((r) => r.refunds === 0).length,
+    forAPerson: runs.filter((r) => r.forAPerson).length,
     recoveryMedianSec: median(rec),
     recoveryMaxSec: rec.length ? round1(Math.max(...rec)) : null,
     sameToolCallIdOnReplay: runs.filter((r) => r.refundToolStarts > 1 && r.distinctRefundToolCallIds === 1).length,

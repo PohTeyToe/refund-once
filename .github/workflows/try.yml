@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        framework: [crewai, pydantic-ai, openai-agents, ai-sdk]
+        framework: [ai-sdk]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,7 +32,8 @@ jobs:
           N: 1
           JOBS: 6
           CONFIGS: ${{ matrix.framework }}
-          POINTS: K0 KM K1 KP K2 K3 KR OLD DUP DOWN8 DOWN30
+          POINTS: K0 KM K2 OLD DUP DOWN30
+          STEP_ID: 1
       - if: always()
         run: cat runs/*.out; grep -h guard_unknown runs/*DOWN*/events.jsonl; tail -n 40 runs/${{ matrix.framework }}-order-K2/*.log
       - if: always()
@@ -57,11 +58,3 @@ jobs:
         with:
           name: cases-python
           path: bench/runs
-  flow:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - run: pipx install uv
-      - run: bash others/setup.sh crewai
-      - run: others/crewai/.venv/bin/python others/crewai/flow_check.py 20

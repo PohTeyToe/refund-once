@@ -39,9 +39,12 @@ start() {
 }
 for config in $CONFIGS; do
   for point in $POINTS; do
+    if [[ "$point" == DOWN* ]]; then
+      # What each framework does with the order guard's 14 seconds of waiting. Not in the table.
+      start "$config" order "$point" "variant-$point" 250
+      continue
+    fi
     for arm in unguarded key guarded order; do
-      # DOWN8, DOWN30: what each framework does with the order guard's 14 seconds of waiting.
-      [[ "$point" == DOWN* && "$arm" != order ]] && continue
       # A CrewAI tool never learns its tool call id, so the two guards that need it can't be built.
       [ "$config" = crewai ] && { [ "$arm" = key ] || [ "$arm" = guarded ]; } && continue
       start "$config" "$arm" "$point" "$point" 250

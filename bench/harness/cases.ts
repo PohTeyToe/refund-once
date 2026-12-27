@@ -128,7 +128,7 @@ const CASES: { id: string; what: string; run: (b: Bench, orders: Order[]) => Pro
     what: 'Two workers run the same tool call at the same moment',
     async run(b, orders) {
       const [x, y] = await Promise.all([b.worker(), b.worker()]);
-      await b.set('slow', 300);
+      await b.set('slow', 1000);
       const both = await Promise.all(orders.map((o) => Promise.all([x.refund(o), y.refund(o)])));
       await b.set('slow', 0);
       await Promise.all([x.kill(), y.kill()]);

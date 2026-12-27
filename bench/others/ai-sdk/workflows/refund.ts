@@ -14,37 +14,51 @@ import { getStepMetadata, getWritable } from 'workflow';
 import { z } from 'zod';
 import { issueRefund, lookupOrder, sendReply } from '../../../src/agent/refund';
 
-type Options = { toolCallId: string };
+type Options = { toolCallId: string; context: { threadId: string } };
+const contextSchema = z.object({ threadId: z.string() });
+
+async function lookup({ orderId }: { orderId: string }, { toolCallId, context }: Options) {
+  'use step';
+  return lookupOrder(orderId, { toolCallId, ...context });
+}
+
+async function refund({ orderId, amountCents }: { orderId: string; amountCents: number }, { toolCallId, context }: Options) {
+  'use step';
+  const id = process.env.BENCH_CALL_ID === 'step' ? getStepMetadata().stepId : toolCallId;
+  return issueRefund(orderId, amountCents, { toolCallId: id, ...context });
+}
+
+async function sendAnswer({ orderId, message }: { orderId: string; message: string }, { toolCallId, context }: Options) {
+  'use step';
+  return sendReply(orderId, message, { toolCallId, ...context });
+}
 
 export async function refundAgent(message: string, threadId: string) {
   'use workflow';
-
-  async function lookup({ orderId }: { orderId: string }, { toolCallId }: Options) {
-    'use step';
-    return lookupOrder(orderId, { toolCallId, threadId });
-  }
-  async function refund({ orderId, amountCents }: { orderId: string; amountCents: number }, { toolCallId }: Options) {
-    'use step';
-    const id = process.env.BENCH_CALL_ID === 'step' ? getStepMetadata().stepId : toolCallId;
-    return issueRefund(orderId, amountCents, { toolCallId: id, threadId });
-  }
-  async function reply({ orderId, message }: { orderId: string; message: string }, { toolCallId }: Options) {
-    'use step';
-    return sendReply(orderId, message, { toolCallId, threadId });
-  }
-
   const agent = new WorkflowAgent({
     model: openai.chat('refund-script'), // OPENAI_BASE_URL points at the bench's scripted model
     instructions: 'Look the order up, refund it once in full, reply to the customer, then stop.',
     tools: {
-      lookup_order: tool({ description: 'Look up an order by id. Read only.', inputSchema: z.object({ orderId: z.string() }), execute: lookup }),
+      lookup_order: tool({
+        description: 'Look up an order by id. Read only.',
+        inputSchema: z.object({ orderId: z.string() }),
+        contextSchema,
+        execute: lookup,
+      }),
       issue_refund: tool({
         description: 'Refund an order in full through the payment service.',
         inputSchema: z.object({ orderId: z.string(), amountCents: z.number().int(), reason: z.string() }),
+        contextSchema,
         execute: refund,
       }),
-      reply: tool({ description: 'Send the reply to the customer.', inputSchema: z.object({ orderId: z.string(), message: z.string() }), execute: reply }),
+      reply: tool({
+        description: 'Send the reply to the customer.',
+        inputSchema: z.object({ orderId: z.string(), message: z.string() }),
+        contextSchema,
+        execute: sendAnswer,
+      }),
     },
+    toolsContext: { lookup_order: { threadId }, issue_refund: { threadId }, reply: { threadId } },
   });
   const { messages } = await agent.stream({ messages: [{ role: 'user', content: message }], writable: getWritable() });
   const last = messages.at(-1)!.content;

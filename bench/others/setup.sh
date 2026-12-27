@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Installs one framework from its lock file. Run in bench/: bash others/setup.sh crewai
+# Installs one framework from its lock file. Run in bench/ after `npm install`: bash others/setup.sh crewai
 set -eu
 case "$1" in
-  single) ;;
+  single) npm run build ;;
   langgraph | temporal) npm ci --prefix others ;;
   ai-sdk) npm ci --prefix others/ai-sdk && npm run build --prefix others/ai-sdk ;;
   *)
