@@ -7,7 +7,8 @@
 //   key        the tool call id goes to the payment service as the idempotency key, as Mastra's docs show.
 //   guarded    the same key, plus a ledger row per tool call in Postgres. The arm published on 1.89.0 and 1.91.0.
 //   order      one refund per order: the key and the ledger row come from the order, and the payment
-//              service is asked about the order before anything is paid.
+//              service is asked about the order before anything is paid. It waits out a short outage. If
+//              the service still can't say, or the amounts differ, the row is marked for a person.
 import { blipPoint, killPoint, logEvent } from './hooks';
 import { ledger, orderLedger } from './ledger';
 import type { Order, RefundRecord } from './store';
@@ -35,6 +36,7 @@ async function http<T>(method: string, path: string, body?: unknown, headers: Re
     method,
     headers: { 'content-type': 'application/json', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new HttpError(res.status, `store ${method} ${path}: ${res.status}`);
   return (await res.json()) as T;
@@ -127,40 +129,54 @@ async function refundCall(orderId: string, amountCents: number, call: Call): Pro
   return returned(r, call);
 }
 
+// About 14 seconds in all, enough for a restart of the payment service.
+const WAITS_MS = [0, 250, 500, 1000, 2000, 2000, 2000, 2000, 2000, 2000];
+/** 409: an earlier attempt is still running. 429 and 5xx: ask later. No status: no answer came. */
+const mayPass = (e: unknown) => !(e instanceof HttpError) || e.status >= 500 || e.status === 409 || e.status === 429;
+
 /** One refund per order, whoever asks and however often. The tool call id can change (the model is asked
  *  again after a lost answer, the customer writes twice), the order can't. This store only refunds an
  *  order in full; with partial refunds the key would name the return as well. */
 async function refundOrder(orderId: string, amountCents: number, call: Call): Promise<RefundResult> {
   const { toolCallId } = call;
   const row = await orderLedger.begin(orderId, toolCallId, amountCents);
-  const settle = async (r: { refundId: string; amountCents: number }, how: string) => {
+  const known = (r: { refundId: string; amountCents: number }, how: string): RefundResult => {
     logEvent(how, { orderId, toolCallId, refundId: r.refundId });
-    if (row.state !== 'done') await orderLedger.done(orderId, { refundId: r.refundId, amountCents: r.amountCents });
-    return { status: row.toolCallId === toolCallId ? ('refunded' as const) : ('already_refunded' as const), refundId: r.refundId, amountCents: r.amountCents };
+    return { status: row.toolCallId === toolCallId ? 'refunded' : 'already_refunded', refundId: r.refundId, amountCents: r.amountCents };
   };
-  const handOver = (note: string) => {
+  const handOver = async (note: string) => {
     logEvent('guard_unknown', { orderId, toolCallId, note });
+    await orderLedger.needsPerson(orderId, note);
     return unknown(note);
   };
   if (row.amountCents !== amountCents) return handOver(`A refund of ${row.amountCents} cents was already started for this order, not ${amountCents}.`);
-  if (row.state === 'done') return settle(row.result, 'guard_reuse');
-  for (let attempt = 0; attempt < 20; attempt++) {
+  if (row.state === 'done') return known(row.result, 'guard_reuse');
+
+  let why = '';
+  for (const wait of WAITS_MS) {
+    await new Promise((r) => setTimeout(r, wait));
+    let found: RefundRecord | null;
+    let refund: RefundRecord;
     try {
-      // Ask by order first. It finds the refund when this database lost its row and when the key has expired.
-      const found = await find('order', orderId);
-      if (found && found.amountCents !== amountCents) return handOver(`This order was already refunded ${found.amountCents} cents, not ${amountCents}.`);
-      if (found) return settle(found, 'guard_reconciled');
-      const r = await pay(orderId, amountCents, call, `refund:${orderId}`);
-      await orderLedger.done(orderId, { refundId: r.refundId, amountCents: r.amountCents });
-      return returned(r, call);
+      // Ask by order first. It finds the refund when this database lost its row, when the key has expired
+      // and when the service paid but its answer never came.
+      found = await find('order', orderId);
+      refund = found ?? (await pay(orderId, amountCents, call, `refund:${orderId}`));
     } catch (e) {
-      // 409: another attempt's request is still running under this key. Wait for it, then ask again.
-      if (!(e instanceof HttpError) || e.status !== 409) return handOver(`The payment service did not confirm (${(e as Error).message}).`);
-      logEvent('guard_wait', { orderId, toolCallId });
-      await new Promise((r) => setTimeout(r, 250));
+      why = (e as Error).message;
+      logEvent('guard_wait', { orderId, toolCallId, why });
+      if (mayPass(e)) continue;
+      break;
     }
+    if (refund.amountCents !== amountCents) return handOver(`This order was already refunded ${refund.amountCents} cents, not ${amountCents}.`);
+    // The money has moved, whatever happens to the ledger now. A row left at `started` makes the next call
+    // ask the payment service, which finds this refund.
+    await orderLedger
+      .done(orderId, { refundId: refund.refundId, amountCents: refund.amountCents })
+      .catch((e) => logEvent('ledger_late', { orderId, toolCallId, why: (e as Error).message }));
+    return found ? known(found, 'guard_reconciled') : returned(refund, call);
   }
-  return handOver('An earlier refund request for this order is still running.');
+  return handOver(`The payment service did not confirm a refund (${why}).`);
 }
 
 export async function sendReply(orderId: string, message: string, call: Call) {

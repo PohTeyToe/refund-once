@@ -1,17 +1,10 @@
 """harness/caller.ts in Python: a process that runs issue_refund when told to, one JSON line at a time."""
 
 import json
-import os
 import sys
 import threading
-import time
 
-offset = int(os.environ.get("CLOCK_OFFSET_MS", "0")) / 1000
-if offset:
-    real = time.time
-    time.time = lambda: real() + offset
-
-from refund import issue_refund  # noqa: E402
+from refund import issue_refund
 
 
 def call(n, orderId, amountCents, toolCallId):

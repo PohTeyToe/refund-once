@@ -207,8 +207,8 @@ function Ship() {
   return (
     <>
       <p className="prose">
-        <strong>For a refund I'd ship the order key</strong>, from <a href="#guards">the first section</a>: it held in every case there, and the
-        guard described here didn't. What follows is the guard the Mastra runs used, and what those runs say about it.
+        <strong>For a refund I'd make the key from the order</strong>, as in <a href="#guards">the first section</a>: it never paid twice there,
+        and the guard described here did. What follows is the guard the Mastra runs used, and what those runs say about it.
       </p>
       <p className="prose">
         That guard starts from Mastra's own advice. The durable agents page has a refund tool that sends the tool call

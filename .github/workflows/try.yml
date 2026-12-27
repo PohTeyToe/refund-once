@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        framework: [crewai, ai-sdk]
+        framework: [crewai, pydantic-ai, openai-agents, ai-sdk]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,9 +32,9 @@ jobs:
           N: 1
           JOBS: 6
           CONFIGS: ${{ matrix.framework }}
-          POINTS: K0 KM K1 KP K2 K3 KR OLD DUP
+          POINTS: K0 KM K1 KP K2 K3 KR OLD DUP DOWN8 DOWN30
       - if: always()
-        run: cat runs/*.out; tail -n 40 runs/${{ matrix.framework }}-order-K2/*.log
+        run: cat runs/*.out; grep -h guard_unknown runs/*DOWN*/events.jsonl; tail -n 40 runs/${{ matrix.framework }}-order-K2/*.log
       - if: always()
         uses: actions/upload-artifact@v4
         with:

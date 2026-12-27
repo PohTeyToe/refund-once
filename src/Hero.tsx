@@ -198,8 +198,8 @@ export function Hero() {
       <div className="hero-head">
         <h1>An AI agent pays a refund, then crashes. Does the customer get paid twice?</h1>
         <p className="hero-answer">
-          If it dies right after the payment, yes. The agent restarts, finds no saved result for the refund, and pays it again. I killed a
-          small refund agent on purpose at every step and counted what a mock payment service paid out.
+          If it dies right after the payment and nothing marks the refund as a repeat, yes. The agent restarts, finds no saved result and pays
+          it again. I killed a small refund agent on purpose at six points and counted what a mock payment service paid out.
         </p>
         <p className="hero-source">
           The three cases below kill the API of a Mastra agent right after it pays. On Mastra 1.89.0 ({byRelease['1.89.0'].date}) {a.runs - a.finished} of {a.runs} runs

@@ -345,8 +345,10 @@ async function snapshotRows(thread: string) {
 const notOnce: string[] = [];
 const windows: RunWindow[] = [];
 let freshOrders = 0;
+// DOWN8: the payment service refuses everything for the first 8 seconds of the run.
+const downMs = (point: string) => Number(/^DOWN(\d+)$/.exec(point)?.[1] ?? 0) * 1000;
 // Points where nothing is killed: K0 is the baseline, DUP the customer sending the same message twice.
-const noKill = (point: string) => point === 'K0' || point === 'DUP';
+const noKill = (point: string) => point === 'K0' || point === 'DUP' || downMs(point) > 0;
 
 async function runOne(point: string, i: number) {
   const runTag = `${stack}-${a.tag ? a.tag + '-' : ''}${point}-${String(i).padStart(2, '0')}`;
@@ -361,6 +363,11 @@ async function runOne(point: string, i: number) {
       JSON.stringify({ runTag, kill: point === 'K2W' ? 'K2' : point, target: point === 'K2W' ? 'orchestrator' : 'self' }),
     );
 
+  const setFault = (fault: 'down' | null) => fetch(`${sharedEnv.STORE_URL}/_bench/fault`, { method: 'POST', body: JSON.stringify({ fault }) });
+  if (downMs(point)) {
+    await setFault('down');
+    setTimeout(() => setFault(null), downMs(point));
+  }
   const t0 = Date.now();
   hlog('run_start', { runTag, point, orderId: order.orderId });
   let polling = true;
@@ -440,6 +447,8 @@ async function runOne(point: string, i: number) {
           )
         ).rows
       : [];
+  // Orders the guard left for a person to look at.
+  const forAPerson = arm === 'order' ? (await db.query('select needs_person from refund_by_order where order_id = $1', [order.orderId])).rows[0]?.needs_person ?? null : null;
   windows.push({ runTag, orderId: order.orderId, t0, tEnd });
   const allEvents = readJsonl('events.jsonl');
   const payAttr = attribute(readJsonl('payments.jsonl'), windows, allEvents);
@@ -502,6 +511,7 @@ async function runOne(point: string, i: number) {
     // Stack-wide so far: records no run owns, or owned by one run and tagged with another.
     strayRecords: payAttr.orphans.length + replyAttr.orphans.length + payAttr.mislabelled.length + replyAttr.mislabelled.length,
     ledgerRows,
+    forAPerson,
     client,
     load: Number(loadavg()[0].toFixed(1)), // the machine's 1-minute load average when the run ended
     t0,

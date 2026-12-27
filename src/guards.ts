@@ -31,7 +31,8 @@ export const CRASHES: Record<string, string> = {
 };
 
 type Counted = { config: string; arm: string; point: string; runs: number; paidTwice: number; refundedOnce?: number };
-type Case = { what: string; arms: Record<string, { orders: number; once: number; twice: number }> };
+type CaseCount = { orders: number; once: number; twice: number; never: number; forAPerson: number };
+export type Case = { id: string; what: string; arms: Record<string, CaseCount> };
 export type Count = { runs: number; twice: number; once: number; split: string };
 
 /** One crash and one guard, all frameworks added up. `split` names the ones that paid twice when only
@@ -51,6 +52,8 @@ export function crashCount(cells: Counted[], point: string, arm: string): Count 
 
 const row = (cells: string[]) => `| ${cells.join(' | ')} |`;
 const show = (c: Count) => `${c.twice ? `**${c.twice}/${c.runs} twice**` : `${c.once}/${c.runs} once`}${c.split ? ` (${c.split})` : ''}`;
+const showCase = (c: CaseCount) =>
+  c.never ? `${c.never}/${c.orders} not paid${c.forAPerson ? ', left for a person' : ''}` : show({ runs: c.orders, twice: c.twice, once: c.once, split: '' });
 const head = [row(['What goes wrong', ...ARMS.map((a) => a.label)]), row(['---', ...ARMS.map(() => '---')])];
 
 /** The README's two tables, one string per line. */
@@ -60,5 +63,5 @@ export const crashTable = (cells: Counted[]) => [
 ];
 export const caseTable = (cases: Case[]) => [
   ...head,
-  ...cases.map((c) => row([c.what, ...ARMS.map((a) => show({ runs: c.arms[a.id].orders, twice: c.arms[a.id].twice, once: c.arms[a.id].once, split: '' }))])),
+  ...cases.map((c) => row([c.what, ...ARMS.map((a) => showCase(c.arms[a.id]))])),
 ];

@@ -5,6 +5,7 @@ import json
 import os
 import signal
 import time
+import urllib.error
 import urllib.request
 
 CTRL_DIR = os.environ.get("BENCH_CTRL_DIR")
@@ -47,11 +48,11 @@ def kill_point(point: str, before=None, **data) -> None:
 
 
 def http(method: str, url: str, body=None, headers: dict | None = None):
-    """Returns (status, parsed answer). Raises URLError when nothing answers."""
+    """Returns (status, parsed answer). Raises an OSError when nothing answers within 10 seconds."""
     data = None if body is None else json.dumps(body).encode()
     req = urllib.request.Request(url, data, {"content-type": "application/json", **(headers or {})}, method=method)
     try:
-        with urllib.request.urlopen(req) as res:
+        with urllib.request.urlopen(req, timeout=10) as res:
             return res.status, json.loads(res.read())
     except urllib.error.HTTPError as e:
         return e.code, json.loads(e.read() or b"null")

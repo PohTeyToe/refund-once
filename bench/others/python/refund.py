@@ -120,6 +120,15 @@ def _refund_call(order_id: str, cents: int, call_id: str, thread: str) -> dict:
     return _returned(r, call_id)
 
 
+# About 14 seconds in all, enough for a restart of the payment service.
+WAITS = [0, 0.25, 0.5, 1, 2, 2, 2, 2, 2, 2]
+
+
+def _may_pass(e: Exception) -> bool:
+    """409: an earlier attempt is still running. 429 and 5xx: ask later. No status: no answer came."""
+    return not isinstance(e, StoreError) or e.status >= 500 or e.status in (409, 429)
+
+
 def _refund_order(order_id: str, cents: int, call_id: str, thread: str) -> dict:
     """One refund per order, whoever asks and however often."""
     _sql(
@@ -130,42 +139,44 @@ def _refund_order(order_id: str, cents: int, call_id: str, thread: str) -> dict:
         "select tool_call_id, amount_cents, state, result from refund_by_order where order_id = %s", order_id
     )[0]
 
-    def done(r):
-        saved = json.dumps({"refundId": r["refundId"], "amountCents": r["amountCents"]})
-        _sql("update refund_by_order set state = 'done', result = %s where order_id = %s", saved, order_id)
-
-    def settle(r, how):
+    def known(r, how):
         log_event(how, orderId=order_id, toolCallId=call_id, refundId=r["refundId"])
-        if state != "done":
-            done(r)
         return {**_paid(r), "status": "refunded" if first_call == call_id else "already_refunded"}
 
     def hand_over(note):
         log_event("guard_unknown", orderId=order_id, toolCallId=call_id, note=note)
+        _sql("update refund_by_order set needs_person = %s where order_id = %s", note, order_id)
         return _unknown(note)
 
     if first_cents != cents:
         return hand_over(f"A refund of {first_cents} cents was already started for this order, not {cents}.")
     if state == "done":
-        return settle(result, "guard_reuse")
-    for _ in range(20):
+        return known(result, "guard_reuse")
+    why = ""
+    for wait in WAITS:
+        time.sleep(wait)
         try:
-            # Ask by order first: it finds the refund when this database lost its row or the key has expired.
+            # Ask by order first. It finds the refund when this database lost its row, when the key has
+            # expired and when the service paid but its answer never came.
             found = _find("order", order_id)
-            if found and found["amountCents"] != cents:
-                return hand_over(f"This order was already refunded {found['amountCents']} cents, not {cents}.")
-            if found:
-                return settle(found, "guard_reconciled")
-            r = _pay(order_id, cents, call_id, thread, f"refund:{order_id}")
-            done(r)
-            return _returned(r, call_id)
+            refund = found or _pay(order_id, cents, call_id, thread, f"refund:{order_id}")
         except Exception as e:
-            # 409: another attempt's request is still running under this key. Wait for it, then ask again.
-            if not (isinstance(e, StoreError) and e.status == 409):
-                return hand_over(f"The payment service did not confirm ({e}).")
-            log_event("guard_wait", orderId=order_id, toolCallId=call_id)
-            time.sleep(0.25)
-    return hand_over("An earlier refund request for this order is still running.")
+            why = str(e)
+            log_event("guard_wait", orderId=order_id, toolCallId=call_id, why=why)
+            if _may_pass(e):
+                continue
+            break
+        if refund["amountCents"] != cents:
+            return hand_over(f"This order was already refunded {refund['amountCents']} cents, not {cents}.")
+        # The money has moved, whatever happens to the ledger now. A row left at `started` makes the next
+        # call ask the payment service, which finds this refund.
+        try:
+            saved = json.dumps({"refundId": refund["refundId"], "amountCents": refund["amountCents"]})
+            _sql("update refund_by_order set state = 'done', result = %s, needs_person = null where order_id = %s", saved, order_id)
+        except psycopg.Error as e:
+            log_event("ledger_late", orderId=order_id, toolCallId=call_id, why=str(e))
+        return known(found, "guard_reconciled") if found else _returned(refund, call_id)
+    return hand_over(f"The payment service did not confirm a refund ({why}).")
 
 
 def send_reply(order_id: str, message: str, call_id: str, thread: str) -> dict:

@@ -23,7 +23,8 @@ create table if not exists refund_by_order (
   amount_cents integer not null,
   state text not null check (state in ('started', 'done')),
   result jsonb
-)`;
+);
+alter table refund_by_order add column if not exists needs_person text`;
 
 export const ledger = {
   /** Inserts a `started` row, or returns the existing one. `fresh` is true when this call created it. */
@@ -48,7 +49,8 @@ export const ledger = {
   },
 };
 
-/** One row per order. The first call to ask for an order's refund creates it; every later call reads it. */
+/** One row per order. The first call to ask for an order's refund creates it; every later call reads it.
+ *  The refunds a person has to look at are the rows where `needs_person` says why. */
 export const orderLedger = {
   async begin(orderId: string, toolCallId: string | null, amountCents: number) {
     await db().query(
@@ -61,6 +63,9 @@ export const orderLedger = {
     return { toolCallId: r.tool_call_id as string | null, amountCents: r.amount_cents as number, state: r.state as 'started' | 'done', result: r.result };
   },
   async done(orderId: string, result: unknown) {
-    await db().query(`update refund_by_order set state = 'done', result = $2 where order_id = $1`, [orderId, JSON.stringify(result)]);
+    await db().query(`update refund_by_order set state = 'done', result = $2, needs_person = null where order_id = $1`, [orderId, JSON.stringify(result)]);
+  },
+  async needsPerson(orderId: string, why: string) {
+    await db().query(`update refund_by_order set needs_person = $2 where order_id = $1`, [orderId, why]);
   },
 };
