@@ -115,7 +115,7 @@ export function Guards() {
         <Ext href="https://docs.langchain.com/oss/javascript/langgraph/checkpointers#durability-modes">its docs call a small risk</Ext>. With a
         model and a payment service that answer at once, the crash won that race: the restarted run asked the model again, got a new tool call
         id, and the tool call key paid twice in {bg.paidTwice} of {bg.runs} runs. With <code>durability: 'sync'</code> it was {sync.paidTwice} of{' '}
-        {sync.runs}, and with the order key {order.paidTwice} of {order.runs}. At 250 ms per answer it didn't happen.
+        {sync.runs}, and with the order key {order.paidTwice} of {order.runs}. How often depends on the machine, and at 250 ms per answer it didn't happen.
       </p>
     </>
   );

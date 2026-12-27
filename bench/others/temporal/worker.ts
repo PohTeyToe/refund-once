@@ -41,3 +41,4 @@ createServer(async (req, res) => {
 }).listen(Number(process.env.PORT));
 
 await worker.run();
+process.exit(0); // SIGTERM ends run(), but the server above would keep the process and its port.
