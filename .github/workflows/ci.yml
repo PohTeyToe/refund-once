@@ -60,3 +60,29 @@ jobs:
       - run: npx tsx harness/cases.ts --n 5 --check ../data/frameworks/cases.json
       - run: npx tsx harness/run.ts --config langgraph --arm order --points KM,K1,KP,K2,K3,KR,OLD,DUP --n 1 --settle 3 --latency 250 --fresh-orders --expect-once
       - run: npx tsx harness/run.ts --config temporal --arm order --points KM,K1,KP,K2,K3,KR,OLD,DUP --n 1 --settle 3 --latency 250 --fresh-orders --expect-once
+
+  # The README's "Run the bench" commands on both Mastra releases, held to the published endings.
+  mastra:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        mastra: ['1.89.0', '1.91.0']
+    defaults:
+      run:
+        working-directory: bench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: bench/**/package-lock.json
+      - if: matrix.mastra != '1.89.0'
+        run: cp releases/${{ matrix.mastra }}/package*.json .
+      - run: npm install
+      - run: npm run build
+      - run: docker compose up -d --wait
+      - run: npx tsx harness/run.ts --config split --arm unguarded --points K0,K2W,K2 --n 3 --settle 10
+      - run: npx tsx harness/run.ts --config split --arm guarded --points K0,K2W,K2 --n 3 --settle 10
+      - run: npx tsx harness/analyze.ts
+      - run: node harness/same-endings.ts runs/analysis ../data${{ matrix.mastra != '1.89.0' && format('/{0}', matrix.mastra) || '' }}

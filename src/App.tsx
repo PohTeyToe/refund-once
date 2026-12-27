@@ -390,7 +390,7 @@ export function App() {
     <>
       <header className="topbar">
         <span className="brand">
-          <strong>Refund Once</strong> <span className="muted">a crash test for a Mastra agent, by Abdallah Safi</span>
+          <strong>Refund Once</strong> <span className="muted">a crash test for agents that pay refunds, by Abdallah Safi</span>
         </span>
         <nav aria-label="Sections">
           <a href="#guards">What holds</a>

@@ -1584,7 +1584,9 @@ textarea:focus-visible {
   border-radius: 10px;
   line-height: 1.7;
 }
-.guards td {
-  width: 18%;
+@media (min-width: 761px) {
+  .guards td {
+    width: 18%;
+  }
 }
 

@@ -85,7 +85,7 @@ export function Guards() {
         agent has to handle.
       </p>
       <p className="prose">
-        <strong>Where the crash did no harm.</strong> With or without a key, every run refunded once when the process died at these points:{' '}
+        <strong>Where no guard was needed.</strong> With or without a key, every run refunded once when the process died at these points:{' '}
         {harmless.map((r) => r.what.replace(/^Dies /, '')).join('; ')}. {harmless[0].counts[0].runs} runs per point and guard.
       </p>
       <p className="prose">
