@@ -7,7 +7,7 @@ const cellsOf = (point: string, arm: string) => frameworks.cells.filter((c) => c
 const sum = (cs: Cell[], k: 'runs' | 'toldTwice') => cs.reduce((n, c) => n + (c[k] ?? 0), 0);
 
 function Count({ runs, twice, once, split }: Counted) {
-  const [n, tone, what] = twice ? [twice, 'red', 'refunded twice'] : [once, once === runs ? 'green' : 'red', 'refunded once'];
+  const [n, tone, what] = twice ? [twice, 'red', 'twice'] : [once, once === runs ? 'green' : 'red', 'once'];
   return (
     <>
       <b className={tone}>
@@ -30,10 +30,17 @@ export function Guards() {
   const kr = frameworks.cells.filter((c) => c.point === 'KR');
   const instant = (stack: string) => frameworks.variants.find((v) => v.stack.includes(stack))!;
   const [bg, sync, order] = ['key-variant-instant-async', 'key-variant-instant-sync', 'order-variant-instant-async'].map(instant);
-  const rows: { id: string; what: string; crash: boolean }[] = [
-    ...Object.entries(CRASHES).map(([id, what]) => ({ id, what, crash: true })),
-    ...cases.cases.map((c) => ({ id: c.id, what: c.what, crash: false })),
-  ];
+  const counts = (id: string) => {
+    const c = cases.cases.find((x) => x.id === id);
+    return ARMS.map((a) => {
+      const r = c?.arms[a.id];
+      return r ? { runs: r.orders, twice: r.twice, once: r.once, split: '' } : crashCount(frameworks.cells, id, a.id);
+    });
+  };
+  const all = [...Object.entries(CRASHES).map(([id, what]) => ({ id, what })), ...cases.cases].map((r) => ({ ...r, counts: counts(r.id) }));
+  // A failure that refunds once even without a key says nothing about the guards, so it gets a line, not a row.
+  const rows = all.filter((r) => r.counts.some((c) => c.twice));
+  const harmless = all.filter((r) => !r.counts.some((c) => c.twice));
   return (
     <>
       <p className="lede prose">
@@ -45,7 +52,7 @@ export function Guards() {
       <table className="board compare guards">
         <thead>
           <tr>
-            <th>What goes wrong</th>
+            <th>What goes wrong, and how often the customer was refunded</th>
             {ARMS.map((a) => (
               <th key={a.id} className="cfg">
                 {a.label}
@@ -59,23 +66,27 @@ export function Guards() {
               <th scope="row">
                 <span className="kdesc">{r.what}</span>
               </th>
-              {ARMS.map((a) => {
-                const c = r.crash ? null : cases.cases.find((x) => x.id === r.id)!.arms[a.id];
-                return (
-                  <td key={a.id}>
-                    <span className="cell-label">{a.label}</span>
-                    <Count {...(c ? { runs: c.orders, twice: c.twice, once: c.once, split: '' } : crashCount(frameworks.cells, r.id, a.id))} />
-                  </td>
-                );
-              })}
+              {ARMS.map((a, i) => (
+                <td key={a.id}>
+                  <span className="cell-label">{a.label}</span>
+                  <span>
+                    <Count {...r.counts[i]} />
+                  </span>
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>
       </table>
       <p className="small muted prose">
-        The first {Object.keys(CRASHES).length} rows are whole agent runs, {cellsOf('K2', 'key')[0].runs} per framework. The rest run the refund code alone, in real
-        processes against Postgres and the mock payment service. “Once” counts payments: when two requests overlapped, the tool call key paid once but the second
-        request got an error the agent has to handle. The model and the payment service each took 250 ms to answer in the agent runs.
+        The first {rows.filter((r) => CRASHES[r.id]).length} rows are whole agent runs, {cellsOf('K2', 'key')[0].runs} on each framework, with a model and a payment
+        service that take 250 ms to answer. The rest run the refund code alone, in real processes against Postgres and the mock payment
+        service. “Once” counts payments: when two requests overlapped, the tool call key paid once but the second request got an error the
+        agent has to handle.
+      </p>
+      <p className="prose">
+        <strong>Where the crash did no harm.</strong> With or without a key, every run refunded once when the process died at these points:{' '}
+        {harmless.map((r) => r.what.replace(/^Dies /, '')).join('; ')}. {harmless[0].counts[0].runs} runs per point and guard.
       </p>
       <p className="prose">
         <strong>Earlier work.</strong> Sajjad Khan's <Ext href="https://arxiv.org/abs/2608.03836">Resume Means Resume</Ext> (August 2026)

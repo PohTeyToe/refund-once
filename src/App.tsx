@@ -395,7 +395,6 @@ export function App() {
         <nav aria-label="Sections">
           <a href="#guards">What holds</a>
           <a href="#run">Run it</a>
-          <a href="#live">Live agent</a>
           <a href="#scoreboard">All runs</a>
           <a href={REPO}>Code</a>
         </nav>
