@@ -14,13 +14,14 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
-import { loadavg } from 'node:os';
+import { cpus, loadavg } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import pg from 'pg';
 import { LEDGER_DDL } from '../src/agent/ledger';
 import { attribute, type RunWindow } from './attribution';
 import { orderById, ORDERS } from '../src/agent/store';
+import { OTHERS } from '../others/stacks';
 
 const { values: a } = parseArgs({
   options: {
@@ -41,9 +42,11 @@ const { values: a } = parseArgs({
   },
 });
 
-const config = a.config as 'single' | 'split' | 'langgraph' | 'temporal';
+const config = a.config!;
+const other = OTHERS[config];
 const arm = a.arm as 'unguarded' | 'key' | 'guarded' | 'order';
 const isMastra = config === 'single' || config === 'split';
+if (!isMastra && !other) throw new Error(`--config is single, split or one of ${Object.keys(OTHERS).join(', ')}`);
 if (arm === 'order' && !a['fresh-orders']) throw new Error('--arm order needs --fresh-orders');
 const stack = `${config}-${arm}`;
 const base = Number(a.base);
@@ -136,16 +139,16 @@ async function waitHealthy(timeoutMs = 60_000) {
 }
 
 // ---- OLD: the run restarts from state saved before the model's answer ------------------
-// For Mastra and LangGraph that is every table in Postgres (the run's state and the guards' ledgers),
-// copied when the hook asks and put back after the kill. Temporal keeps its own history, so there the
-// workflow is reset to the same moment with Temporal's reset call; its ledger rows survive.
+// That is every table in Postgres (the run's state and the guards' ledgers), copied when the hook asks
+// and put back after the kill. A framework that keeps its state elsewhere brings its own `rewind`
+// script to the same moment; the ledger rows survive there.
 let savedRun: string | null = null;
 async function publicTables() {
   const r = await db.query(`select quote_ident(tablename) as t from pg_tables where schemaname = 'public'`);
   return r.rows.map((x) => x.t as string);
 }
 async function saveState(runTag: string) {
-  if (config !== 'temporal') {
+  if (!other?.rewind) {
     await db.query('drop schema if exists saved cascade; create schema saved');
     for (const t of await publicTables()) await db.query(`create table saved.${t} as table public.${t}`);
   }
@@ -155,8 +158,8 @@ async function saveState(runTag: string) {
 async function restoreState() {
   const runTag = savedRun;
   savedRun = null;
-  if (config === 'temporal') {
-    const r = spawnSync(node, ['--import', 'tsx', 'others/temporal/rewind.ts', runTag!], { env: sharedEnv, encoding: 'utf8' });
+  if (other?.rewind) {
+    const r = spawnSync(other.rewind[0], [...other.rewind.slice(1), runTag!], { env: sharedEnv, encoding: 'utf8' });
     if (r.status !== 0) throw new Error(`rewind failed: ${r.stderr}`);
   } else {
     const c = await db.connect();
@@ -172,10 +175,10 @@ async function restoreState() {
 }
 
 const node = process.execPath;
-if (!isMastra) {
+if (other) {
   procs.push({
     role: config,
-    cmd: [node, '--import', 'tsx', `others/${config}/worker.ts`],
+    cmd: other.worker,
     env: { PORT: String(ports.api) },
     health: `http://127.0.0.1:${ports.api}/health`,
     restarts: 0,
@@ -506,15 +509,11 @@ const store = spawn(node, ['--import', 'tsx', 'payments/server.ts'], {
 await sleep(1500);
 for (const p of procs) startProc(p);
 await waitHealthy(120_000);
-const installed = (name: string) =>
-  JSON.parse(readFileSync(`${isMastra ? '' : 'others/'}node_modules/${name}/package.json`, 'utf8')).version as string;
-const PACKAGES = {
-  mastra: ['@mastra/core', '@mastra/pg', '@mastra/redis-streams', '@mastra/redis', '@mastra/memory', 'mastra', 'ai'],
-  langgraph: ['@langchain/langgraph', '@langchain/langgraph-checkpoint-postgres', '@langchain/core'],
-  temporal: ['@temporalio/worker', '@temporalio/workflow', '@temporalio/activity', '@temporalio/client'],
-};
-const packages = Object.fromEntries(PACKAGES[isMastra ? 'mastra' : config].map((p) => [p, installed(p)]));
-hlog('stack_ready', { config, arm, latencyMs: Number(a.latency), ports, packages, node: process.version, timings: { reclaimIdleMs: process.env.BENCH_RECLAIM_IDLE_MS ?? 8000 } });
+const MASTRA = ['@mastra/core', '@mastra/pg', '@mastra/redis-streams', '@mastra/redis', '@mastra/memory', 'mastra', 'ai'];
+const installed = (name: string) => JSON.parse(readFileSync(`node_modules/${name}/package.json`, 'utf8')).version as string;
+const packages = other ? other.versions() : Object.fromEntries(MASTRA.map((p) => [p, installed(p)]));
+const machine = `${process.env.GITHUB_ACTIONS ? 'GitHub Actions, ' : ''}${cpus()[0].model.trim()}, ${cpus().length} threads`;
+hlog('stack_ready', { config, arm, latencyMs: Number(a.latency), ports, machine, packages, node: process.version, timings: { reclaimIdleMs: process.env.BENCH_RECLAIM_IDLE_MS ?? 8000 } });
 
 const points = a.points!.split(',');
 const n = Number(a.n);

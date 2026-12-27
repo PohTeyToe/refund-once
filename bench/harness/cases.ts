@@ -7,7 +7,7 @@
 // --check exits 1 when a case ends differently from the published file.
 import { fork, spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { loadavg, tmpdir } from 'node:os';
+import { cpus, loadavg, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import pg from 'pg';
@@ -164,7 +164,7 @@ store.kill();
 rmSync(dir, { recursive: true, force: true });
 
 mkdirSync(dirname(a.out!), { recursive: true });
-writeFileSync(a.out!, JSON.stringify({ ranOn: new Date().toISOString().slice(0, 10), node: process.version, cases }, null, 2) + '\n');
+writeFileSync(a.out!, JSON.stringify({ ranOn: new Date().toISOString().slice(0, 10), node: process.version, machine: `${process.env.GITHUB_ACTIONS ? 'GitHub Actions, ' : ''}${cpus()[0].model.trim()}, ${cpus().length} threads`, cases }, null, 2) + '\n');
 if (a.check) {
   // The run size may differ, so compare what every order in a cell did.
   const ending = (file: string) =>

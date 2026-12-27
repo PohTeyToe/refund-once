@@ -1,35 +1,12 @@
 import { cases, frameworks, type Cell } from './data';
+import { ARMS, crashCount, CRASHES, type Count as Counted } from './guards';
 
 // The same failures against four ways to stop a second refund. The crash rows add up the runs on
 // Mastra, LangGraph and Temporal; the others run the refund code alone. Counts from data/frameworks/.
-const ARMS = [
-  { id: 'unguarded', label: 'No key' },
-  { id: 'key', label: 'Key from the tool call id' },
-  { id: 'guarded', label: 'The same key, plus a ledger' },
-  { id: 'order', label: 'Key from the order' },
-] as const;
-
-const CONFIGS = [
-  { id: 'single', label: 'Mastra' },
-  { id: 'langgraph', label: 'LangGraph' },
-  { id: 'temporal', label: 'Temporal' },
-] as const;
-
-export const CRASHES: Record<string, string> = {
-  KM: "Dies before the model's answer is saved",
-  K1: 'Dies as the refund tool starts',
-  KP: 'Dies while the payment service is still working on the refund',
-  K2: 'Dies right after the payment',
-  K3: 'Dies after the refund is saved, before the reply',
-  KR: 'Dies right after the reply is sent',
-  OLD: "Dies right after the payment, then restarts from state saved before the model's answer",
-  DUP: 'No crash: the customer sends the same message twice',
-};
-
 const cellsOf = (point: string, arm: string) => frameworks.cells.filter((c) => c.point === point && c.arm === arm);
-const sum = (cs: Cell[], k: 'runs' | 'paidTwice' | 'refundedOnce' | 'toldTwice') => cs.reduce((n, c) => n + (c[k] ?? 0), 0);
+const sum = (cs: Cell[], k: 'runs' | 'toldTwice') => cs.reduce((n, c) => n + (c[k] ?? 0), 0);
 
-function Count({ runs, twice, once, split }: { runs: number; twice: number; once: number; split?: string }) {
+function Count({ runs, twice, once, split }: Counted) {
   const [n, tone, what] = twice ? [twice, 'red', 'refunded twice'] : [once, once === runs ? 'green' : 'red', 'refunded once'];
   return (
     <>
@@ -40,15 +17,6 @@ function Count({ runs, twice, once, split }: { runs: number; twice: number; once
       {split ? <span className="small muted"> ({split})</span> : null}
     </>
   );
-}
-
-function CrashCell({ point, arm }: { point: string; arm: string }) {
-  const cs = cellsOf(point, arm);
-  const twice = sum(cs, 'paidTwice');
-  // Say which framework only when they differ.
-  const uneven = twice > 0 && twice < sum(cs, 'runs');
-  const split = uneven ? CONFIGS.map((f) => `${f.label} ${cs.find((c) => c.config === f.id)?.paidTwice ?? 0}`).join(', ') : undefined;
-  return <Count runs={sum(cs, 'runs')} twice={twice} once={sum(cs, 'refundedOnce')} split={split} />;
 }
 
 const Ext = ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -96,7 +64,7 @@ export function Guards() {
                 return (
                   <td key={a.id}>
                     <span className="cell-label">{a.label}</span>
-                    <span>{c ? <Count runs={c.orders} twice={c.twice} once={c.once} /> : <CrashCell point={r.id} arm={a.id} />}</span>
+                    <Count {...(c ? { runs: c.orders, twice: c.twice, once: c.once, split: '' } : crashCount(frameworks.cells, r.id, a.id))} />
                   </td>
                 );
               })}

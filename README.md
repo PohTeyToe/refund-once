@@ -190,7 +190,8 @@ That is 1.89.0. For the rerun's versions, before `npm install`:
 The analysis goes to `runs/analysis/` unless you name another folder. It never replaces a set that has
 more runs or is from another release, so a short run can't touch `data/`.
 
-`N=20 bash scripts/run-all.sh` runs the full set, each stack with its own Compose project (`JOBS=9` for fewer at once).
+`N=20 bash scripts/run-all.sh` runs the full Mastra set, 412 runs, each stack with its own Compose project (`JOBS=3` for a machine
+with less room). The 332 published for 1.89.0 are that set without KM, which was added later.
 
 LangGraph and Temporal run on the same harness. Temporal's server is its dev server, from Temporal's own Docker image.
 
