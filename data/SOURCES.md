@@ -26,6 +26,7 @@ logs of every run. To recompute `results.json`: unpack it, then `cd bench && npx
 | `results.json` | Scoreboard cells: counts, per-run refunds, recovery median and max, guard paths used, API-crash timings; the variant stack; the attribution check | `bench/harness/analyze.ts` |
 | `headline.json` | The first screen: split API crash totals and timings, and the K2 replay totals | `bench/harness/analyze.ts` |
 | `replays.json` | The first screen: one real run per scoreboard cell (the first with the cell's most common ending), its events from `raw/`, and how many runs in the cell ended that way | `bench/harness/replays.ts` (added 2026-12-13); `tests/replay.test.ts` replays each one and checks it against its run record |
+| `first-moment.json` | The opening scene of the new page (`first.html`): for each framework, guard and crash moment one real run (the first with the cell's most common number of refunds), and the counts of the three frameworks added up | `bench/harness/first-moment.ts` over `frameworks/` (added 2026-12-27); `tests/first-moment.test.ts` checks it against `frameworks/results.json` |
 | `timelines.json` | The K2 timelines: one run of each case, events, payment log, ledger rows | `bench/harness/analyze.ts` |
 
 Stacks named `*-capture` are 6 extra guarded runs (single K2, split K2 worker, split K2 API) run

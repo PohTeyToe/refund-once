@@ -1,0 +1,522 @@
+{
+ "source": "bench/harness/first-moment.ts over data/frameworks",
+ "frameworks": [
+  {
+   "id": "langgraph",
+   "label": "LangGraph.js",
+   "version": "1.8.2"
+  },
+  {
+   "id": "temporal",
+   "label": "Temporal",
+   "version": "1.28.0"
+  },
+  {
+   "id": "single",
+   "label": "Mastra",
+   "version": "1.91.0"
+  }
+ ],
+ "counts": {
+  "unguarded|K0": {
+   "runs": 9,
+   "twice": 0,
+   "once": 9
+  },
+  "unguarded|KM": {
+   "runs": 60,
+   "twice": 0,
+   "once": 60
+  },
+  "unguarded|K1": {
+   "runs": 60,
+   "twice": 0,
+   "once": 60
+  },
+  "unguarded|KP": {
+   "runs": 60,
+   "twice": 60,
+   "once": 0
+  },
+  "unguarded|K2": {
+   "runs": 60,
+   "twice": 60,
+   "once": 0
+  },
+  "unguarded|K3": {
+   "runs": 60,
+   "twice": 0,
+   "once": 60
+  },
+  "order|K0": {
+   "runs": 9,
+   "twice": 0,
+   "once": 9
+  },
+  "order|KM": {
+   "runs": 60,
+   "twice": 0,
+   "once": 60
+  },
+  "order|K1": {
+   "runs": 60,
+   "twice": 0,
+   "once": 60
+  },
+  "order|KP": {
+   "runs": 60,
+   "twice": 0,
+   "once": 60
+  },
+  "order|K2": {
+   "runs": 60,
+   "twice": 0,
+   "once": 60
+  },
+  "order|K3": {
+   "runs": 60,
+   "twice": 0,
+   "once": 60
+  }
+ },
+ "runs": {
+  "langgraph|unguarded|K0": {
+   "runTag": "langgraph-unguarded-K0-K0-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    824
+   ],
+   "killMs": null,
+   "backMs": null
+  },
+  "temporal|unguarded|K0": {
+   "runTag": "temporal-unguarded-K0-K0-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    915
+   ],
+   "killMs": null,
+   "backMs": null
+  },
+  "single|unguarded|K0": {
+   "runTag": "single-unguarded-K0-K0-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    1679
+   ],
+   "killMs": null,
+   "backMs": null
+  },
+  "langgraph|unguarded|KM": {
+   "runTag": "langgraph-unguarded-KM-KM-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    2095
+   ],
+   "killMs": 557,
+   "backMs": 1819
+  },
+  "temporal|unguarded|KM": {
+   "runTag": "temporal-unguarded-KM-KM-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    5671
+   ],
+   "killMs": 647,
+   "backMs": 4349
+  },
+  "single|unguarded|KM": {
+   "runTag": "single-unguarded-KM-KM-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    20289
+   ],
+   "killMs": 1206,
+   "backMs": 20009
+  },
+  "langgraph|unguarded|K1": {
+   "runTag": "langgraph-unguarded-K1-K1-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    2558
+   ],
+   "killMs": 574,
+   "backMs": 2283
+  },
+  "temporal|unguarded|K1": {
+   "runTag": "temporal-unguarded-K1-K1-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    4500
+   ],
+   "killMs": 725,
+   "backMs": 4237
+  },
+  "single|unguarded|K1": {
+   "runTag": "single-unguarded-K1-K1-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    17669
+   ],
+   "killMs": 1584,
+   "backMs": 17415
+  },
+  "langgraph|unguarded|KP": {
+   "runTag": "langgraph-unguarded-KP-KP-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 2,
+   "paidMs": [
+    975,
+    2119
+   ],
+   "killMs": 673,
+   "backMs": 1857
+  },
+  "temporal|unguarded|KP": {
+   "runTag": "temporal-unguarded-KP-KP-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 2,
+   "paidMs": [
+    1143,
+    4621
+   ],
+   "killMs": 842,
+   "backMs": 4344
+  },
+  "single|unguarded|KP": {
+   "runTag": "single-unguarded-KP-KP-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 2,
+   "paidMs": [
+    1979,
+    17332
+   ],
+   "killMs": 1677,
+   "backMs": 17079
+  },
+  "langgraph|unguarded|K2": {
+   "runTag": "langgraph-unguarded-K2-K2-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 2,
+   "paidMs": [
+    823,
+    2259
+   ],
+   "killMs": 824,
+   "backMs": 1997
+  },
+  "temporal|unguarded|K2": {
+   "runTag": "temporal-unguarded-K2-K2-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 2,
+   "paidMs": [
+    959,
+    4764
+   ],
+   "killMs": 961,
+   "backMs": 4493
+  },
+  "single|unguarded|K2": {
+   "runTag": "single-unguarded-K2-K2-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 2,
+   "paidMs": [
+    1934,
+    19496
+   ],
+   "killMs": 1936,
+   "backMs": 19242
+  },
+  "langgraph|unguarded|K3": {
+   "runTag": "langgraph-unguarded-K3-K3-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    808
+   ],
+   "killMs": 1062,
+   "backMs": 2360
+  },
+  "temporal|unguarded|K3": {
+   "runTag": "temporal-unguarded-K3-K3-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    879
+   ],
+   "killMs": 1139,
+   "backMs": 4649
+  },
+  "single|unguarded|K3": {
+   "runTag": "single-unguarded-K3-K3-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    1749
+   ],
+   "killMs": 2093,
+   "backMs": 17932
+  },
+  "langgraph|order|K0": {
+   "runTag": "langgraph-order-K0-K0-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    813
+   ],
+   "killMs": null,
+   "backMs": null
+  },
+  "temporal|order|K0": {
+   "runTag": "temporal-order-K0-K0-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    900
+   ],
+   "killMs": null,
+   "backMs": null
+  },
+  "single|order|K0": {
+   "runTag": "single-order-K0-K0-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    1580
+   ],
+   "killMs": null,
+   "backMs": null
+  },
+  "langgraph|order|KM": {
+   "runTag": "langgraph-order-KM-KM-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    2143
+   ],
+   "killMs": 542,
+   "backMs": 1861
+  },
+  "temporal|order|KM": {
+   "runTag": "temporal-order-KM-KM-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    5681
+   ],
+   "killMs": 653,
+   "backMs": 4356
+  },
+  "single|order|KM": {
+   "runTag": "single-order-KM-KM-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    20755
+   ],
+   "killMs": 1206,
+   "backMs": 20466
+  },
+  "langgraph|order|K1": {
+   "runTag": "langgraph-order-K1-K1-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    2550
+   ],
+   "killMs": 566,
+   "backMs": 2250
+  },
+  "temporal|order|K1": {
+   "runTag": "temporal-order-K1-K1-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    4482
+   ],
+   "killMs": 683,
+   "backMs": 4194
+  },
+  "single|order|K1": {
+   "runTag": "single-order-K1-K1-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    19735
+   ],
+   "killMs": 1666,
+   "backMs": 19469
+  },
+  "langgraph|order|KP": {
+   "runTag": "langgraph-order-KP-KP-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    965
+   ],
+   "killMs": 663,
+   "backMs": 1784
+  },
+  "temporal|order|KP": {
+   "runTag": "temporal-order-KP-KP-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    1132
+   ],
+   "killMs": 830,
+   "backMs": 4223
+  },
+  "single|order|KP": {
+   "runTag": "single-order-KP-KP-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    1847
+   ],
+   "killMs": 1546,
+   "backMs": 17107
+  },
+  "langgraph|order|K2": {
+   "runTag": "langgraph-order-K2-K2-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    819
+   ],
+   "killMs": 821,
+   "backMs": 1959
+  },
+  "temporal|order|K2": {
+   "runTag": "temporal-order-K2-K2-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    995
+   ],
+   "killMs": 998,
+   "backMs": 4393
+  },
+  "single|order|K2": {
+   "runTag": "single-order-K2-K2-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    1611
+   ],
+   "killMs": 1613,
+   "backMs": 19131
+  },
+  "langgraph|order|K3": {
+   "runTag": "langgraph-order-K3-K3-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    815
+   ],
+   "killMs": 1070,
+   "backMs": 2364
+  },
+  "temporal|order|K3": {
+   "runTag": "temporal-order-K3-K3-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    882
+   ],
+   "killMs": 1145,
+   "backMs": 4655
+  },
+  "single|order|K3": {
+   "runTag": "single-order-K3-K3-01",
+   "orderId": "A-2000",
+   "customer": "cus_ada",
+   "amountCents": 3200,
+   "refunds": 1,
+   "paidMs": [
+    1538
+   ],
+   "killMs": 1878,
+   "backMs": 16980
+  }
+ }
+}
