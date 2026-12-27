@@ -52,8 +52,13 @@ The refund code alone, @@NC@@ orders per cell, in real processes against Postgre
   crash beat the save in some runs: the model was asked again, gave a new tool call id, and the tool call key paid twice in
   @@LG_ASYNC@@. With `durability: 'sync'` it was @@LG_SYNC@@, and with the order key @@LG_ORDER@@. At 250 ms per answer it didn't happen.
 
-What Mastra, LangGraph, Temporal, Inngest and Stripe say about this, with links and versions:
-`findings/what-the-tool-call-key-misses.md`.
+Crash behaviour across agent frameworks had been measured before, in more depth: Sajjad Khan's
+[Resume Means Resume](https://arxiv.org/abs/2608.03836) (August 4, 2026) covers LangGraph, CrewAI, LlamaIndex, pydantic-graph and
+AutoGen. This project looks at the narrower question of the payment key. That paper, and what Mastra, LangGraph, Temporal,
+Inngest and Stripe say about it, with links and versions: `findings/what-the-tool-call-key-misses.md`.
+
+To repeat both tables on GitHub's machines, open the Actions tab of your fork, pick Measure and press Run workflow
+(`.github/workflows/measure.yml`).
 
 ## Links
 
@@ -203,8 +208,9 @@ npx tsx harness/run.ts --config temporal --arm order --points K2,OLD --n 3 --lat
 ```
 
 `--arm` is `unguarded`, `key`, `guarded` (key plus ledger) or `order`. `--points` takes KM, K1, KP, K2, K3, KR, OLD and DUP, described in the
-table above in that order. `N=10 bash scripts/run-frameworks.sh` runs all of it; for its Mastra stacks, install and build
-the 1.91.0 packages first. CI runs the cases and both frameworks' order key at every kill point on each push.
+table above in that order. `bash scripts/run-frameworks.sh` runs all of it, which takes hours on one machine; for its Mastra
+stacks, install and build the 1.91.0 packages first. CI runs the cases and both frameworks' order key at every kill point
+on each push. What it takes to add a framework is at the top of `bench/others/stacks.ts`.
 
 ## Deploy
 

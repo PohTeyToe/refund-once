@@ -1,0 +1,102 @@
+# Repeats the README's guard tables on GitHub's machines, one framework and failure per job. Open the
+# Actions tab, pick "Measure", press "Run workflow". The tables appear on the run's summary page, with the
+# versions, machines and load, and the logs are in its artifacts. No secrets, no model calls.
+name: Measure
+on:
+  workflow_dispatch:
+    inputs:
+      n:
+        description: Runs per cell and framework
+        default: '20'
+  push:
+    branches: [key-by-order]
+    paths: [.github/workflows/measure.yml]
+permissions:
+  contents: read
+concurrency:
+  group: measure-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  N: ${{ inputs.n || '20' }}
+defaults:
+  run:
+    working-directory: bench
+jobs:
+  crash:
+    name: ${{ matrix.framework }}, ${{ matrix.point }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        framework: [single, langgraph, temporal]
+        point: [K0 KM, K1, KP, K2, K3, KR, OLD, DUP]
+        include:
+          - framework: langgraph
+            point: instant
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: bench/**/package-lock.json
+      - run: cp releases/1.91.0/package*.json .
+      - run: npm ci
+      - run: npm ci --prefix others
+      - if: matrix.framework == 'single'
+        run: npm run build
+      - run: lscpu | grep -E 'Model name|^CPU\(s\)'; free -h; node --version; docker --version; uptime
+      - run: bash scripts/run-frameworks.sh
+        env:
+          CONFIGS: ${{ matrix.point != 'instant' && matrix.framework || '' }}
+          POINTS: ${{ matrix.point }}
+          INSTANT: ${{ matrix.point == 'instant' && '1' || '' }}
+      - if: always()
+        run: cat runs/*.out; uptime
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runs-${{ matrix.framework }}-${{ matrix.point }}
+          path: bench/runs
+  cases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: docker compose up -d --wait postgres
+      - run: npx tsx harness/cases.ts --n "$N"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cases
+          path: bench/runs/cases.json
+  tables:
+    needs: [crash, cases]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          path: bench/runs
+          pattern: runs-*
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          path: bench/runs/analysis
+          name: cases
+      - run: npx tsx harness/analyze.ts
+      - run: node harness/tables.ts runs/analysis | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tables
+          path: bench/runs/analysis

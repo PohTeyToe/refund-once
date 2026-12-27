@@ -16,12 +16,26 @@ same tool call and nothing else. These get past it, and past the ledger, whose r
 A key made from the order covers all four, if the refund code also asks the payment service about the
 order before it pays. That is the `order` guard in `bench/src/agent/refund.ts`.
 
+## Earlier work
+
+Sajjad Khan measured crash and resume behaviour across five agent frameworks in
+[Resume Means Resume](https://arxiv.org/abs/2608.03836) (August 4, 2026; I read v3 of August 8): LangGraph 1.2.9,
+CrewAI 1.15.2, LlamaIndex Workflows, pydantic-graph 1.107.1 and AutoGen AgentChat 0.7.5. It goes much further than this project: a formal
+contract, a model checker, real SIGKILLs and concurrent resumes. Its harness has no LLM in it either. It found that LangGraph re-runs
+work it had already recorded after a SIGKILL, and it reported a gap in LangGraph's `sync` durability, where
+the finished work and the next checkpoint are written in no fixed order.
+
+That paper is about what the framework promises. It leaves the key at the payment service outside its contract ("the
+contract governs the plane, not the payment processor"). This page is about that key: with a repeat certain
+to come sooner or later, which key recognises it. The two sets of numbers aren't comparable. The paper tests
+Python packages of July 2026 and this project tests the JavaScript ones of December.
+
 ## What each tool says
 
 | Tool and version | What runs again after a crash | What its docs give you as a key | What that leaves open |
 | --- | --- | --- | --- |
 | Mastra core 1.91.0 (2026-12-18) | Any tool call whose result isn't in the last snapshot | The tool call id plus the payment id | The docs [warn](https://mastra.ai/docs/harness/durable-agents#use-the-tool-call-id-as-an-idempotency-key) that Stripe can remove a key after 24 hours and that a restarted subagent gets new tool call ids. They were already there at 1.89.0, and this project didn't repeat them |
-| LangGraph.js 1.8.2 (2026-12-22) | The step that was running. With the default `async` durability, perhaps the one before it too | None on the checkpointer page | [Durability modes](https://docs.langchain.com/oss/javascript/langgraph/checkpointers#durability-modes): "there is a small risk that LangGraph does not write checkpoints if the process crashes during execution". The page says `sync` can lose recent checkpoints as well. In the runs here it didn't |
+| LangGraph.js 1.8.2 (2026-12-22) | The step that was running. With the default `async` durability, perhaps the one before it too | None on the checkpointer page | [Durability modes](https://docs.langchain.com/oss/javascript/langgraph/checkpointers#durability-modes): "there is a small risk that LangGraph does not write checkpoints if the process crashes during execution". The page says `sync` can lose recent checkpoints as well, and the paper above found a gap in it. The crash tested here, right after the payment, didn't hit one |
 | Temporal TypeScript SDK 1.28.0 (2026-12-09) | An activity whose completion never reached the server | [Workflow run id plus activity id](https://docs.temporal.io/activity-definition#idempotency) | [A reset](https://docs.temporal.io/workflow-execution/event#reset) starts a new execution from a point in the history, so a key with the run id in it changes. That is my reading of the two pages. What I ran is a reset with the tool call id as the key |
 | Inngest 4.28.1 (2026-12-18), docs only, not run | A step whose result wasn't recorded | "[a stable operation key](https://www.inngest.com/docs/guides/handling-idempotency)" of your own | Event ids and function keys stop a duplicate run for 24 hours. They don't cover a step that runs again |
 

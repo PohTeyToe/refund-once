@@ -77,6 +77,11 @@ export function Guards() {
         processes against Postgres and the mock payment service. The model and the payment service each took 250 ms to answer in the agent runs.
       </p>
       <p className="prose">
+        <strong>Earlier work.</strong> Sajjad Khan's <Ext href="https://arxiv.org/abs/2608.03836">Resume Means Resume</Ext> (August 2026)
+        measured what five agent frameworks repeat after a crash, in more depth. This page asks the narrower question of which payment key
+        recognises the repeat.
+      </p>
+      <p className="prose">
         <strong>What the order key does.</strong> The ledger row and the key belong to the order, so a new tool call finds the first one. Before
         paying, it asks the payment service whether this order already has a refund, which still works when the key has expired or the database
         lost its row. If the amounts differ or the service can't say, it pays nothing and hands over to a person.
