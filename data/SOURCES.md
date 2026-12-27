@@ -5,9 +5,9 @@ Mastra 1.89.0, except `1.91.0/`: the same files from the same harness, run on 20
 and redis-streams 0.11.1 (versions logged by each stack in `stack_ready`, and in `results.json` `meta.packages`).
 That set adds the KM kill point and has no capture or variant stacks.
 
-`frameworks/` is a third set, run on 2026-12-27: the same agent on Mastra 1.91.0 (one process), LangGraph.js 1.8.2 and the
-Temporal TypeScript SDK 1.28.0, with four guards and new kill points, from `bench/scripts/run-frameworks.sh`. Its model and payment
-service take 250 ms to answer (0 in the `variant-instant` stacks) and every run has an order of its own.
+`frameworks/` is a third set, run on 2026-12-27: the same agent on Mastra 1.91.0 (one process), LangGraph.js 1.8.2, the
+Temporal TypeScript SDK 1.28.0, CrewAI 1.15.56, Pydantic AI 2.84.0, the OpenAI Agents SDK 0.24.0 and the AI SDK 7.1.21, with four guards and new kill points, from `bench/scripts/run-frameworks.sh`. Its model and payment
+service take 250 ms to answer (0 in the `variant-instant` stacks; `variant-DOWN` stacks start with the payment service down for 8 or 30 s) and every run has an order of its own.
 It ran on GitHub Actions with `.github/workflows/measure.yml`; `results.json` lists the machines, the versions and the highest load.
 `frameworks/cases.json` comes from `bench/harness/cases.ts`: the refund code alone, no agent. `frameworks/raw.tar.gz` holds the raw
 logs of every run. To recompute `results.json`: unpack it, then `cd bench && npx tsx harness/analyze.ts <the raw folder> <output folder>`.

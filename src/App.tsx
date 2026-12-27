@@ -421,7 +421,7 @@ export function App() {
             <code>{RUN}</code>
           </pre>
           <p className="prose">
-            The agent runs on Mastra, LangGraph and Temporal are in the <a href={`${REPO}#run-the-bench`}>README</a>.
+            How to run the agent on each framework is in the <a href={`${REPO}#run-the-bench`}>README</a>.
           </p>
         </section>
 

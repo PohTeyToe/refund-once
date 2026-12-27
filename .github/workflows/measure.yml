@@ -81,6 +81,12 @@ jobs:
         with:
           name: cases-python
           path: bench/runs/cases-python.json
+      # What Resume Means Resume (arXiv 2608.03836) measured on CrewAI's Flows, on the version used here.
+      - run: bash others/setup.sh crewai && others/crewai/.venv/bin/python others/crewai/flow_check.py "$N" | tee runs/crewai-flow.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crewai-flow
+          path: bench/runs/crewai-flow.json
   tables:
     needs: [crash, cases]
     runs-on: ubuntu-latest

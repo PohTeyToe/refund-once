@@ -40,8 +40,8 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit -p .
       - run: npm test
-  # Kills real processes: the refund code's cases, then LangGraph and Temporal at every kill point.
-  crash:
+  # Kills real processes: the refund code's cases, in TypeScript and in the Python port.
+  cases:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -54,12 +54,38 @@ jobs:
           cache: npm
           cache-dependency-path: bench/**/package-lock.json
       - run: npm ci
-      - run: npm ci --prefix others
-      - run: npx tsc --noEmit -p others
-      - run: docker compose --profile temporal up -d --wait postgres temporal
+      - run: pipx install uv && bash others/setup.sh pydantic-ai
+      - run: docker compose up -d --wait postgres
       - run: npx tsx harness/cases.ts --n 5 --check ../data/frameworks/cases.json
-      - run: npx tsx harness/run.ts --config langgraph --arm order --points KM,K1,KP,K2,K3,KR,OLD,DUP --n 1 --settle 3 --latency 250 --fresh-orders --expect-once
-      - run: npx tsx harness/run.ts --config temporal --arm order --points KM,K1,KP,K2,K3,KR,OLD,DUP --n 1 --settle 3 --latency 250 --fresh-orders --expect-once
+      - run: npx tsx harness/cases.ts --n 5 --check ../data/frameworks/cases.json --python others/pydantic-ai/.venv/bin/python
+
+  # The order key on each framework, once at every kill point.
+  crash:
+    name: crash ${{ matrix.framework }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: [langgraph, temporal, crewai, pydantic-ai, openai-agents, ai-sdk]
+    defaults:
+      run:
+        working-directory: bench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: bench/**/package-lock.json
+      - run: npm ci
+      - run: pipx install uv && bash others/setup.sh ${{ matrix.framework }}
+      - if: matrix.framework == 'temporal'
+        run: npx tsc --noEmit -p others
+      - if: matrix.framework == 'ai-sdk'
+        run: npx tsc --noEmit -p others/ai-sdk
+      - run: docker compose --profile temporal up -d --wait postgres temporal
+      - run: npx tsx harness/run.ts --config ${{ matrix.framework }} --arm order --points KM,K1,KP,K2,K3,KR,OLD,DUP --n 1 --settle 3 --deadline 120 --latency 250 --fresh-orders --expect-once
 
   # The README's "Run the bench" commands on both Mastra releases, held to the published endings.
   mastra:

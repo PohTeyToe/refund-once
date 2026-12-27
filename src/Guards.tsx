@@ -1,8 +1,8 @@
 import { cases, frameworks, type Cell } from './data';
-import { ARMS, crashCount, CRASHES, type Count as Counted } from './guards';
+import { ARMS, CONFIGS, crashCount, CRASHES, type Count as Counted } from './guards';
 
 // The same failures against four ways to stop a second refund. The crash rows add up the runs on
-// Mastra, LangGraph and Temporal; the others run the refund code alone. Counts from data/frameworks/.
+// the frameworks in guards.ts; the others run the refund code alone. Counts from data/frameworks/.
 const cellsOf = (point: string, arm: string) => frameworks.cells.filter((c) => c.point === point && c.arm === arm);
 const sum = (cs: Cell[], k: 'runs' | 'toldTwice') => cs.reduce((n, c) => n + (c[k] ?? 0), 0);
 
@@ -26,7 +26,6 @@ const Ext = ({ href, children }: { href: string; children: React.ReactNode }) =>
 );
 
 export function Guards() {
-  const pk = frameworks.meta.packages as Record<string, string>;
   const kr = frameworks.cells.filter((c) => c.point === 'KR');
   const instant = (stack: string) => frameworks.variants.find((v) => v.stack.includes(stack))!;
   const [bg, sync, order] = ['key-variant-instant-async', 'key-variant-instant-sync', 'order-variant-instant-async'].map(instant);
@@ -47,8 +46,8 @@ export function Guards() {
       <p className="lede prose">
         The usual advice is to send the payment service an idempotency key made from the model's tool call id. That covers a repeat of the
         same tool call. It doesn't cover a new tool call for the same refund, and Stripe can forget a key after 24 hours. So I added one more guard, with a key made from the
-        order, and ran everything again on Mastra {pk['@mastra/core']}, LangGraph {pk['@langchain/langgraph']} and Temporal{' '}
-        {pk['@temporalio/worker']} ({frameworks.meta.firstRunAt.slice(0, 10)}).
+        order, and ran everything again on {CONFIGS.map((c) => c.label).join(', ')} ({frameworks.meta.firstRunAt.slice(0, 10)}), each set up as
+        its own docs say.
       </p>
       <table className="board compare guards">
         <thead>
@@ -87,7 +86,7 @@ export function Guards() {
       </p>
       <p className="prose">
         <strong>Where no refund guard was needed.</strong> With or without a key, every run refunded once when the process died at these points:{' '}
-        {harmless.map((r) => r.what.replace(/^Dies /, '')).join('; ')}. {harmless[0].counts[0].runs} runs per point and guard.
+        {harmless.map((r) => r.what.replace(/^Dies /, '')).join('; ')}. At least {Math.min(...harmless[0].counts.map((c) => c.runs))} runs per point and guard.
       </p>
       <p className="prose">
         <strong>Earlier work.</strong> Sajjad Khan's <Ext href="https://arxiv.org/abs/2608.03836">Resume Means Resume</Ext> (August 2026)
