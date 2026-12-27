@@ -6,8 +6,9 @@ case "$1" in
   langgraph | temporal) npm ci --prefix others ;;
   ai-sdk) npm ci --prefix others/ai-sdk && npm run build --prefix others/ai-sdk ;;
   *)
-    python3 -m venv "others/$1/.venv"
-    "others/$1/.venv/bin/pip" install --quiet -r "others/$1/requirements.txt"
+    # uv brings Python 3.12 along: https://docs.astral.sh/uv/getting-started/installation/
+    uv venv --quiet --python 3.12 "others/$1/.venv"
+    uv pip install --quiet --python "others/$1/.venv" -r "others/$1/requirements.txt"
     ;;
 esac
 # others/temporal/rewind.ts resets the Agents SDK's workflows too.

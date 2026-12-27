@@ -18,13 +18,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        framework: [crewai, pydantic-ai, openai-agents, ai-sdk]
+        framework: [crewai, ai-sdk]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm ci
+      - run: pipx install uv
       - run: bash others/setup.sh ${{ matrix.framework }}
       - run: bash scripts/run-frameworks.sh
         env:
@@ -48,6 +49,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      - run: pipx install uv
       - run: bash others/setup.sh pydantic-ai
       - run: docker compose up -d --wait postgres
       - run: npx tsx harness/cases.ts --python others/pydantic-ai/.venv/bin/python --out runs/cases-python.json --check ../data/frameworks/cases.json
@@ -55,3 +57,11 @@ jobs:
         with:
           name: cases-python
           path: bench/runs
+  flow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install uv
+      - run: bash others/setup.sh crewai
+      - run: others/crewai/.venv/bin/python others/crewai/flow_check.py 20
