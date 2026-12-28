@@ -34,7 +34,7 @@ export class Film extends Counter {
   /** The switch has been seen to help: a plug came out, and it paid only once. Not before that does the cat turn it off. */
   private proved = false;
   /** How the last round ended, once the robot has noted it. */
-  last: { paid: number; crashed: boolean; hand: boolean } | null = null;
+  last: { paid: number; notes: number; crashes: number; hand: boolean } | null = null;
 
   constructor(L: Layout) {
     super(L, 1045);
@@ -61,6 +61,14 @@ export class Film extends Counter {
     }
     this.check = on;
     this.keepToTheRule(0);
+  }
+  protected over() {
+    super.over();
+    this.swept = null;
+  }
+  /** More crashes in one round than the real runs had. */
+  get beyond() {
+    return this.events > 1 && !this.leaving;
   }
   /** All but one: whoever checks first pays once, and the cat sits on what the headline says. */
   private sweep() {
@@ -153,7 +161,7 @@ export class Film extends Counter {
   }
   protected done() {
     if (this.shows === 'Already paid') this.proved = true;
-    this.last = { paid: this.paid, crashed: this.events > 0, hand: this.handled };
+    this.last = { paid: this.paid, notes: this.pile, crashes: this.events, hand: this.handled };
   }
   protected *settled(): Act {
     const { C, L } = this;
@@ -181,7 +189,6 @@ export class Film extends Counter {
     if (this.guest) this.guest.x.to = -300;
     yield* this.change(() => {
       this.flipped = false;
-      this.swept = null;
       this.round = this.alone ? ROUNDS[(this.n = (this.n + 1) % ROUNDS.length)] : 'free';
       this.guest = null;
       if (this.round !== 'queue') return;

@@ -18,9 +18,9 @@ export class Stage<C extends Made> {
   private width = 0;
   private height = 0;
   private dots = 1;
-  /** At most this many dots to a pixel. Every one of them costs time on each frame: a phone gets fewer from the start,
-   *  and anything that can't keep up gets fewer still (main.ts). */
-  finest = innerWidth < 760 ? 1.5 : 2;
+  /** At most this many dots to a pixel. Every one of them costs time on each frame: everybody starts
+   *  with fewer than a sharp screen has, and anything that can't keep up gets fewer still (main.ts). */
+  finest = 1.5;
   private hot = false;
   private left = 0;
   private readonly canvas: HTMLCanvasElement;

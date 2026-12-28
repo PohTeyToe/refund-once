@@ -31,7 +31,7 @@ test('pulled at any moment, it pays as often as the real ones did', () => {
           }
           film.step(DT);
         }
-        if (!film.last?.crashed || !point) continue; // it was already over
+        if (!film.last?.crashes || !point) continue; // it was already over
         assert.ok(CRASHES[point], point);
         // All seven ended the same way here, every time.
         const cells = results.cells.filter((c: any) => c.arm === (check ? 'order' : 'unguarded') && c.point === point);
@@ -78,6 +78,20 @@ test('left alone, the film goes through its rounds, each in 12 seconds, and neve
   }
 });
 
+test('more crashes than were measured are never left standing without saying so', () => {
+  for (let first = 1; first < 4; first += 0.1) {
+    const film = new Film(WIDE);
+    let crashes = 0;
+    while (film.t < 30 && !film.last) {
+      film.lastHand = film.t;
+      if (film.plug.in && film.t > first + crashes * 1.7 && crashes < 4) film.cut('hand'), crashes++;
+      film.step(DT);
+      if (!film.leaving) assert.equal(film.beyond, film.events > 1);
+      if (film.pile > 2) assert.ok(film.beyond);
+    }
+  }
+});
+
 test('while the headline says once, the cat never sits on more than one banknote, whenever the switch is flipped', () => {
   for (const L of [WIDE, TALL])
     for (let at = 0.1; at < 24; at += 0.15) {
@@ -116,8 +130,14 @@ test('no hand can get them stuck', () => {
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let run = 0; run < 16; run++) {
     const s = new Film(run % 2 ? WIDE : TALL);
+    let order = 0;
     for (let i = 0; i < 120 * 40; i++) {
       s.step(DT);
+      // A round never inherits money, and nothing is paid that wasn't counted.
+      const money = s.pile + s.fly.filter((f) => !f.guest).length;
+      assert.ok(s.leaving ? !s.fly.length : money <= s.paid, `run ${run}: ${money} banknotes after ${s.paid} payments`);
+      if (s.order !== order) assert.equal(money + s.paid, 0, `run ${run}: starts with money`);
+      order = s.order;
       if (random() > 0.006) continue;
       const k = random();
       if (k < 0.4) s.plug.in ? s.cut('hand') : s.plugIn('hand');
@@ -127,9 +147,9 @@ test('no hand can get them stuck', () => {
       else s.setCheck(random() < 0.5, 'hand');
     }
     if (s.plug.by === 'hand') s.letGo();
-    const { order, t } = s;
-    while (s.order < order + 2 && s.t < t + 60) s.step(DT);
-    assert.ok(s.order >= order + 2, `run ${run}: stuck in ${s.R.phase}, plug ${s.plug.in}, toy ${s.item.at}`);
+    const { t } = s, from = s.order;
+    while (s.order < from + 2 && s.t < t + 60) s.step(DT);
+    assert.ok(s.order >= from + 2, `run ${run}: stuck in ${s.R.phase}, plug ${s.plug.in}, toy ${s.item.at}`);
     for (const o of [s.R, s.C]) for (const [k, v] of Object.entries(o)) assert.ok(typeof (v as any)?.v !== 'number' || Number.isFinite((v as any).v), k);
   }
 });

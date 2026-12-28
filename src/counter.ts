@@ -84,6 +84,8 @@ export type Layout = {
   win: { x: number; y: number; w: number; h: number } | null;
   /** The plug's label, where it has a place of its own. */
   label: { x: number; y: number; w: number; h: number } | null;
+  /** What wasn't measured, on the wall above the cat: x, y and width. */
+  limit: [number, number, number];
   /** What a hand can press on the counter's front. */
   press: [number, number][];
   next: number;
@@ -110,6 +112,7 @@ export const WIDE: Layout = {
   list: { x: 1176, y: 262, s: 1 },
   win: { x: 92, y: 56, w: 216, h: 230 },
   label: null,
+  limit: [334, 92, 300],
   press: [[640, 606]],
   next: 246,
   guest: 1.12,
@@ -135,6 +138,7 @@ export const TALL: Layout = {
   list: { x: 446, y: 258, s: 0.98 },
   win: { x: 44, y: 118, w: 200, h: 236 },
   label: { x: 16, y: 972, w: 268, h: 66 },
+  limit: [24, 400, 300],
   press: [[362, 850]],
   next: 104,
   guest: 1,
@@ -395,7 +399,7 @@ export abstract class Counter {
     if (this.plug.in) return;
     Object.assign(this.plug, { in: true, by: null, ...this.L.socket, a: 0, vx: 0, vy: 0, va: 0 });
     this.power = true;
-    this.robotDoes.play(this.robot());
+    if (!this.leaving) this.robotDoes.play(this.robot()); // otherwise it starts with the next one
   }
   grab() {
     this.touched();
@@ -903,22 +907,28 @@ export abstract class Counter {
   protected get rich() {
     return this.pile > 1;
   }
+  /** The one place where a round ends: from here on nobody pays, and nothing is in the air or in a hand any more. */
+  protected over() {
+    this.robotDoes.stop();
+    this.fly = [];
+    this.R.held = null;
+  }
   /** Off with the money, and the next one in. `between` runs while nobody is looking. */
   protected *change(between: () => void): Act {
     const { C, L } = this;
     this.leaving = true;
-    this.fly = [];
+    this.over();
     this.catDoes.play(this.cat());
     this.sit();
     C.walk = { from: C.x, to: L.cat - L.socket.x - 480, t: 0, d: 0.5 };
     yield 0.52;
+    this.over();
     this.order++;
     this.pile = 0;
     C.lift.set(0);
     this.roll = 0;
     this.fresh();
     this.item.at = 'mouth';
-    this.R.held = null;
     this.leaving = false;
     between();
     C.walk = { from: C.x, to: L.cat, t: 0, d: 0.5 };

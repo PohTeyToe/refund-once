@@ -21,15 +21,17 @@ const newFilm = (L: Layout, before?: Film) => {
   return film;
 };
 const film = new Stage($('#film'), WIDE, TALL, newFilm);
-const check = $<HTMLButtonElement>('#check'), rules = all('h1 > span');
+const check = $<HTMLButtonElement>('#check'), rules = all('h1 > span'), limit = $('#limit');
 let filmEnd: Film['last'] = null;
 film.onDraw = (show) => {
   if (check.getAttribute('aria-checked') !== String(show.check)) check.setAttribute('aria-checked', String(show.check));
   // The headline is the rule, and only the switch changes it. What happened this time is on the till.
   if (rules[0].hidden !== show.rule) rules.forEach((rule, on) => (rule.hidden = !!on !== show.rule));
+  if (limit.ariaHidden !== String(!show.beyond)) limit.ariaHidden = String(!show.beyond);
   if (show.last === filmEnd) return;
   filmEnd = show.last;
-  if (filmEnd?.hand && filmEnd.crashed) heard(filmEnd.paid > 1 ? 'The cat got paid twice.' : 'The cat got paid once.');
+  if (!filmEnd?.hand || !filmEnd.crashes) return;
+  heard(`The cat got paid ${filmEnd.notes > 2 ? 'again and again' : filmEnd.notes > 1 ? 'twice' : 'once'}.${filmEnd.crashes > 1 ? ` ${limit.textContent}` : ''}`);
 };
 check.addEventListener('click', () => {
   film.show.setCheck(!film.show.check, 'hand');
@@ -95,17 +97,18 @@ let running = 0, last = 0;
 /** One of the two at a time: the one that fills the view, or the one a hand is on. */
 let playing: typeof film | Row | null = null;
 const moving = () => !document.hidden && !paused && !calm && !!playing;
-/** Sixty frames in a row that average below 40 a second: draw the film with fewer dots from now on. */
+/** Twenty-four frames in a row that average below 40 a second: draw with fewer dots from now on. The seven are drawn
+ *  again only while they are out of view, because that takes a moment itself. */
 let slow = 0, counted = 0;
 function keepUp(gap: number) {
   if (gap > 250 || playing !== film) return void (slow = counted = 0);
   slow += gap;
-  if (++counted < 60) return;
+  if (++counted < 24) return;
   const lagging = slow / counted > 25;
   slow = counted = 0;
   if (!lagging || film.finest <= 1) return;
-  film.finest = Math.max(1, film.finest * 0.75);
-  film.layout();
+  film.finest = row.finest = 1;
+  layout();
 }
 function frame(now: number) {
   keepUp(now - last);
@@ -155,6 +158,8 @@ less.addEventListener('change', () => {
 function layout() {
   film.layout();
   const L = film.show.L, [x, y] = [L.counter.x + 14, L.counter.y + 34];
+  const [lx, ly, lw] = L.limit;
+  film.put(limit, lx, ly, lw);
   film.put(check, x, y, L.tall ? L.W - x - 6 : 420, L.floor - y);
   for (const e of all<HTMLCanvasElement>('#events canvas')) icon(e);
   row.layout(film.root.clientHeight, longest);

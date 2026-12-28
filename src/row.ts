@@ -51,7 +51,7 @@ function catIn(pose: CatPose) {
   return rest(C);
 }
 
-type Bay = { spot: HTMLElement; robot: HTMLCanvasElement; money: HTMLCanvasElement; cat: HTMLCanvasElement; visit: HTMLElement; count: [Text, HTMLElement, Text]; notes: Spring; hop: Spring; shown: string; beat: number };
+type Bay = { spot: HTMLElement; robot: HTMLCanvasElement; money: HTMLCanvasElement; cat: HTMLCanvasElement; visit: HTMLElement; count: ChildNode[]; notes: Spring; hop: Spring; shown: string; beat: number };
 
 /** When each accident begins, how far one robot is behind its neighbour, and what each of them then goes through. */
 const [BEGINS, WAVE, HAPPENS, ASKS_ITSELF, TOLD] = [[0.35, 4.6], 0.1, 0.75, 1.35, 2.5];
@@ -77,6 +77,8 @@ export class Row {
   private left = 0;
   private k = 0;
   private thick = THIN;
+  /** At most this many dots to a pixel, as in stage.ts. */
+  finest = 1.5;
   private readonly root: HTMLElement;
   private readonly robots: Robot[];
   private readonly bays: Bay[];
@@ -92,7 +94,9 @@ export class Row {
       floor.append(money);
       // The number of the visit, held up while that is what they ask about. One of them never gets to know it.
       const visit = Object.assign(document.createElement('b'), { ariaHidden: 'true', className: ending(r, 'key', 'K2') ? '' : 'none' });
-      const count: Bay['count'] = [document.createTextNode('\u00a0'), document.createElement('span'), document.createTextNode('')];
+      // Two of its words go where there is no room for them.
+      const word = (className: string) => Object.assign(document.createElement('span'), { className });
+      const count = [document.createTextNode('\u00a0'), word('wide'), word('phone'), document.createTextNode('')];
       small.append(...count);
       spot.append(robot, floor, visit, cat, Object.assign(document.createElement('span'), { className: 'name', textContent: short(r.name) }), small);
       list.append(spot);
@@ -136,9 +140,9 @@ export class Row {
     while (this.begun < 2 && this.t >= BEGINS[this.begun]) this.onBegin(this.begun++);
     while (this.told < 2 && this.t >= BEGINS[this.told] + TOLD) this.onEnd(this.told++, !this.touring);
   }
-  private say(b: Bay, before: string, middle = '', after = '') {
-    [before, middle, after].forEach((text, i) => {
-      if (b.count[i].textContent !== text) b.count[i].textContent = text;
+  private say(b: Bay, ...words: [string, string?, string?, string?]) {
+    b.count.forEach((e, i) => {
+      if (e.textContent !== (words[i] ?? '')) e.textContent = words[i] ?? '';
     });
   }
   step(dt: number) {
@@ -188,7 +192,7 @@ export class Row {
   /* ---- drawing ---- */
   /** As big as the screen allows with everything on it. */
   layout(screen: number, longest: string[]) {
-    const { root } = this, spots = this.bays.map((b) => b.spot);
+    const { root } = this, scrolled = scrollY, spots = this.bays.map((b) => b.spot);
     root.style.setProperty('--k', '0px');
     root.style.setProperty('--top', '0');
     root.style.minHeight = '0';
@@ -200,12 +204,14 @@ export class Row {
       p.style.minHeight = `${p.offsetHeight}px`;
       p.replaceChildren(...now);
     });
-    const rows = new Set(spots.map((s) => s.offsetTop)).size, left = (screen - root.offsetHeight) / rows, wide = spots[0].clientWidth / (W - 52);
+    const rows = new Set(spots.map((s) => s.offsetTop)).size, left = (screen - 1 - root.offsetHeight) / rows, wide = spots[0].clientWidth / (W - 52);
     root.style.minHeight = '';
     this.thick = clamp((left / wide - (BOTTOM - above(0))) / MOST, THIN, THICK);
     this.k = Math.max(0.15, Math.min(left / (BOTTOM - above(this.thick)), wide));
     root.style.setProperty('--k', `${this.k}px`);
     root.style.setProperty('--top', `${above(this.thick)}`);
+    // Shorter for a moment, the page may have slipped away under the visitor.
+    if (scrollY !== scrolled) scrollTo(0, scrolled);
     this.poses.clear();
     for (const pose of ROBOTS) this.pose(`robot ${pose}`, pose !== 'off', () => standing(robotIn(pose), L, CAT, pose !== 'off'));
     this.pose('money', true, () => stack(CAT, L.floor, MOST, this.thick));
@@ -216,7 +222,7 @@ export class Row {
     this.draw(true);
   }
   private pose(name: string, lit: boolean, paint: () => void) {
-    const c = document.createElement('canvas'), k = this.k * Math.min(2, devicePixelRatio || 1), g = c.getContext('2d')!;
+    const c = document.createElement('canvas'), k = this.k * Math.min(this.finest, devicePixelRatio || 1), g = c.getContext('2d')!;
     [c.width, c.height] = [Math.ceil((W + 2 * EDGE) * k), Math.ceil((BOTTOM - above(this.thick)) * k)];
     g.setTransform(k, 0, 0, k, EDGE * k, -above(this.thick) * k);
     use(g, lit);
@@ -263,8 +269,8 @@ export class Row {
       b.cat.style.transform = `translateY(${-up - b.hop.v * k}px)`;
       // The number counts along with its pile, and there is none before there is something to count.
       if (!over) return;
-      if (sum) this.say(b, '', 'paid ', `twice: ${Math.round(b.notes.v)} of ${sum[1]}`);
-      else this.say(b, 'no ', 'visit ', 'number');
+      if (sum) this.say(b, '', 'paid ', 'twice: ', `${Math.round(b.notes.v)} of ${sum[1]}`);
+      else this.say(b, 'no ', 'visit ', '', 'number');
     });
   }
 }

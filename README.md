@@ -140,7 +140,7 @@ nothing written and pays again. Every part of the picture stands for something i
 
 1. **The film** plays by itself and goes differently each round. The plug, the switch and the cat can be touched at any time; after six quiet
    seconds it goes on. In one round the cat pulls the plug again and again. That is a joke about the same fault: the measured runs had one
-   crash each, so the page puts no number on it.
+   crash each. From the second crash in a round on, whoever caused it, the page says so.
 2. **The seven** stand in a row with a cat each. Choose what they ask themselves before they pay, and all seven go through the two accidents,
    one after the other: unplugged right after paying, then the same toy again. Each cat sits on one banknote for every run in which its robot
    paid twice (20 runs per accident). Until somebody chooses, they go through the three questions by themselves. CrewAI's tools never learn

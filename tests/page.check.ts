@@ -73,6 +73,9 @@ async function film(width: number, height: number) {
   // Hands off for the first round: it plays by itself.
   await page.waitForFunction(() => document.querySelector<HTMLElement>('#film')!.dataset.paid === '2', null, { timeout: 15_000 });
   await shot(o, 'film');
+  assert.equal(await page.locator('#limit').evaluate((e) => getComputedStyle(e).opacity), '0');
+  // The cat overdoes it in the next round, and the page says that this wasn't measured.
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#limit')!).opacity === '1', null, { timeout: 15_000 });
   assert.deepEqual(await said(page), [], 'nobody touched anything, so nothing is read out');
   await page.reload();
   await moment(page, '#film', 'danger');
@@ -139,6 +142,54 @@ async function seven(width: number, height: number) {
   }
   assert.deepEqual(await said(page), [1, 2, 0].flatMap((ask) => ACCIDENTS.map((a) => answer(robots, ASKS[ask], a).join(''))));
   await done(o, 'seven');
+}
+
+/** Changing one's mind at any moment: the old round is over at once, and the new one ends as if nothing had been before. */
+async function changes() {
+  const o = await open(1280, 800), { page } = o;
+  await page.locator('#real').evaluate((e) => e.scrollIntoView());
+  const wrong = await page.evaluate(async () => {
+    const asks = [...document.querySelectorAll<HTMLElement>('#asks button')], wrong: string[] = [];
+    for (let i = 0; i < 60; i++) {
+      await new Promise((go) => setTimeout(go, 40 + ((i * 397) % 900)));
+      asks[(i * 2 + 1) % 3].click();
+      const look = (when: string) => {
+        const text = [...document.querySelectorAll('#events p, #tools small')].map((e) => e.textContent!.trim()).join('');
+        const low = [...document.querySelectorAll<HTMLElement>('.money')].every((c) => new DOMMatrix(getComputedStyle(c).transform).m42 > 40 * 4 * parseFloat(getComputedStyle(c).getPropertyValue('--k')));
+        if (text || !low) wrong.push(`choice ${i}, ${when}: "${text}"${low ? '' : ', old money'}`);
+      };
+      look('at once');
+      await new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(go)));
+      look('two frames later');
+    }
+    asks[1].click();
+    asks[2].click();
+    return wrong;
+  });
+  assert.deepEqual(wrong, []);
+  await page.waitForFunction((t) => document.querySelectorAll('#events p')[1].textContent === t, answer(robots, 'order', 'DUP').join(''), { timeout: 15_000 });
+  assert.deepEqual(new Set(await page.locator('#tools small').allTextContents()), new Set(['paid twice: 0 of 40']));
+  await done(o, 'changing the question 60 times');
+}
+
+/** What must be read can be read: no text under 13 px, and enough contrast on its own background. */
+async function legible() {
+  for (const [w, h] of [[320, 568], [844, 390], [1440, 900]]) {
+    const o = await open(w, h);
+    const small = await o.page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('main *, footer *')]
+        .filter((e) => e.checkVisibility() && !e.closest('.unseen, [aria-hidden=true], #tools canvas') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()))
+        .map((e) => [e.textContent!.trim().slice(0, 30), parseFloat(getComputedStyle(e).fontSize)] as const)
+        .filter(([, px]) => px < 13),
+    );
+    assert.deepEqual(small, [], `${o.name}: too small to read`);
+    await done(o, 'legible');
+  }
+  const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
+  const colour = (name: string) => css.match(new RegExp(`--${name}: (#\\w{6})`))![1];
+  const light = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((n, x, i) => n + x * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a: string, b: string) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  assert.ok(contrast('#ffffff', colour('floor')) >= 4.5 && contrast(colour('yellow'), colour('floor')) >= 3 && contrast(colour('ink'), colour('yellow')) >= 4.5 && contrast(colour('ink'), colour('wall')) >= 4.5);
 }
 
 /** Nothing moves that isn't in view, and a plug held in the hand comes back when it is let go. */
@@ -277,7 +328,7 @@ async function sizes() {
 }
 
 // Three at a time: more would only measure how busy the machine is.
-const work = [() => film(390, 844), () => film(1440, 900), () => seven(1440, 900), () => seven(390, 844), () => seven(360, 640), () => seven(1280, 600), () => seven(1280, 800), quiet, sizes, keyboard, () => calm(390, 664), () => calm(1280, 720), thumb, programmers];
+const work = [() => film(390, 844), () => film(1440, 900), () => seven(1440, 900), () => seven(390, 844), () => seven(360, 640), () => seven(1280, 600), () => seven(1280, 800), quiet, sizes, changes, keyboard, legible, () => calm(390, 664), () => calm(1280, 720), thumb, programmers];
 await Promise.all([0, 1, 2].map(async () => {
   for (let next; (next = work.shift()); ) await next();
 }));

@@ -50,7 +50,7 @@ test('a plain crash with instant answers is told as measured', () => {
 
 test('the page keeps to its words, and says what is made up, by whom and who came first', () => {
   const html = text('index.html');
-  const count = (part: string) => part.replace(/<span hidden>.*?<\/span>/s, ' ').replace(/<script.*?<\/script>|<(\w+) class="unseen".*?<\/\1>|<[^>]+>/gs, ' ').split(/\s+/).filter(Boolean).length;
+  const count = (part: string) => part.replace(/<span (hidden|id="limit").*?<\/span>/gs, ' ').replace(/<script.*?<\/script>|<(\w+) class="unseen".*?<\/\1>|<[^>]+>/gs, ' ').split(/\s+/).filter(Boolean).length;
   const first = count(html.slice(html.indexOf('<main>'), html.indexOf('</section>')));
   assert.ok(first <= 30, `${first} words on the first screen`);
   assert.ok(count(html.slice(html.indexOf('<body>'))) <= 250);
