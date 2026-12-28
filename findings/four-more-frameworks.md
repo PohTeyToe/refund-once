@@ -54,7 +54,7 @@ the refund is paid. With no delay, a crash right after the payment, 20 runs each
 The Workflow SDK hands a step's result to the workflow "before its write commits"
 ([`WORKFLOW_RUN_AHEAD_DEPTH`](https://workflow-sdk.dev/docs/configuration/runtime-tuning#workflow_run_ahead_depth), 10 by default). Here the crash came
 27 to 86 ms after the model's answer, and the answer was lost every time. The restarted run asked the model again and got a new tool call id for the
-same step. Mastra isn't in this table: its runs of 2026-12-26 had no delay either, and the id stayed the same in 40 of 40. Real models and payment services are rarely that fast, so 250 ms is the fairer number and this is the edge. It is also why "once" in
+same step. Mastra isn't in this table: its runs of 2026-12-26 had no delay either, and the id stayed the same in 80 of 80 crashes right after the payment. Real models and payment services are rarely that fast, so 250 ms is the fairer number and this is the edge. It is also why "once" in
 the table for this key means "once at that speed".
 
 ## When the payment service is down
