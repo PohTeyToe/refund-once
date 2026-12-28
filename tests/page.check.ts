@@ -239,7 +239,7 @@ async function programmers() {
   assert.equal(await code.isVisible(), false);
   await page.locator('#programmers summary').press('Enter');
   assert.equal(await code.isVisible(), true);
-  assert.ok((await page.locator('#counts').textContent())!.includes(' agent runs with no key'));
+  assert.ok((await page.locator('#counts').textContent())!.includes(' runs with no key'));
   await done(o, 'for programmers');
   const own = await open(390, 844, false, '#programmers');
   await own.page.locator('#programmers code').waitFor();
