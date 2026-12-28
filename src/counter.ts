@@ -277,6 +277,9 @@ export function face(C: Cat, o: Partial<typeof FACE> = {}) {
 
 export const NOTE = 26; // how high one banknote lifts the cat
 
+/** Nothing that moves is ever above this. */
+export const highest = (L: Layout) => Math.min(L.list.y - 104, L.stand - 400);
+
 /** One counter, one robot, one cat. What they get up to is decided in film.ts. */
 export abstract class Counter {
   readonly L: Layout;
@@ -415,8 +418,14 @@ export abstract class Counter {
     if (p.by !== 'hand') return;
     this.touched();
     p.x = x - 28;
-    p.y = Math.min(y, this.lowest);
+    p.y = clamp(y, highest(this.L) + 90, this.lowest);
     p.a = clamp((p.x - this.L.socket.x) / 500, -0.5, 0.6);
+    this.level();
+  }
+  /** The plug's other end doesn't go through the floor, whoever has it. */
+  private level() {
+    const { plug: p, L } = this;
+    p.a = Math.min(p.a, Math.asin(clamp((L.floor - p.y) / (66 * L.plug))));
   }
   letGo() {
     const { plug: p, L } = this;
@@ -1018,6 +1027,7 @@ export abstract class Counter {
       p.vx *= 1 - 2 * dt;
       p.x = Math.min(p.x, L.cat - 90);
     }
+    if (!p.in) this.level();
     p.slack = Math.max(0, p.slack - dt * 2.6);
     if (p.by === 'tail') {
       p.x = C.tipX.v - this.grip;

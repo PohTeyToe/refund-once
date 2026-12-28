@@ -885,42 +885,188 @@ export function robotFront(R: Robot, L: Layout, order = 0) {
 }
 
 /* ---------- all together ---------- */
-export function scene(s: Counter & { swept?: { n: number; x: number } | null }, guest: Guest | null, right: number, hot: boolean) {
-  const { L, R, C, item: I } = s,
-    tucked = !R.held && R.gy.v > L.counter.y - 6 && L.tall;
-  list(L, s);
-  g.save();
-  g.beginPath();
-  g.rect(0, L.counter.y - 2000, right, 2040);
-  g.clip();
-  robotBack(R, L);
-  robot(R, L, s.power);
-  if (R.held === 'toy' || tucked) robotFront(R, L, s.order);
-  g.restore();
-  counter(L, right);
-  till(L, s);
-  const wire = () => {
-    cord(s);
-    plug(s, hot);
-    if (guest) mouse(guest, L);
-  };
-  if (C.walk) wire();
-  if (s.swept) pile(C.x - s.swept.x, L, s.swept.n);
-  pile(C.x, L, s.pile);
-  cat(C, L.floor, s.power);
-  if (I.at === 'mouth') toy(C.hx.v + 44 + C.lx.v * 20, C.hy.v + 44, -0.25, s.order, 0.8);
-  if (I.at === 'counter') toy(I.x.v, I.y.v, I.r.v, s.order);
-  for (const f of s.fly) {
-    const u = f.t,
-      x = f.x + ((f.guest ? L.next : C.x) - f.x) * u,
-      y = f.y + (L.floor - (f.guest ? 0 : s.pile * NOTE) - 13 - f.y) * u * u - Math.sin(u * Math.PI) * 30;
-    note(x, y, f.r * (1 - u) - u * 0.2, 1 + u * 0.5);
+type Show = Counter & { guest?: Guest | null; swept?: { n: number; x: number } | null };
+type Box = [left: number, top: number, right: number, bottom: number];
+/** One piece of the picture: what it covers, what it depends on, and how it's painted. As long as nothing it depends
+ *  on has changed there is no need to paint it again (stage.ts). */
+export type Part = { name: string; box: (s: Show) => Box | null; needs: (s: Show) => unknown[]; paint: (s: Show, hot: boolean) => void };
+
+/** Rounded to what can still be seen: a quarter of a unit for places, a thousandth for angles and faces. */
+const place = (...v: number[]) => v.map((x) => Math.round(x * 4)),
+  fine = (...v: number[]) => v.map((x) => Math.round(x * 500));
+const around = (points: [number, number, number][]): Box => [
+  Math.min(...points.map(([x, , r]) => x - r)),
+  Math.min(...points.map(([, y, r]) => y - r)),
+  Math.max(...points.map(([x, , r]) => x + r)),
+  Math.max(...points.map(([, y, r]) => y + r)),
+];
+/** On a phone the idle hand rests behind the counter. */
+const tucked = ({ R, L }: Show) => !R.held && R.gy.v > L.counter.y - 6 && L.tall;
+const paws = ({ C }: Show) => [C.pL, C.pR];
+
+/** From the back to the front. The counter itself belongs to the room. */
+export const PARTS: Part[] = [
+  {
+    name: 'list',
+    box: ({ L: { list: b } }) => [b.x - 126 * b.s, b.y - 102 * b.s, b.x + 126 * b.s, b.y + 96 * b.s],
+    needs: (s) => [s.order, ...fine(s.scribble, s.roll)],
+    paint: (s) => list(s.L, s),
+  },
+  {
+    name: 'robot',
+    box: (s) => {
+      const { R, L } = s,
+        x = L.robot,
+        [l, t, r] = around([
+          [x, L.stand - 200, 130],
+          [x + R.lean.v * 0.42 + R.hx.v, L.stand - 276 + R.hy.v, 128],
+          [R.rx.v, R.ry.v, 84],
+          [x + 116, L.stand - 176, 20],
+          ...(R.held === 'toy' || tucked(s) ? ([[R.gx.v, R.gy.v, 130]] as [number, number, number][]) : []),
+        ]);
+      return [l, t, r, L.counter.y];
+    },
+    needs: (s) => {
+      const { R } = s,
+        hand = R.held === 'toy' || tucked(s);
+      return [...place(R.hx.v, R.hy.v, R.lean.v, R.drop.v, R.rx.v, R.ry.v), ...fine(R.tilt.v, R.lx.v, R.ly.v, R.lid.v, R.brow.v, R.up.v, R.smile.v, R.sq.v * 4), hand, ...(hand ? [R.held, s.order, ...place(R.gx.v, R.gy.v), ...fine(R.rot.v)] : [])];
+    },
+    paint: (s) => {
+      const { R, L } = s;
+      g.save();
+      g.beginPath();
+      g.rect(-2000, L.counter.y - 2000, 6000, 2000);
+      g.clip();
+      robotBack(R, L);
+      robot(R, L, s.power);
+      if (R.held === 'toy' || tucked(s)) robotFront(R, L, s.order);
+      g.restore();
+    },
+  },
+  {
+    name: 'till',
+    box: ({ L: { till: c, counter: b } }) => [c.x - 112 * c.s, b.y - 110 * c.s, c.x + 78 * c.s, b.y + 4],
+    needs: (s) => fine(s.drawer.v),
+    paint: (s) => till(s.L, s),
+  },
+  {
+    name: 'pile',
+    box: (s) => (s.pile || s.swept ? [s.C.x - 124 - (s.swept?.x ?? 0), s.L.floor - Math.max(s.pile, s.swept?.n ?? 0) * NOTE - 12, s.C.x + 124, s.L.floor + 18] : null),
+    needs: (s) => [s.pile, s.swept?.n, ...place(s.C.x, s.swept?.x ?? 0)],
+    paint: (s) => {
+      if (s.swept) pile(s.C.x - s.swept.x, s.L, s.swept.n);
+      pile(s.C.x, s.L, s.pile);
+    },
+  },
+  {
+    name: 'cat',
+    box: ({ C, L }) => {
+      const G = catGeom(C, L.floor);
+      return around([
+        [C.hx.v, C.hy.v, 124],
+        [G.px, G.fl - 40, 96],
+        [C.x - 130, G.fl - 80, 80],
+        [C.pL.x.v, C.pL.y.v, 24],
+        [C.pR.x.v, C.pR.y.v, 24],
+        [C.x, L.floor + 6, 12],
+        ...(C.reach.v > 0.01 ? ([[C.tipX.v, C.tipY.v, 40]] as [number, number, number][]) : []),
+      ]);
+    },
+    needs: (s) => {
+      const { C } = s;
+      return [
+        ...place(C.x, C.hx.v, C.hy.v, C.lift.v, C.hop.v, C.lean.v, C.tipX.v, C.tipY.v),
+        Math.sign(C.lx.v), // the ears follow its eyes to one side or the other
+        ...paws(s).flatMap((p) => [p.out, ...place(p.x.v, p.y.v)]),
+        ...fine(C.sq.v, C.roll.v, C.tail.v, C.reach.v, C.lx.v, C.ly.v, C.tilt.v, C.cheek.v, C.ear.v, C.wide.v, C.pupil.v, C.lid.v, C.sly.v, C.low.v, C.mouth.v, C.smile.v),
+      ];
+    },
+    paint: (s) => cat(s.C, s.L.floor, s.power),
+  },
+  {
+    name: 'toy',
+    box: ({ item: I, C }) => (I.at === 'mouth' ? around([[C.hx.v + 44 + C.lx.v * 20, C.hy.v + 44, 124]]) : I.at === 'counter' ? [I.x.v - 130, I.y.v - 116, I.x.v + 130, I.y.v + 82] : null),
+    needs: ({ item: I, C, order }) => [I.at, order, ...(I.at === 'mouth' ? place(C.hx.v, C.hy.v, C.lx.v * 20) : [...place(I.x.v, I.y.v), ...fine(I.r.v)])],
+    paint: ({ item: I, C, order }) => {
+      if (I.at === 'mouth') toy(C.hx.v + 44 + C.lx.v * 20, C.hy.v + 44, -0.25, order, 0.8);
+      if (I.at === 'counter') toy(I.x.v, I.y.v, I.r.v, order);
+    },
+  },
+  {
+    name: 'notes',
+    box: (s) => (s.fly.length ? around(flying(s).map(([x, y]) => [x, y, 112])) : null),
+    needs: (s) => flying(s).flatMap((f) => fine(...f)),
+    paint: (s) => flying(s).forEach((f) => note(...f)),
+  },
+  {
+    name: 'arm',
+    box: (s) => {
+      const { R, L } = s;
+      if (R.held === 'toy' || tucked(s)) return null;
+      const shoulder = L.robot + R.lean.v * 0.3 - 72;
+      return around([
+        [shoulder, L.stand - 176 + R.drop.v * 0.2, 16],
+        [R.gx.v, R.gy.v, R.held ? 138 : 50],
+        [(shoulder + R.gx.v) / 2 - 26, Math.max(L.stand - 176, R.gy.v) + 14, 24],
+      ]);
+    },
+    needs: ({ R }) => [R.held, ...place(R.lean.v * 0.3, R.drop.v * 0.2, R.gx.v, R.gy.v), ...fine(R.rot.v)],
+    paint: ({ R, L }) => robotFront(R, L),
+  },
+  {
+    // In front of the money, so that nothing ever covers what the till says.
+    name: 'sign',
+    box: ({ L: { till: c, counter: b } }) => [c.x - 152 * c.s, b.y - 200 * c.s, c.x + 152 * c.s, b.y - 74 * c.s],
+    needs: (s) => [s.shows, ...fine(s.ping.v, s.turn.v)],
+    paint: (s) => sign(s.L, s),
+  },
+  {
+    name: 'wire',
+    box: ({ plug: p, L, guest: M }) => {
+      const [l, t, r] = around([[p.x + 20, p.y, 110], ...(M ? ([[M.x.v, M.y.v - M.hop.v - 70, 110]] as [number, number, number][]) : [])]);
+      // The cord runs along the floor to the counter, from wherever a hand has carried the plug.
+      return [Math.min(l, L.counter.x), t, Math.max(r + 110, L.counter.x + 18), L.floor + 40];
+    },
+    needs: ({ plug: p, guest: M, t, C }) => [
+      p.in,
+      !C.walk,
+      ...place(p.x, p.y, p.slack && p.slack * Math.sin(t * 34) * 14),
+      ...fine(p.a),
+      ...(M ? [M.pile, ...place(M.x.v, M.y.v, M.hop.v), ...fine(M.rot.v, M.fear.v, M.lx.v, M.smile.v)] : []),
+    ],
+    paint: (s, hot) => {
+      cord(s);
+      plug(s, hot);
+      if (s.guest) mouse(s.guest, s.L);
+    },
+  },
+];
+/** Where the banknotes in the air are, how they lie and how big they look. */
+const flying = (s: Show) =>
+  s.fly.map(({ t: u, x, y, r, guest }): [number, number, number, number] => [
+    x + ((guest ? s.L.next : s.C.x) - x) * u,
+    y + (s.L.floor - (guest ? 0 : s.pile * NOTE) - 13 - y) * u * u - Math.sin(u * Math.PI) * 30,
+    r * (1 - u) - u * 0.2,
+    1 + u * 0.5,
+  ]);
+/** Paints the pieces asked for, from the back to the front. On its way in and out the cat passes in front of the plug. */
+export function paint(s: Show, hot: boolean, wanted: (piece: number) => boolean, between = (_piece: number) => {}) {
+  const wire = PARTS.length - 1,
+    order = PARTS.map((_, i) => i);
+  if (s.C.walk) order.splice(3, 0, order.pop()!);
+  for (const i of order) {
+    if (wanted(i)) PARTS[i].paint(s, hot && i === wire);
+    between(i);
   }
-  // The sign last: money never covers what the till says.
-  if (R.held === 'note' || (!R.held && !tucked)) robotFront(R, L);
-  sign(L, s);
-  if (!C.walk) wire();
 }
+/** Everything at once, the counter included. */
+export const scene = (s: Show, right: number) =>
+  paint(
+    s,
+    false,
+    (i) => !!PARTS[i].box(s),
+    (i) => i === 1 && counter(s.L, right),
+  );
 /* one of the seven, without a counter in front of it. Off: slumped, in the dark */
 export function standing(R: Robot, L: Layout, cat: number, on: boolean) {
   ell(L.robot, L.stand + 4, 104, 12, P.shade);
