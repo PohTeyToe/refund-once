@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CONFIGS } from '../src/guards.ts';
-import { pageData, PLAYED, SHOWN } from '../src/page-data.ts';
+import { inHundred, pageData, PLAYED, SHOWN, total } from '../src/page-data.ts';
 
 const text = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const json = (f: string) => JSON.parse(text(`data/${f}`));
@@ -26,10 +26,14 @@ test('the runs behind the endings and the heaps are the measured ones', () => {
     }
   for (const { id } of SHOWN) {
     const cells = results.cells.filter((c: any) => c.arm === id && c.point !== 'K0');
-    const tallies = page.heaps.map((h) => h.arms[id]).filter((t) => t !== null);
-    assert.deepEqual([sum(tallies, 'runs'), sum(tallies, 'twice')], [sum(cells, 'runs'), sum(cells, 'paidTwice')], id);
-    if (id === 'order') assert.equal(sum(tallies, 'twice'), 0);
+    const all = total(page.heaps, id);
+    assert.deepEqual([all.runs, all.twice], [sum(cells, 'runs'), sum(cells, 'paidTwice')], id);
+    if (id === 'order') assert.equal(all.twice, 0);
   }
+});
+
+test('out of 100 is rounded, and only 0 when it never happened', () => {
+  assert.deepEqual([[560, 1120], [240, 960], [1, 1000], [0, 1120]].map(([twice, runs]) => inHundred({ twice, runs })), [50, 25, 1, 0]);
 });
 
 // The sentences in src/story.ts explain one ending each. If the data ever disagrees, they have to change.
@@ -46,5 +50,5 @@ test('the page keeps to its words, and says what is made up, by whom and who cam
   const html = text('index.html');
   const words = html.slice(html.indexOf('<body>')).replace(/<script.*?<\/script>|<div class="unseen">.*?<\/div>|<[^>]+>/gs, ' ').split(/\s+/).filter(Boolean);
   assert.ok(words.length <= 250, `${words.length} words`);
-  for (const want of ['the model’s answers are made up', 'crashes are real', 'not affiliated', 'arxiv.org/abs/2608.03836', 'Abdallah Safi']) assert.ok(html.includes(want), want);
+  for (const want of ['the AI’s answers are made up', 'crashes are real', 'not affiliated', 'arxiv.org/abs/2608.03836', 'Abdallah Safi']) assert.ok(html.includes(want), want);
 });

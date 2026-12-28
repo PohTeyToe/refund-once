@@ -46,6 +46,7 @@
           <p class="line">Every request gets one, and Payments pays each number once.</p>
         </div>
         <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
+        <p class="wall two">Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
         <button class="lever" type="button"><i></i><span>Pull the lever</span></button>
         <button class="bubble" type="button">Ask again</button>
         <div class="ground left"></div>
@@ -53,19 +54,20 @@
         <svg aria-hidden="true" focusable="false"></svg>
       </section>
 
-      <section class="room" id="order">
+      <section class="room solid" id="order">
         <div class="say" aria-live="polite">
           <h2>Use the order number.</h2>
           <p class="line">Ada can ask as often as she likes.</p>
         </div>
-        <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
+        <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="ticked"></i></p>
+        <p class="wall two">Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
         <button class="bubble" type="button">Ask again</button>
         <div class="ground left"></div>
         <div class="ground right"></div>
         <svg aria-hidden="true" focusable="false"></svg>
       </section>
 
-      <section class="room" id="down">
+      <section class="room solid" id="down">
         <div class="say" aria-live="polite">
           <h2>What if Payments is down?</h2>
           <p class="line"></p>
@@ -81,20 +83,22 @@
         <svg aria-hidden="true" focusable="false"></svg>
         <div class="ground"></div>
         <ul class="guards" aria-hidden="true">
-          <li>No number<span></span></li>
-          <li>A number per request<span></span></li>
-          <li>The order number<span></span></li>
+          <li>No number</li>
+          <li>A number per request</li>
+          <li>The order number</li>
         </ul>
         <div class="say">
           <h2>Money Ada shouldn’t have.</h2>
-          <p class="line">One coin for every agent run that paid twice after a crash or a second message.</p>
+          <p class="line">Out of 100 tests with a crash or a second message.</p>
         </div>
         <div class="unseen"><table><caption>Agent runs that paid twice after a crash or a second message, by framework and guard</caption></table></div>
       </section>
 
-      <footer id="fix">
-        <h2 class="unseen">The fix in code</h2>
-        <pre tabindex="0"><code>// The idea. The real one retries.
+      <footer>
+        <small>Ada, the shop, the money and the AI’s answers are made up; the crashes are real. By Abdallah Safi.</small>
+        <details id="programmers">
+          <summary>For programmers</summary>
+          <pre tabindex="0"><code>// The idea. The real one retries.
 async function refundOnce(order) {
   // the number: an idempotency key
   const key = `refund:${order.id}`
@@ -105,9 +109,12 @@ async function refundOnce(order) {
     return leaveForAPerson(order)
   }
 }</code></pre>
-        <button id="copy" type="button">Copy</button>
-        <p><a href="https://github.com/PohTeyToe/refund-once/blob/main/bench/src/agent/refund.ts">The real guard</a> <a href="https://github.com/PohTeyToe/refund-once#readme">Data and limits</a></p>
-        <small>Ada, the shop, the money and the model’s answers are made up; the crashes are real. By Abdallah Safi, tested on and not affiliated with <span id="makers">seven frameworks</span>. Crash and resume was measured before in <a href="https://arxiv.org/abs/2608.03836">Resume Means Resume</a>.</small>
+          <button id="copy" type="button">Copy</button>
+          <p id="counts"></p>
+          <p id="old"></p>
+          <p>Tested on, and not affiliated with, <span id="makers"></span>. Crash and resume was measured before in <a href="https://arxiv.org/abs/2608.03836">Resume Means Resume</a>.</p>
+          <p class="links"><a href="https://github.com/PohTeyToe/refund-once/blob/main/bench/src/agent/refund.ts">The real guard</a> <a href="https://github.com/PohTeyToe/refund-once#readme">Data and limits</a></p>
+        </details>
       </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>

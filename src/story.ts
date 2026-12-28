@@ -9,8 +9,9 @@ const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => r
 function ending(all: number[]) {
   const often = (n: number) => all.filter((r) => r === n).length;
   const refunds = [0, 1, 2].sort((a, b) => often(b) - often(a))[0];
-  return { refunds, count: `${often(refunds)}\u00a0of\u00a0${all.length}` };
+  return { refunds, tests: tests(often(refunds), all.length) };
 }
+const tests = (n: number, of: number) => (n === of ? `in all ${of} tests` : `in ${n}\u00a0of\u00a0${of} tests`);
 
 /** A floor's own words, and a way to start one of its stories that stops the one before. */
 function floor(root: HTMLElement, room: ReturnType<typeof createRoom>) {
@@ -39,7 +40,7 @@ function floor(root: HTMLElement, room: ReturnType<typeof createRoom>) {
 export function crashFloor(root: HTMLElement) {
   const room = createRoom(root, { start: 'paid' });
   const { say, tell, end } = floor(root, room);
-  const { refunds, count } = ending(data.runs['unguarded|K2']);
+  const { refunds, tests } = ending(data.runs['unguarded|K2']);
   room.onPull($<HTMLButtonElement>('.lever', root), () =>
     tell('twice', async () => {
       await room.ready('paid');
@@ -49,7 +50,7 @@ export function crashFloor(root: HTMLElement) {
       await room.read();
       await room.ask();
       if (refunds > 1) await room.pay();
-      say('Ada got paid twice.', `It happened in ${count} real crashes with nothing to stop it.`);
+      say('Ada got paid twice.', `With nothing to stop it, that happened ${tests}.`);
       end('twice', refunds);
       await room.back();
     }),
@@ -65,18 +66,17 @@ export function requestFloor(root: HTMLElement) {
   room.showBubble(false);
   room.onPull($<HTMLButtonElement>('.lever', root), () =>
     tell('crash', async () => {
-      const { refunds, count } = ending(data.runs['key|K2']);
+      const { refunds, tests } = ending(data.runs['key|K2']);
       if (shown) room.showBubble(true);
       await room.ready('paid');
       say('Crash.');
       await room.drop(() => say('It comes back.', 'The number is still on the wall.'));
       await room.enter();
       await room.read();
-      await room.takeNumber();
       await room.ask();
       if (refunds > 1) await room.pay();
       else await room.refuse();
-      say('Paid once.', `Payments had already paid No. 1, in ${count} agent runs.`);
+      say('Paid once.', `Payments had already paid No. 1, ${tests}.`);
       end('crash', refunds);
       await room.back();
       if (!shown) await room.next();
@@ -85,17 +85,16 @@ export function requestFloor(root: HTMLElement) {
   );
   bubble.addEventListener('click', () =>
     tell('again', async () => {
-      const { refunds, count } = ending(data.runs['key|DUP']);
+      const { refunds, tests } = ending(data.runs['key|DUP']);
       room.showBubble(true);
       await room.ready('done');
       say('Ada asks again.');
       await room.adaAsks();
       await room.read();
-      await room.takeNumber();
       await room.ask();
       if (refunds > 1) await room.pay();
       else await room.refuse();
-      say('Paid twice.', `Her new message got a new number, in ${count} agent runs.`);
+      say('Paid twice.', `Her new message got a new number, ${tests}.`);
       end('again', refunds);
       await room.back();
       await room.next();
@@ -107,7 +106,7 @@ export function requestFloor(root: HTMLElement) {
 export function orderFloor(root: HTMLElement) {
   const room = createRoom(root, { numbers: 'order', start: 'done' });
   const { say, tell, end } = floor(root, room);
-  const { refunds, count } = ending(data.runs['order|DUP']);
+  const { refunds, tests } = ending(data.runs['order|DUP']);
   $('.bubble', root).addEventListener('click', () =>
     tell('again', async () => {
       room.showBubble(true);
@@ -115,11 +114,10 @@ export function orderFloor(root: HTMLElement) {
       say('Ada asks again.');
       await room.adaAsks();
       await room.read();
-      await room.takeNumber();
       await room.ask();
       if (refunds > 1) await room.pay();
       else await room.refuse();
-      say('Paid once.', `Same order, same number, in ${count} agent runs.`);
+      say('Paid once.', `Same order, same number, ${tests}.`);
       end('again', refunds);
       await room.back();
       await room.next();
@@ -138,10 +136,9 @@ export function downFloor(root: HTMLElement) {
       say('Payments is down.');
       await room.payDown();
       await room.read();
-      await room.takeNumber();
       await room.ask();
       await room.knock();
-      say('Not paid.', `The order waits for a person, in ${c.forAPerson}\u00a0of\u00a0${c.orders} tries of the refund code alone.`);
+      say('Not paid.', `The order waits for a person, ${tests(c.forAPerson, c.orders)} of the refund code by itself.`);
       end('down', c.twice ? 2 : c.once ? 1 : 0);
       await room.leaveOrder();
     }),

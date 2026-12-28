@@ -119,13 +119,14 @@ One building, cut open. Each floor has one thing to do and one thing to see. The
 3. **The order number** (the key from the order, asking the payment service first). Ada asks again.
 4. **Payments is down.** Nothing is paid and the order is left for a person. This one is the refund code alone, without an agent
    (`data/frameworks/cases.json`).
-5. **Every run that paid twice, as a coin**, per guard, out of all runs that were crashed or asked twice. A screen reader gets a table per
+5. **The coins.** How many of 100 runs paid twice, per guard, over all runs that were crashed or asked twice. A screen reader gets a table per
    framework.
-6. **The fix in a few lines.** The idea only: `refundOrder` in `bench/src/agent/refund.ts` also keeps a ledger row, compares the
-   amounts and waits out an outage before it leaves the order for a person.
+6. **For programmers**, folded (`#programmers` opens it): the exact counts, the restart from older saved state, and the fix in a few lines. The code
+   is the idea only: `refundOrder` in `bench/src/agent/refund.ts` also keeps a ledger row, compares the amounts and waits out an
+   outage before it leaves the order for a person.
 
-Not on the page, but in the tables above: the restart from older saved state, the key that expires after 24 hours, and the guard with a ledger,
-which ended like the plain key wherever agents ran.
+Not on the page, but in the tables above: the key that expires after 24 hours, and the guard with a ledger, which ended like the plain key
+wherever agents ran.
 
 The endings and counts come from `data/frameworks/` when the page is built (`src/page-data.ts`), and `tests/page.test.ts` holds them, and the
 sentences about them, to the data. The movement is drawn, not timed. A framework listed in `CONFIGS` in `src/guards.ts` joins the page once its

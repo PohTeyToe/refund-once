@@ -159,6 +159,22 @@ async function thumb() {
   await done(page, errors, 'thumb');
 }
 
+/** The part for programmers: closed at first, opened by keyboard or by its own link. */
+async function programmers() {
+  const { page, errors } = await open(1280, 800);
+  const code = page.locator('#programmers code');
+  assert.equal(await code.isVisible(), false);
+  await page.locator('#programmers summary').press('Enter');
+  assert.equal(await code.isVisible(), true);
+  assert.ok((await page.locator('#counts').textContent())!.includes(' agent runs with no key'));
+  await page.goto('about:blank');
+  await page.goto('http://localhost:7070/#programmers');
+  await code.waitFor();
+  const { top } = await page.locator('#programmers').evaluate((e) => e.getBoundingClientRect().toJSON());
+  assert.ok(top > -2 && top < 800, `its own link doesn't lead there (${top})`);
+  await done(page, errors, 'for programmers');
+}
+
 async function sizes() {
   for (const [w, h] of [[320, 568], [360, 640], [844, 390], [768, 1024], [1024, 600], [1920, 1080]]) {
     const { page, errors } = await open(w, h);
@@ -168,7 +184,7 @@ async function sizes() {
 }
 
 // Three at a time: more would only measure how busy the machine is.
-const work = [() => play(390, 844), () => play(1440, 900), sizes, () => play(1280, 720), () => play(390, 664, true), impatient, drag, thumb];
+const work = [() => play(390, 844), () => play(1440, 900), sizes, () => play(1280, 720), () => play(390, 664, true), impatient, drag, thumb, programmers];
 await Promise.all([0, 1, 2].map(async () => {
   for (let next; (next = work.shift()); ) await next();
 }));

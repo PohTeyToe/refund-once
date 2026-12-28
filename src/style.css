@@ -42,8 +42,12 @@ header a { display: block; padding: 11px 0; text-decoration: none; }
 .ground.left { left: 0; width: calc(var(--shaft) - var(--shaft-w) / 2); }
 .ground.right { right: 0; left: calc(var(--shaft) + var(--shaft-w) / 2); }
 
-.wall { position: absolute; left: 54vw; top: max(13svh, 62px); font: 400 min(3.05vw, 58px)/1.1 Dela, Impact, sans-serif; letter-spacing: -0.03em; white-space: nowrap; }
+/* Nobody falls here, so the floor is closed. */
+.solid .ground.right::before { content: ''; position: absolute; inset: 0 auto 0 calc(-1 * var(--shaft-w) - 2px); width: calc(var(--shaft-w) + 4px); background: inherit; }
+
+.wall { position: absolute; left: 54vw; top: max(10svh, 50px); font: 400 min(3.05vw, 58px)/1.1 Dela, Impact, sans-serif; letter-spacing: -0.03em; white-space: nowrap; }
 .wall b { font-size: 1px; }
+.wall.two { transform: translateY(1.35em); visibility: hidden; }
 .wall .box { display: inline-block; width: 0.84em; height: 0.84em; margin-left: 0.42em; vertical-align: -0.1em; }
 .first .wall { left: var(--pad); top: max(9.5svh, 52px); font-size: min(8.1vw, max(14svh, 62px)); }
 
@@ -66,28 +70,29 @@ h1 { font-size: var(--h1); }
 .bubble::after { content: ''; position: absolute; left: 50%; top: 99%; width: 16px; height: 14px; margin-left: -8px; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
 /* ---- the heaps */
-.heaps { --floor: max(63svh, 390px); min-height: 100svh; padding-top: var(--floor); display: flow-root; }
+.heaps { --floor: max(63svh, 390px); min-height: 88svh; padding-top: var(--floor); display: flow-root; }
 .heaps > svg { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; z-index: 1; touch-action: pan-y; }
 .heaps .ground { inset-inline: 0; }
 .guards { position: relative; z-index: 2; list-style: none; padding: 26px var(--pad) 0; display: grid; grid-template-columns: repeat(3, 1fr); color: var(--cream); font-weight: 700; font-size: 22px; line-height: 1.25; text-align: center; }
-.guards li { display: flex; flex-direction: column; justify-content: space-between; }
-.guards span { display: block; font-weight: 500; }
+
 .heaps .say { width: auto; padding: 30px var(--pad) 40px; }
 .heaps .line { max-width: 38em; }
 
-/* ---- the code */
-/* The bottom of the shaft: every agent that was dropped, feet up. */
-footer { position: relative; margin-top: 118px; background: var(--pink); color: var(--ink); padding: 56px var(--pad) 44px; display: grid; grid-template-columns: 1fr auto; gap: 26px 40px; align-items: end; }
-footer::before { content: ''; position: absolute; inset: -118px 0 auto; height: 118px; border-bottom: 8px solid var(--ink); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 110'%3E%3Cpath fill='%2326060f' d='M13 40V14a11 11 0 0 1 22 0v26zM43 40V14a11 11 0 0 1 22 0v26z'/%3E%3Cpath fill='%231b3bff' d='M4 110V40q0-10 14-10h42q14 0 14 10v70z'/%3E%3C/svg%3E") repeat-x 0 0 / 86px 110px; }
-pre { grid-column: 1 / -1; font: 500 clamp(12px, 4vw, 26px)/1.45 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-#copy { justify-self: start; font: 400 22px/1 Dela, sans-serif; background: var(--ink); color: var(--cream); padding: 18px 26px 20px; min-width: 9.2em; }
-#copy:hover { background: var(--red); }
+/* ---- the end, and the part for programmers */
+footer { background: var(--red); color: var(--cream); padding: 0 var(--pad) 28px; }
+small { font-size: 17px; line-height: 1.45; }
+details { margin-top: 10px; }
+summary { width: fit-content; cursor: pointer; font-weight: 700; padding: 12px 0; text-decoration: underline; text-underline-offset: 0.25em; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+details > * + * { margin-top: 24px; }
+details p { max-width: 46em; line-height: 1.45; }
+pre { font: 500 clamp(12px, 4vw, 24px)/1.45 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 16px; }
+#copy { font: 400 20px/1 Dela, sans-serif; background: var(--cream); color: var(--ink); padding: 16px 24px 18px; min-width: 8.6em; }
+#copy:hover { background: var(--yellow); }
 #copy:active { transform: translateY(2px); }
-footer p { font-weight: 700; }
-footer p a { display: inline-block; padding: 12px 0; }
-footer p a + a { margin-left: 28px; }
-small { grid-column: 1 / -1; font-size: 17px; line-height: 1.45; max-width: 62em; }
-
+.links { font-weight: 700; }
+.links a { display: inline-block; padding: 12px 0; margin-right: 26px; }
+.say :focus-visible, footer :focus-visible { outline-color: var(--cream); }
 /* High contrast: the drawing keeps its colours, as a picture would; the words around it follow the reader's. */
 @media (forced-colors: active) {
   .room, .heaps, footer { forced-color-adjust: none; }
@@ -110,9 +115,6 @@ small { grid-column: 1 / -1; font-size: 17px; line-height: 1.45; max-width: 62em
   .guards { font-size: 16px; padding: 20px 10px 0; }
   .heaps { --floor: max(58svh, 340px); }
   .heaps .say { padding: 28px var(--pad) 34px; }
-  footer { padding-top: 40px; display: block; }
-  footer > * + * { margin-top: 18px; }
-  small { display: block; font-size: 17px; }
 }
 /* A phone too short for two lines on the wall. */
 @media (max-width: 760px) and (max-height: 740px) {

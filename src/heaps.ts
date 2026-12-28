@@ -1,15 +1,14 @@
-// The answer, once, at the end: for each guard every coin Ada should never have had, and Ada on top of them.
-// Counted from data/, so another framework there only makes the heaps higher.
+// The answer, once, at the end: for each guard the coins Ada should never have had, out of 100 tests, and Ada
+// on top of them. Worked out from the counts in data/; the counts themselves are in the part for programmers.
 import data from 'virtual:page-data';
 import { C, clamp, el, set, word } from './draw.ts';
-import { SHOWN } from './page-data.ts';
+import { inHundred, SHOWN, total } from './page-data.ts';
 
-const total = (arm: string, k: 'runs' | 'twice') => data.heaps.reduce((n, h) => n + (h.arms[arm]?.[k] ?? 0), 0);
+const coins = (arm: string) => inHundred(total(data.heaps, arm));
 
 export function heaps(root: HTMLElement) {
   const svg = root.querySelector('svg')!;
   const labels = [...root.querySelectorAll<HTMLElement>('.guards li')];
-  SHOWN.forEach((a, i) => (labels[i].querySelector('span')!.textContent = `of ${total(a.id, 'runs').toLocaleString('en')} runs`));
 
   function draw() {
     const r = root.getBoundingClientRect(), floor = root.querySelector('.ground')!.getBoundingClientRect().top - r.top;
@@ -20,13 +19,11 @@ export function heaps(root: HTMLElement) {
     const slots = labels.map((l) => l.getBoundingClientRect());
     const w = Math.min(slots[0].width * 0.84, 300), u = clamp(floor * 0.27, 70, Math.min(170, w * 1.25));
     // The coins are as big as the highest heap allows.
-    const most = Math.max(...SHOWN.map((a) => total(a.id, 'twice')), 1), room = floor - u * 1.25 - 24;
-    let d = 34;
-    while (d > 4 && Math.ceil(most / Math.floor(w / d)) * d * 0.8 > room) d -= 0.5;
-    const across = Math.max(1, Math.floor(w / d));
+    const most = Math.max(...SHOWN.map((a) => coins(a.id)), 1), room = floor - u * 1.25 - 24;
+    const across = 5, d = Math.min(46, w / across, room / (Math.ceil(most / across) * 0.8));
 
     SHOWN.forEach((arm, a) => {
-      const x = slots[a].left - r.left + slots[a].width / 2, n = total(arm.id, 'twice');
+      const x = slots[a].left - r.left + slots[a].width / 2, n = coins(arm.id);
       const pile = el(svg, 'g', { fill: C.yellow, stroke: C.ink, 'stroke-width': Math.max(0.8, d * 0.07) });
       for (let i = 0; i < n; i++) {
         const row = Math.floor(i / across), jitter = Math.sin(i * 12.9898 + a * 78.2) * 0.22;
@@ -43,7 +40,7 @@ export function heaps(root: HTMLElement) {
         el(ada, 'circle', { cx: side * 0.081, cy: n ? -0.645 : -0.67, r: 0.025, fill: C.ink });
       }
       el(ada, 'path', { 'stroke-width': 0.018, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d: n ? 'M-.07-.57Q0-.4 .07-.57Z' : 'M-.04-.57Q0-.535 .04-.57', fill: n ? C.ink : 'none', stroke: n ? C.ink : C.cream });
-      set(word(ada, String(n), C.cream), { y: -0.17, 'font-size': n > 999 ? 0.16 : 0.2 });
+      set(word(ada, String(n), C.cream), { y: -0.17, 'font-size': 0.2 });
     });
     el(svg, 'path', { d: `M0 ${floor + 5}H${r.width}`, stroke: C.ink, 'stroke-width': 10 });
   }
