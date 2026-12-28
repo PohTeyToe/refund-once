@@ -116,14 +116,17 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
     L.half = (gr.left - gl.right) / 2;
     L.H = L.half / 0.3;
     L.small = L.H > L.w * 0.25;
+    root.classList.toggle('small', L.small);
     L.ada = L.small ? L.H * 0.44 : L.w * 0.137;
+    L.boxes = lines.map((l) => ((b) => ({ x: b.left - r.left, y: b.top - r.top, s: b.width }))(l.querySelector('.box')!.getBoundingClientRect()));
     // On a phone Payments hangs above the other two, so that nothing has to cross a face or a name.
     const between = (a: number, b: number) => (L.ada + L.H * a + L.x - L.H * b) / 2;
-    L.pay = L.small ? [Math.max(between(0.31, 0.2), L.ada + L.H * 0.68), L.floor - L.H * 1.36] : [L.w * 0.335, L.floor - L.H * 0.72];
-    L.lever = L.small ? between(0.3, 0.3) : L.w * 0.462;
+    // It has to stay below a second line on the wall, and leave room for the numbers above it.
+    const wallEnds = lines.length > 1 && lines[1].offsetLeft < L.w * 0.3 ? L.boxes[1].y + L.boxes[1].s : 0;
+    L.pay = L.small ? [Math.max(between(0.31, 0.2), L.ada + L.H * 0.68), Math.max(L.floor - L.H * 1.36, wallEnds + L.H * 0.5)] : [L.w * 0.335, L.floor - L.H * 0.72];
+    L.lever = L.small ? between(0.39, 0.3) : L.w * 0.462;
     L.tray = L.small ? between(0.41, 0.34) : L.w * 0.483;
     L.knob = L.small ? Math.max(28, L.H * 0.165) : L.H * 0.17;
-    L.boxes = lines.map((l) => ((b) => ({ x: b.left - r.left, y: b.top - r.top, s: b.width }))(l.querySelector('.box')!.getBoundingClientRect()));
     if (!busy) {
       A.x = L.x;
       if (A.grip) A.grip = boxHand();

@@ -18,7 +18,7 @@ export const CONFIGS: { id: string; label: string; lacks?: string[]; repeats?: s
   { id: 'crewai', label: 'CrewAI', lacks: ['key', 'guarded'], repeats: ['OLD'] },
   { id: 'pydantic-ai', label: 'Pydantic AI with DBOS' },
   { id: 'openai-agents', label: 'OpenAI Agents SDK on Temporal' },
-  { id: 'ai-sdk', label: 'Vercel AI SDK' },
+  { id: 'ai-sdk', label: 'Vercel AI SDK on the Workflow SDK' },
 ];
 
 export const CRASHES: Record<string, string> = {

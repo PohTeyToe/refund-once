@@ -13,6 +13,8 @@ const refunds = (runs: number[]) => (runs.filter((r) => r > 1).length > runs.len
 
 function scene(id: string, opts: { numbers?: 'request' | 'order'; start: Start }, press: 'lever' | 'bubble' | 'plug', play: (room: Room, say: Say) => Promise<unknown>) {
   const root = $(`#${id}`), button = $<HTMLButtonElement>(`.${press}`, root), replay = $<HTMLButtonElement>('.replay', root);
+  const words = $('.say', root);
+  words.tabIndex = -1;
   const [head, line] = [$('h1,h2', root), $('.line', root)], first = [head.textContent!, line.textContent!] as const;
   const room = createRoom(root, opts);
   const say: Say = (h, l = '') => {
@@ -22,15 +24,17 @@ function scene(id: string, opts: { numbers?: 'request' | 'order'; start: Start }
   const go = async () => {
     const byKey = button.matches(':focus-visible');
     button.disabled = true;
+    if (byKey) words.focus({ preventScroll: true });
     await play(room, say);
     replay.hidden = false;
-    if (byKey) replay.focus({ preventScroll: true });
+    if (document.activeElement === words) replay.focus({ preventScroll: true });
     root.dataset.end = String(room.paid());
   };
   if (press === 'bubble') button.addEventListener('click', go);
   else room.onPull(button, go);
   replay.addEventListener('click', async () => {
     const byKey = replay.matches(':focus-visible');
+    if (byKey) words.focus({ preventScroll: true });
     replay.hidden = true;
     delete root.dataset.end;
     say(...first);

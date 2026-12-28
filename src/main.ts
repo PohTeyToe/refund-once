@@ -1,6 +1,6 @@
 import data from 'virtual:page-data';
 import { heaps } from './heaps.ts';
-import { SHOWN, total } from './page-data.ts';
+import { inHundred, SHOWN, total } from './page-data.ts';
 import { CRASHES } from './guards.ts';
 import { tell } from './story.ts';
 
@@ -10,24 +10,26 @@ tell();
 heaps($('#all'));
 
 // For programmers: closed at first, opened by its own link (#programmers).
+/** "the Vercel AI SDK", but "LangGraph". */
+const name = (framework: string) => (framework.includes('SDK') ? `the ${framework}` : framework);
 const list = (words: string[]) => new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(words);
 const count = (n: number) => n.toLocaleString('en');
 const [none, key, order] = SHOWN.map((a) => total(data.heaps, a.id));
 const twice = (runs: number[]) => runs.filter((n) => n > 1).length;
 const of = (runs: number[]) => `${twice(runs)} of ${runs.length}`;
 const [oldKey, oldOrder] = [data.runs['key|OLD'], data.runs['order|OLD']];
-const lack = data.heaps.filter((h) => !h.arms.key).map((h) => h.framework);
+const lack = data.heaps.filter((h) => !h.arms.key).map((h) => name(h.framework));
 $('#counts').textContent =
   `Paid twice: ${count(none.twice)} of ${count(none.runs)} agent runs with no key, ${count(key.twice)} of ${count(key.runs)} with a key per request, ${count(order.twice)} of ${count(order.runs)} with a key from the order.` +
   (lack.length ? ` The key per request can’t be built in ${list(lack)}.` : '');
 $('#scenes').textContent =
-  `Each scene shows one kind of failure, which ended the same way every time. The last picture adds up all ${Object.keys(CRASHES).length} kinds. ` +
+  `Each scene shows one kind of failure, which ended the same way every time. The last picture adds up all ${Object.keys(CRASHES).length} kinds, also crashes at harmless moments, which never pay twice. That is why it shows ${inHundred(none)} and not 100. ` +
   `Paid twice after a crash right after the payment: ${of(data.runs['unguarded|K2'])} with no key, ${of(data.runs['key|K2'])} with a key per request. ` +
   `After a second message: ${of(data.runs['key|DUP'])} with a key per request, ${of(data.runs['order|DUP'])} with the order’s. ` +
   `The plug was tried on the refund code by itself: ${data.down.forAPerson} of ${data.down.orders} orders were left for a person.`;
 $('#old').textContent = `After a restart from an older save: ${of(oldKey)} with a key per request, ${of(oldOrder)} with the order’s.`;
-$('#instant').textContent = `When the model and the payment service answer at once, the key per request also paid twice after a plain crash: ${list(data.instant.map((v) => `in ${v.twice} of ${v.runs} runs on ${v.framework}`))}.`;
-$('#makers').textContent = list(data.heaps.map((h) => h.framework));
+$('#instant').textContent = `When the model and the payment service answer at once, the key per request also paid twice after a plain crash: ${list(data.instant.map((v) => `in ${v.twice} of ${v.runs} runs on ${name(v.framework)}`))}.`;
+$('#makers').textContent = list(data.heaps.map((h) => name(h.framework)));
 const fold = $<HTMLDetailsElement>('#programmers');
 const unfold = () => {
   if (location.hash !== '#programmers') return;

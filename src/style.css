@@ -12,7 +12,7 @@
      sizes back from the elements, so the numbers live only here. */
   --floor: max(58svh, 330px);
   --shaft: 61vw;
-  --h: min(max(33svh, 170px), 26vw);
+  --h: min(max(33svh, 170px), 21.5vw);
   --shaft-w: calc(var(--h) * 0.6);
   --pad: clamp(20px, 4.4vw, 84px);
   --h1: min(6.6vw, 11svh, 116px);
@@ -72,6 +72,9 @@ button:disabled { cursor: default; }
 .lever:focus-visible { outline-offset: -2px; }
 .plug { display: flex; align-items: center; transform: translate(-26px, -26px); font-weight: 700; font-size: 20px; border-radius: 26px; padding-right: 12px; }
 .plug i { width: 52px; height: 52px; margin-right: clamp(6px, 1.3vw, 26px); }
+/* Where Payments hangs above the others, its plug is on Ada's side. */
+.small .plug { flex-direction: row-reverse; padding: 0 0 0 12px; transform: translate(calc(26px - 100%), -26px); }
+.small .plug i { margin: 0 0 0 2px; }
 .bubble { background: var(--red); color: var(--cream); font: 400 18px/1 Dela, sans-serif; padding: 13px 16px 15px; transform: translate(-50%, -100%); transform-origin: 50% 100%; white-space: nowrap; }
 .bubble::after { content: ''; position: absolute; left: 50%; top: 99%; width: 16px; height: 14px; margin-left: -8px; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
@@ -99,6 +102,8 @@ pre { font: 500 clamp(12px, 4vw, 24px)/1.45 ui-monospace, 'SF Mono', Menlo, Cons
 #copy:active { transform: translateY(2px); }
 .links { font-weight: 700; }
 .links a { display: inline-block; padding: 12px 0; margin-right: 26px; }
+
+.say:focus { outline: none; } /* only a place for the keyboard to wait */
 .say :focus-visible, footer :focus-visible { outline-color: var(--cream); }
 /* High contrast: the drawing keeps its colours, as a picture would; the words around it follow the reader's. */
 @media (forced-colors: active) {
@@ -114,9 +119,8 @@ pre { font: 500 clamp(12px, 4vw, 24px)/1.45 ui-monospace, 'SF Mono', Menlo, Cons
   .first .wall { top: 48px; font-size: min(8.3vw, 60px); }
   .say { padding-top: calc(var(--floor) + 26px); padding-right: 10px; }
   .line { line-height: 1.32; margin-top: 0.6em; }
-  .bubble { font-size: 16px; }
-  .plug { font-size: 17px; flex-direction: row-reverse; padding: 0 0 0 12px; transform: translate(calc(26px - 100%), -26px); }
-  .plug i { margin: 0 0 0 2px; }
+  .bubble { font-size: clamp(13px, 4.1vw, 16px); padding: 0.8em 0.9em 0.9em; }
+  .plug { font-size: 17px; }
   .guards { font-size: 16px; padding: 18px 8px 0; }
   .guards b { font-size: min(1.2em, 4.9vw); }
   .heaps { --floor: max(58svh, 340px); }

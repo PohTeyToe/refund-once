@@ -89,6 +89,7 @@ async function impatient() {
   for (let i = 0; i < 2; i++) await page.keyboard.press('Tab');
   for (let round = 0; round < 2; round++) {
     for (let i = 0; i < 12; i++) await page.keyboard.press(i % 3 ? 'Enter' : 'Space', { delay: 20 });
+    assert.equal(await page.evaluate(() => document.activeElement!.className), 'say', 'the keyboard lost its place');
     assert.equal(await ending(page, 'crash'), 'Ada got paid twice.');
     assert.equal(await coins(page, 'crash'), 2);
     assert.equal(await page.evaluate(() => document.activeElement!.textContent), 'Replay');
@@ -174,7 +175,7 @@ async function programmers() {
 }
 
 async function sizes() {
-  for (const [w, h] of [[320, 568], [360, 640], [844, 390], [768, 1024], [1024, 600], [1920, 1080]]) {
+  for (const [w, h] of [[320, 568], [360, 640], [844, 390], [768, 1024], [1024, 768], [1024, 600], [1920, 1080]]) {
     const { page, errors } = await open(w, h);
     if (out) await page.screenshot({ path: `${out}/${w}x${h}-all.png`, fullPage: true });
     await done(page, errors, `${w}x${h}`);
