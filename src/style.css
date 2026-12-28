@@ -126,7 +126,7 @@ pre { font: 500 clamp(12px, 4vw, 24px)/1.45 ui-monospace, 'SF Mono', Menlo, Cons
     /* Three lines and three, the buttons, and what comes next. */
     --says: calc(3.09 * var(--h2) + 4.56 * var(--line) + 134px); }
   .controls { left: var(--pad); top: calc(var(--floor) + var(--says) - 104px); }
-  .next { top: calc(var(--floor) + var(--says) - 58px); font-size: 17.5px; }
+  .next { top: calc(var(--floor) + var(--says) - 58px); font-size: min(17.5px, 4.6vw); }
   .room.first { --says: calc(3.09 * var(--h1) + 3.24 * var(--line) + 116px + clamp(0px, 10svh - 64px, 16px)); }
   .first .say { padding-top: calc(var(--floor) + 18px); }
   .room { --floor: max(54svh, 350px); }
