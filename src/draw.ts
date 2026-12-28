@@ -53,13 +53,14 @@ export class Spring {
   }
 }
 
-/** An arm of fixed length: a slack curve that straightens as the hand gets far away. */
-export function limb(a: P, b: P, len: number, side: number) {
+/** The elbow of an arm of fixed length: far out while the hand is near, straight when it is far away. */
+export function bend(a: P, b: P, len: number, side: number): P {
   const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
   const d = Math.hypot(dx, dy) || 1;
   const sag = (Math.sqrt(Math.max(0, len * len - d * d)) / 2) * 1.15 * side;
-  return `M${a[0]} ${a[1]}Q${(a[0] + b[0]) / 2 - (dy / d) * sag} ${(a[1] + b[1]) / 2 + (dx / d) * sag} ${b[0]} ${b[1]}`;
+  return [(a[0] + b[0]) / 2 - (dy / d) * sag, (a[1] + b[1]) / 2 + (dx / d) * sag];
 }
+export const limb = (a: P, b: P, len: number, side: number) => `M${a}Q${bend(a, b, len, side)} ${b}`;
 
 /** A numbered tag, one unit wide, placed by the middle of its top. */
 export function drawTag(parent: Element, text: string, fill: string) {

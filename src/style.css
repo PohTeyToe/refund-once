@@ -70,11 +70,9 @@ button:disabled { cursor: default; }
 .lever i { width: var(--knob); height: var(--knob); }
 .lever span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lever:focus-visible { outline-offset: -2px; }
-.plug { display: flex; align-items: center; transform: translate(-26px, -26px); font-weight: 700; font-size: 20px; border-radius: 26px; padding-right: 12px; }
-.plug i { width: 52px; height: 52px; margin-right: clamp(6px, 1.3vw, 26px); }
-/* Where Payments hangs above the others, its plug is on Ada's side. */
-.small .plug { flex-direction: row-reverse; padding: 0 0 0 12px; transform: translate(calc(26px - 100%), -26px); }
-.small .plug i { margin: 0 0 0 2px; }
+/* On Ada's side, so that it doesn't end up in the agent's hand. */
+.plug { display: flex; flex-direction: row-reverse; align-items: center; transform: translate(calc(26px - 100%), -26px); font-weight: 700; font-size: 20px; border-radius: 26px; padding-left: 12px; }
+.plug i { width: 52px; height: 52px; margin-left: clamp(2px, 1vw, 20px); }
 .bubble { background: var(--red); color: var(--cream); font: 400 18px/1 Dela, sans-serif; padding: 13px 16px 15px; transform: translate(-50%, -100%); transform-origin: 50% 100%; white-space: nowrap; }
 .bubble::after { content: ''; position: absolute; left: 50%; top: 99%; width: 16px; height: 14px; margin-left: -8px; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 

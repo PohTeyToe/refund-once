@@ -1,6 +1,6 @@
 // The five scenes, step by step. Each has one thing to press, plays once from there, and stays as it ended. How
 // it ends comes from data/: whether Ada was paid again in the agent runs where the same thing went wrong.
-// The words only change while nothing moves.
+// The words answer the press at once. After that they only change while nothing moves.
 import data from 'virtual:page-data';
 import { createRoom, type Start } from './room.ts';
 
@@ -47,9 +47,9 @@ function scene(id: string, opts: { numbers?: 'request' | 'order'; start: Start }
 
 /** 1 and 2. It pays, crashes, and comes back. */
 const crash = (paid: number, back: string, verdict: [string, string]) => async (room: Room, say: Say) => {
-  await room.drop();
   say('Crash.');
-  await room.pause(600);
+  await room.drop();
+  await room.pause(300);
   await room.enter();
   say('It’s back.', back);
   await room.pause(1100);
@@ -61,6 +61,7 @@ const crash = (paid: number, back: string, verdict: [string, string]) => async (
 
 /** 3 and 4. Ada asks again. */
 const again = (paid: number, verdict: [string, string]) => async (room: Room, say: Say) => {
+  say('Ada asks again.');
   await room.adaAsks();
   await room.read();
   await room.ask();
@@ -75,6 +76,7 @@ export function tell() {
   scene('again', { numbers: 'request', start: 'done' }, 'bubble', again(refunds(runs['key|DUP']), ['Paid twice.', 'Her new message got a new number.']));
   scene('order', { numbers: 'order', start: 'done' }, 'bubble', again(refunds(runs['order|DUP']), ['Paid once.', 'Same order, same number.']));
   scene('down', { numbers: 'order', start: 'before' }, 'plug', async (room, say) => {
+    say('Payments is down.');
     await room.payDown();
     await room.read();
     await room.reach();
