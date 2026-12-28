@@ -4,7 +4,6 @@ export const C = { pink: '#ffb4cd', red: '#c3122f', blue: '#1b3bff', yellow: '#f
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 export const reduced = () => motion.matches;
-export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;

@@ -50,6 +50,8 @@ test('out of 100 is rounded, and only 0 when it never happened', () => {
 test('every scene ended the same way every time', () => {
   const always = (key: string, refunds: number) => assert.ok(page.runs[key].length > 0 && page.runs[key].every((r) => r === refunds), `${key} isn't always ${refunds}`);
   always('unguarded|K2', 2);
+  // "All seven tools": none of them may be missing, or have run without being crashed.
+  assert.equal(counted.filter((c: any) => c.arm === 'unguarded' && c.point === 'K2' && c.runs > 0).length, page.heaps.length);
   always('key|K2', 1);
   always('key|DUP', 2);
   always('order|DUP', 1);
@@ -58,7 +60,7 @@ test('every scene ended the same way every time', () => {
 
 test('the page keeps to its words, and says what is made up, by whom and who came first', () => {
   const html = text('index.html');
-  const words = html.slice(html.indexOf('<body>')).replace(/<script.*?<\/script>|<div class="unseen">.*?<\/div>|<[^>]+>/gs, ' ').split(/\s+/).filter(Boolean);
-  assert.ok(words.length <= 250, `${words.length} words`);
+  const words = html.slice(html.indexOf('<body>')).replace(/<script.*?<\/script>|<pre.*?<\/details>|<div class="unseen">.*?<\/div>|<[^>]+>/gs, ' ').split(/\s+/).filter(Boolean);
+  assert.ok(words.length <= 200, `${words.length} words`);
   for (const want of ['the AI’s answers are made up', 'crashes are real', 'not affiliated', 'arxiv.org/abs/2608.03836', 'Abdallah Safi']) assert.ok(html.includes(want), want);
 });

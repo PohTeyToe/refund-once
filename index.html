@@ -26,14 +26,18 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <header><a href="https://github.com/PohTeyToe/refund-once">Refund Once</a></header>
+    <header>
+      <a href="https://github.com/PohTeyToe/refund-once">Refund Once</a>
+      <h1>A program pays a refund, crashes, restarts and pays again. See what stops it.</h1>
+    </header>
+    <p class="unseen" id="result" role="status"></p>
     <main>
       <section class="room first" id="crash">
-        <div class="say" aria-live="polite">
-          <h1>Drop the AI agent.</h1>
-          <p class="line">It has refunded Ada, but hasn’t ticked the box yet.</p>
-          <button class="replay" type="button" hidden>Replay</button>
+        <div class="say">
+          <h2>The AI refunds Ada.</h2>
+          <p class="line">Then it ticks the box.</p>
         </div>
+        <div class="controls"><button class="toggle" type="button" hidden>Play</button><button class="over" type="button" hidden>Start over</button></div>
         <p class="wall"><b class="unseen">On the wall: </b><span>Refund Ada</span> <span>$32<i class="box" role="img" aria-label="not ticked"></i></span></p>
         <button class="lever" type="button"><i></i><span>Pull the lever</span></button>
         <div class="ground left"></div>
@@ -42,11 +46,11 @@
       </section>
 
       <section class="room" id="request">
-        <div class="say" aria-live="polite">
+        <div class="say">
           <h2>The usual fix is a number.</h2>
           <p class="line">Every request gets one, and Payments pays each number once.</p>
-          <button class="replay" type="button" hidden>Replay</button>
         </div>
+        <div class="controls"><button class="toggle" type="button" hidden>Play</button><button class="over" type="button" hidden>Start over</button></div>
         <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
         <button class="lever" type="button"><i></i><span>Pull the lever</span></button>
         <div class="ground left"></div>
@@ -55,11 +59,11 @@
       </section>
 
       <section class="room solid" id="again">
-        <div class="say" aria-live="polite">
+        <div class="say">
           <h2>What if Ada asks again?</h2>
           <p class="line"></p>
-          <button class="replay" type="button" hidden>Replay</button>
         </div>
+        <div class="controls"><button class="toggle" type="button" hidden>Play</button><button class="over" type="button" hidden>Start over</button></div>
         <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="ticked"></i></p>
         <p class="wall two">Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
         <button class="bubble" type="button">Ask again</button>
@@ -69,11 +73,11 @@
       </section>
 
       <section class="room solid" id="order">
-        <div class="say" aria-live="polite">
+        <div class="say">
           <h2>Use the order number.</h2>
           <p class="line">Ada can ask as often as she likes.</p>
-          <button class="replay" type="button" hidden>Replay</button>
         </div>
+        <div class="controls"><button class="toggle" type="button" hidden>Play</button><button class="over" type="button" hidden>Start over</button></div>
         <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="ticked"></i></p>
         <p class="wall two">Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
         <button class="bubble" type="button">Ask again</button>
@@ -83,11 +87,11 @@
       </section>
 
       <section class="room solid" id="down">
-        <div class="say" aria-live="polite">
+        <div class="say">
           <h2>What if Payments is down?</h2>
           <p class="line"></p>
-          <button class="replay" type="button" hidden>Replay</button>
         </div>
+        <div class="controls"><button class="toggle" type="button" hidden>Play</button><button class="over" type="button" hidden>Start over</button></div>
         <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
         <button class="plug" type="button" aria-label="Unplug Payments"><i></i><span aria-hidden="true">Unplug</span></button>
         <div class="ground left"></div>

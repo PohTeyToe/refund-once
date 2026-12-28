@@ -8,6 +8,8 @@ export class Pull {
   /** 0 at rest, 1 pulled. */
   readonly p = new Spring(0, 150, 13);
   held = false;
+  /** A visitor moved it, and it may still be swinging back: that goes on even while the scene stands still. */
+  byHand = false;
   private readonly knob: HTMLElement;
 
   constructor(button: HTMLButtonElement, fire: () => void, wake: () => void) {
@@ -23,7 +25,7 @@ export class Pull {
       if (e.button || button.disabled) return;
       from = [e.clientX, e.clientY];
       dragged = false;
-      this.held = true;
+      this.held = this.byHand = true;
       this.knob.setPointerCapture(e.pointerId);
     });
     this.knob.addEventListener('pointermove', (e) => {

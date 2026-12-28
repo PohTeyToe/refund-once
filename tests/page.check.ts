@@ -1,6 +1,7 @@
-// Plays the built page like a visitor, in the Chrome that is already installed: every story, at phone and desktop
-// size, by touch, mouse and keyboard. Fails on a wrong ending, a script error, sideways scrolling, a floor that
-// changes its height or a page that keeps moving on its own. Screenshots go to the folder named, if any.
+// Watches and uses the built page like a visitor, in the Chrome that is already installed: every scene playing by itself,
+// stopped at many moments and taken over, by touch, mouse and keyboard. Fails on a wrong ending, two scenes moving at
+// once, a script error, sideways scrolling, a floor that changes its height or a page that keeps moving.
+// Screenshots go to the folder named, if any.
 //   npm run build && node tests/page.check.ts [folder]
 // BROWSER=firefox or webkit runs it there instead; BROWSER_PATH points at a browser of your own.
 import assert from 'node:assert/strict';
@@ -12,6 +13,27 @@ const engine = (process.env.BROWSER ?? 'chromium') as 'chromium' | 'firefox' | '
 const server = await preview({ preview: { port: 7070 } });
 const executablePath = process.env.BROWSER_PATH;
 const browser = await playwright[engine].launch({ executablePath, channel: engine === 'chromium' && !executablePath ? 'chrome' : undefined });
+
+/** Notes in the page what moves, and what a screen reader is told. */
+const WATCH = () => {
+  const seen = ((window as any).seen_ = { together: 0, told: [] as string[] });
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!document.getElementById('result')) return;
+    let round = new Map<string, { from: number; to: number }>();
+    for (const s of document.querySelectorAll('section.room'))
+      new MutationObserver(() => {
+        const now = performance.now();
+        round.set(s.id, { from: round.get(s.id)?.from ?? now, to: now });
+      }).observe(s.querySelector('svg')!, { attributes: true, subtree: true });
+    setInterval(() => {
+      // Two that moved side by side for a while, not one that stopped and then the other. While loading, all are drawn.
+      const [a, b] = [...round.values()];
+      if (b && performance.now() > 1000 && Math.min(a.to, b.to) - Math.max(a.from, b.from) > 50) seen.together++;
+      round = new Map();
+    }, 200);
+    new MutationObserver(() => seen.told.push(document.getElementById('result')!.textContent!)).observe(document.getElementById('result')!, { childList: true });
+  });
+};
 
 async function open(width: number, height: number, still = false) {
   const touch = width < 760;
@@ -25,94 +47,243 @@ async function open(width: number, height: number, still = false) {
     (window as any).frames_ = 0;
     window.requestAnimationFrame = (f) => ((window as any).frames_++, raf(f));
   });
+  await page.addInitScript(WATCH);
   await page.goto('http://localhost:7070/');
   await page.evaluate(() => document.fonts.ready);
   return { page, errors, touch };
 }
-const coins = (page: Page, room: string) => page.locator(`#${room} svg text`, { hasText: /^\$32$/ }).count();
-const ending = async (page: Page, room: string) => {
-  await page.waitForFunction((r) => document.getElementById(r)!.dataset.end, room, { timeout: 14_000 }).catch(async () => {
-    throw new Error(`${JSON.stringify(page.viewportSize())} ${room}: no ending, it says "${await page.locator(`#${room} .say`).innerText()}"`);
+const SCENES = [
+  { id: 'crash', what: 'lever', says: 'Ada got paid twice.', paid: 2 },
+  { id: 'request', what: 'lever', says: 'Paid once.', paid: 1 },
+  { id: 'again', what: 'bubble', says: 'Paid twice.', paid: 2 },
+  { id: 'order', what: 'bubble', says: 'Paid once.', paid: 1 },
+  { id: 'down', what: 'plug', says: 'Not paid.', paid: 0 },
+] as const;
+type Scene = (typeof SCENES)[number];
+const state = (page: Page, id: string) => page.locator(`#${id}`).getAttribute('data-state');
+const picture = (page: Page, id: string) => page.locator(`#${id} svg`).evaluate((e) => e.outerHTML);
+const show = (page: Page, id: string) => page.locator(`#${id}`).evaluate((e) => e.scrollIntoView({ block: 'start' }));
+const until = (page: Page, id: string, want: string, timeout = 30_000) =>
+  page.waitForFunction(([i, w]) => document.getElementById(i)!.dataset.state === w, [id, want], { timeout }).catch(async () => {
+    throw new Error(`${JSON.stringify(page.viewportSize())} ${id}: not ${want} but ${await state(page, id)}, it says "${await page.locator(`#${id} .say`).innerText()}"`);
   });
-  return page.locator(`#${room} h1, #${room} h2`).textContent();
+/** The words, the coins in the picture and what is left to press all say the same. */
+async function ended(page: Page, s: Scene, name: string) {
+  await until(page, s.id, 'done');
+  assert.equal(await page.locator(`#${s.id} h2`).textContent(), s.says, name);
+  assert.equal(await page.locator(`#${s.id} svg text`, { hasText: /^\$32$/ }).count(), s.paid, `${name}: coins`);
+  assert.equal((await page.locator(`#${s.id} button:enabled:visible`).allTextContents()).join(), 'Play again', name);
+}
+const middle = async (page: Page, id: string, what: string): Promise<[number, number]> => {
+  const b = (await page.locator(`#${id} .${what}${what === 'bubble' ? '' : ' i'}`).boundingBox())!;
+  return [b.x + b.width / 2, b.y + b.height / 2];
 };
+const press = (page: Page, touch: boolean, at: [number, number]) => (touch ? page.touchscreen.tap(...at) : page.mouse.click(...at));
 async function done(page: Page, errors: string[], name: string) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `${name}: scrolls sideways`);
+  assert.equal(await page.evaluate(() => (window as any).seen_.together), 0, `${name}: two scenes moved at once`);
   assert.deepEqual(errors, [], `${name}: script errors`);
   await page.context().close();
   console.log(`${engine} ${name}: fine`);
 }
 
-/** What can be done on each floor, in order, and how it ends. */
-const STORY = [
-  ['crash', 'lever', 'Ada got paid twice.', 2],
-  ['request', 'lever', 'Paid once.', 1],
-  ['again', 'bubble', 'Paid twice.', 2],
-  ['order', 'bubble', 'Paid once.', 1],
-  ['down', 'plug', 'Not paid.', 0],
-] as const;
-const middle = async (page: Page, room: string, what: string): Promise<[number, number]> => {
-  const b = (await page.locator(`#${room} .${what}${what === 'bubble' ? '' : ' i'}`).boundingBox())!;
-  return [b.x + b.width / 2, b.y + b.height / 2];
-};
-
-/** The whole page in turn, each story ending with the coins its sentence claims. */
-async function play(width: number, height: number, still = false) {
-  const { page, errors, touch } = await open(width, height, still);
-  const name = `${width}x${height}${still ? ' calm' : ''}`;
-  const shot = async (what: string) => void (out && (await page.screenshot({ path: `${out}/${width}-${what}${still ? '-calm' : ''}.png` })));
-  const floors = () => page.evaluate(() => [...document.querySelectorAll('section')].map((e) => Math.round(e.getBoundingClientRect().height)).join());
-  const heights = await floors();
-  for (const [room, what, says, paid] of STORY) {
-    await page.locator(`#${room}`).evaluate((e) => e.scrollIntoView({ block: 'start' }));
-    await page.locator(`#${room} .${what}`).waitFor();
-    await page.waitForTimeout(400);
-    const at = await middle(page, room, what);
-    const before = await page.locator(`#${room} :is(h1, h2)`).textContent();
-    await (touch ? page.touchscreen.tap(...at) : page.mouse.click(...at));
-    await page.waitForFunction(([r, was]) => document.querySelector(`#${r} :is(h1, h2)`)!.textContent !== was, [room, before], { timeout: 400 }).catch(() => assert.fail(`${name} ${room}: the words don't answer the press`));
-    assert.equal(await ending(page, room), says, `${name} ${room}`);
-    // Finished: nothing left that looks like something to press, but a quiet way to see it again.
-    assert.equal(await page.locator(`#${room} button:enabled:visible`).allTextContents().then((t) => t.join()), 'Replay', `${name} ${room}`);
-    assert.equal(await coins(page, room), paid, `${name} ${room}: coins`);
-    assert.equal(await floors(), heights, `${name} ${room}: a floor changed its height`);
-    await shot(room);
+/** Nobody touches anything but the scroll wheel: every scene plays once, ends right and stays so. */
+async function watch(width: number, height: number) {
+  const { page, errors } = await open(width, height);
+  const name = `${width}x${height} only watched`, t0 = Date.now();
+  const heights = () => page.evaluate(() => [...document.querySelectorAll('section')].map((e) => Math.round(e.getBoundingClientRect().height)).join());
+  const before = await heights();
+  for (const s of SCENES) {
+    if (s.id !== 'crash') await show(page, s.id);
+    await until(page, s.id, 'running', 3000);
+    assert.equal(await page.locator(`#${s.id} .toggle`).textContent(), 'Pause', name);
+    await ended(page, s, `${name} ${s.id}`);
+    if (s.id === 'crash') console.log(`${engine} ${name}: the first story took ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    if (out) await page.screenshot({ path: `${out}/${width}-${s.id}.png` });
   }
-  await page.waitForTimeout(5000);
-  const before = await page.evaluate(() => (window as any).frames_);
-  await page.waitForTimeout(600);
-  assert.equal(await page.evaluate(() => (window as any).frames_), before, `${name}: still drawing while nothing happens`);
+  assert.equal(await heights(), before, `${name}: a floor changed its height`);
+  const told: string[] = await page.evaluate(() => (window as any).seen_.told);
+  assert.deepEqual(told.map((t) => t.split('. ')[0] + '.'), SCENES.map((s) => s.says), `${name}: told more or less than each ending once`);
+  await page.waitForTimeout(400);
+  const frames = await page.evaluate(() => (window as any).frames_);
+  await show(page, 'again');
+  await page.waitForTimeout(900);
+  assert.equal(await state(page, 'again'), 'done', `${name}: it played twice`);
+  assert.ok((await page.evaluate(() => (window as any).frames_)) - frames < 12, `${name}: still drawing while nothing happens`);
   await done(page, errors, name);
 }
 
-/** By keyboard alone, pressing far too often, and then once more from the start. */
-async function impatient() {
-  const { page, errors } = await open(1280, 800);
-  for (let i = 0; i < 2; i++) await page.keyboard.press('Tab');
-  for (let round = 0; round < 2; round++) {
-    for (let i = 0; i < 12; i++) await page.keyboard.press(i % 3 ? 'Enter' : 'Space', { delay: 20 });
-    assert.equal(await page.evaluate(() => document.activeElement!.className), 'say', 'the keyboard lost its place');
-    assert.equal(await ending(page, 'crash'), 'Ada got paid twice.');
-    assert.equal(await coins(page, 'crash'), 2);
-    assert.equal(await page.evaluate(() => document.activeElement!.textContent), 'Replay');
-    await page.keyboard.press('Enter');
-    await page.locator('#crash .lever:enabled:focus').waitFor();
-    assert.equal(await coins(page, 'crash'), 1);
-    assert.equal(await page.locator('h1').textContent(), 'Drop the AI agent.');
+/** Stops a scene after some time, sees that it stands still, and then goes on, starts over or pulls. */
+async function stopAt(width: number, height: number, s: Scene, moments: number[]) {
+  const { page, errors, touch } = await open(width, height);
+  const name = `${width}x${height} ${s.id} stopped at`;
+  for (const [n, ms] of moments.entries()) {
+    if (n) await page.reload();
+    await show(page, s.id);
+    await until(page, s.id, 'running', 3000);
+    await page.waitForTimeout(ms);
+    // On Ada herself: nothing there to press.
+    const box = (await page.locator(`#${s.id} svg`).boundingBox())!;
+    await press(page, touch, [box.x + width * 0.13, box.y + (await page.locator(`#${s.id} .ground.left`).evaluate((e) => (e as HTMLElement).offsetTop)) - 30]);
+    await until(page, s.id, 'stopped', 1000);
+    await page.waitForTimeout(80);
+    const still = await picture(page, s.id);
+    await page.waitForTimeout(450);
+    assert.equal(await picture(page, s.id), still, `${name} ${ms}: it still moves`);
+    const control = page.locator(`#${s.id} .${s.what}`);
+    if (await control.isEnabled()) await press(page, touch, await middle(page, s.id, s.what));
+    else if (n % 2) await page.locator(`#${s.id} .toggle`).click();
+    else {
+      await page.locator(`#${s.id} .over`).click();
+      await until(page, s.id, 'ready', 3000);
+      await page.waitForTimeout(700);
+      assert.equal(await state(page, s.id), 'ready', `${name} ${ms}: it went off by itself`);
+      await press(page, touch, await middle(page, s.id, s.what));
+    }
+    await ended(page, s, `${name} ${ms}`);
   }
-  // What Tab reaches brings its whole floor along.
-  for (const room of ['request', 'again', 'order', 'down']) {
-    for (let i = 0; i < 4 && !(await page.locator(`#${room} :focus`).count()); i++) await page.keyboard.press('Tab');
-    await page.waitForTimeout(150);
-    const [top, floor, height] = await page.locator(`#${room}`).evaluate((e) => [e.querySelector('.wall')!.getBoundingClientRect().top, e.querySelector('.ground')!.getBoundingClientRect().top, innerHeight]);
-    assert.ok(top > -2 && floor < height, `${room}: the scene is out of view (${top}, ${floor} of ${height})`);
-  }
-  await done(page, errors, 'keyboard, very fast');
+  await page.locator(`#${s.id} .toggle`).click();
+  await ended(page, s, `${name} and played again`);
+  await done(page, errors, `${name} ${moments}`);
 }
 
-/** Dragged halfway and let go: nothing happened. Dragged all the way: it did. */
+/** Pulled straight away, without stopping first, while it is still getting there. The words answer at once. */
+async function pullEarly() {
+  const { page, errors, touch } = await open(390, 844);
+  for (const ms of [0, 700, 1900]) {
+    if (ms) await page.reload();
+    await page.waitForTimeout(ms);
+    await press(page, touch, await middle(page, 'crash', 'lever'));
+    await page.waitForFunction(() => document.querySelector('#crash h2')!.textContent === 'Crash.', null, { timeout: 500 });
+    await ended(page, SCENES[0], `pulled at ${ms}`);
+  }
+  await done(page, errors, 'pulled early');
+}
+
+async function scrolling() {
+  const { page, errors } = await open(1280, 720);
+  await until(page, 'crash', 'running', 3000);
+  await page.mouse.move(640, 300);
+  for (let i = 0; i < 40; i++) {
+    await page.mouse.wheel(0, 110);
+    await page.waitForTimeout(16);
+  }
+  await page.waitForTimeout(900);
+  assert.equal((await Promise.all(SCENES.map((s) => state(page, s.id)))).join(), 'running,fresh,fresh,fresh,fresh', 'scrolling past started something');
+  // Away in the middle and back: it waited.
+  await show(page, 'request');
+  await until(page, 'request', 'running', 3000);
+  await page.waitForTimeout(3600);
+  await show(page, 'again');
+  await until(page, 'again', 'running', 3000);
+  const waits = await picture(page, 'request');
+  await page.waitForTimeout(700);
+  assert.equal(await picture(page, 'request'), waits, 'it went on out of sight');
+  await ended(page, SCENES[2], 'scrolling');
+  await show(page, 'request');
+  await ended(page, SCENES[1], 'scrolled back');
+  // Pause is for the scenes after it too, until somebody presses play.
+  await show(page, 'order');
+  await until(page, 'order', 'running', 3000);
+  await page.locator('#order .toggle').click();
+  await show(page, 'down');
+  await page.waitForTimeout(1100);
+  assert.equal(await state(page, 'down'), 'fresh', 'Pause held only one scene');
+  await page.locator('#down .toggle').click();
+  await ended(page, SCENES[4], 'after Pause');
+  await done(page, errors, 'scrolling and Pause');
+}
+
+/** Tabs can't be hidden for real in a headless browser, so the page is told that it is. */
+async function hidden() {
+  const { page, errors } = await open(1024, 768);
+  const hide = (on: boolean) =>
+    page.evaluate((on) => {
+      Object.defineProperty(document, 'hidden', { value: on, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, on);
+  await page.addInitScript(() => Object.defineProperty(document, 'hidden', { value: true, configurable: true }));
+  await page.reload();
+  await page.waitForTimeout(1300);
+  assert.equal(await state(page, 'crash'), 'fresh', 'it plays in a hidden tab');
+  await hide(false);
+  await until(page, 'crash', 'running', 3000);
+  await page.waitForTimeout(2500);
+  await hide(true);
+  await page.waitForTimeout(80);
+  const still = await picture(page, 'crash');
+  await page.waitForTimeout(700);
+  assert.equal(await picture(page, 'crash'), still, 'it goes on in a hidden tab');
+  await hide(false);
+  await ended(page, SCENES[0], 'shown again');
+  await done(page, errors, 'hidden tab');
+}
+
+async function slow() {
+  if (engine !== 'chromium') return;
+  const { page, errors } = await open(390, 844);
+  await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 10 });
+  await page.reload();
+  await until(page, 'crash', 'running', 8000);
+  await page.waitForTimeout(1500);
+  await page.touchscreen.tap(50, 400);
+  await until(page, 'crash', 'stopped', 2000);
+  await page.touchscreen.tap(...(await middle(page, 'crash', 'lever')));
+  await ended(page, SCENES[0], 'slow device');
+  await show(page, 'down');
+  await ended(page, SCENES[4], 'slow device');
+  await done(page, errors, 'slow device');
+}
+
+/** Less motion: every scene is there as it ended. */
+async function calm() {
+  const { page, errors } = await open(390, 664, true);
+  await page.waitForFunction(() => document.querySelectorAll('[data-state=done]').length === 5, null, { timeout: 2000 });
+  for (const s of SCENES) await ended(page, s, `calm ${s.id}`);
+  assert.deepEqual(await page.evaluate(() => (window as any).seen_.told), [], 'calm: read out before anybody got there');
+  await page.waitForTimeout(300);
+  const frames = await page.evaluate(() => (window as any).frames_);
+  await page.waitForTimeout(700);
+  assert.equal(await page.evaluate(() => (window as any).frames_), frames, 'calm: it moves');
+  await page.locator('#crash .toggle').click();
+  await page.waitForTimeout(600);
+  await ended(page, SCENES[0], 'calm, played again');
+  await done(page, errors, 'less motion');
+}
+
+async function keys() {
+  const { page, errors } = await open(1280, 800);
+  const focus = () => page.evaluate(() => document.activeElement!.textContent);
+  await until(page, 'crash', 'running', 3000);
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(150);
+  assert.equal(await state(page, 'crash'), 'running', 'an arrow only scrolls');
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.keyboard.press('Space');
+  await until(page, 'crash', 'stopped', 1000);
+  await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(() => scrollY), 0, 'Space scrolled away');
+  await page.locator('#crash .lever').focus();
+  for (let i = 0; i < 12; i++) await page.keyboard.press('Enter', { delay: 15 });
+  // Twelve presses: the first pulled, the others landed on Pause and Go on.
+  assert.ok(['Pause', 'Go on'].includes((await focus())!), 'the keyboard lost its place');
+  if ((await state(page, 'crash')) === 'stopped') await page.keyboard.press('Enter');
+  await ended(page, SCENES[0], 'by keyboard');
+  assert.equal(await focus(), 'Play again');
+  for (const id of ['request', 'again', 'order', 'down']) {
+    for (let i = 0; i < 4 && !(await page.locator(`#${id} :focus`).count()); i++) await page.keyboard.press('Tab');
+    await page.waitForTimeout(250);
+    const [top, floor, height] = await page.locator(`#${id}`).evaluate((e) => [e.querySelector('.wall')!.getBoundingClientRect().top, e.querySelector('.ground')!.getBoundingClientRect().top, innerHeight]);
+    assert.ok(top > -2 && floor < height, `${id}: the scene is out of view (${top}, ${floor} of ${height})`);
+  }
+  await done(page, errors, 'keyboard');
+}
+
+/** Pulled halfway and let go: it stands still with the lever up. All the way: it goes on. */
 async function drag() {
   const { page, errors } = await open(1440, 900);
+  await until(page, 'crash', 'running', 3000);
+  await page.waitForTimeout(900);
   const [x, y] = await middle(page, 'crash', 'lever');
   const move = async (dx: number, dy: number) => {
     await page.mouse.move(x, y);
@@ -120,24 +291,20 @@ async function drag() {
     await page.mouse.move(x + dx, y + dy, { steps: 6 });
   };
   await move(25, 4);
+  await until(page, 'crash', 'stopped', 1000);
   await page.mouse.up();
-  await page.waitForTimeout(300);
-  assert.equal(await page.locator('h1').textContent(), 'Drop the AI agent.');
-  await move(70, 20);
-  await page.mouse.up();
-  assert.equal(await ending(page, 'crash'), 'Ada got paid twice.');
-  // Let go outside the window: the next key press still counts.
-  await page.locator('#crash .replay').click();
-  await page.locator('#crash .lever:enabled').waitFor();
+  await page.waitForTimeout(500);
+  assert.equal(await state(page, 'crash'), 'stopped');
   await move(-12, -30);
   await page.mouse.move(x, -40, { steps: 4 });
   await page.mouse.up();
-  await page.locator('#crash .lever').press('Enter');
-  assert.equal(await ending(page, 'crash'), 'Ada got paid twice.');
+  await move(70, 20);
+  await page.mouse.up();
+  await ended(page, SCENES[0], 'dragged');
   await done(page, errors, 'dragged');
 }
 
-/** A thumb on the knob pulls. Anywhere else it scrolls the page. */
+/** A thumb that scrolls doesn't stop the scene, one that taps does. On the knob it pulls instead of scrolling. */
 async function thumb() {
   if (engine !== 'chromium') return;
   const { page, errors } = await open(390, 844);
@@ -149,14 +316,15 @@ async function thumb() {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await page.waitForTimeout(250);
   };
-  for (const [room, what] of [['crash', 'lever'], ['down', 'plug']]) {
-    const start = await page.evaluate((id) => (document.getElementById(id)!.scrollIntoView(), scrollY), room);
-    const box = (await page.locator(`#${room} .${what}`).boundingBox())!;
-    await swipe(...(await middle(page, room, what)), -90);
-    assert.equal(await page.evaluate(() => scrollY), start, `${what}: the knob scrolls`);
-    await (what === 'lever' ? swipe(box.x + box.width / 2, box.y + box.height - 8, -90) : swipe(box.x + 14, box.y + box.height / 2, -90));
-    assert.ok((await page.evaluate(() => scrollY)) > start + 40, `${what}: the rest doesn't scroll`);
-  }
+  await until(page, 'crash', 'running', 3000);
+  await swipe(60, 600, -90);
+  assert.ok((await page.evaluate(() => scrollY)) > 40, "it doesn't scroll");
+  assert.equal(await state(page, 'crash'), 'running', 'scrolling stopped the scene');
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.touchscreen.tap(60, 600);
+  await until(page, 'crash', 'stopped', 1000);
+  await swipe(...(await middle(page, 'crash', 'lever')), -90);
+  assert.equal(await page.evaluate(() => scrollY), 0, 'the knob scrolls');
   await done(page, errors, 'thumb');
 }
 
@@ -185,7 +353,27 @@ async function sizes() {
 }
 
 // Three at a time: more would only measure how busy the machine is.
-const work = [() => play(390, 844), () => play(1440, 900), sizes, () => play(1280, 720), () => play(390, 664, true), impatient, drag, thumb, programmers];
+const [crash, request, again, order, down] = SCENES;
+const work = [
+  () => watch(1440, 900),
+  () => watch(390, 844),
+  () => stopAt(390, 844, crash, [300, 1500, 2300, 3300]),
+  () => stopAt(1440, 900, crash, [4000, 4700, 5600, 7000, 9000]),
+  scrolling,
+  () => stopAt(390, 844, request, [1000, 4200, 7800]),
+  () => stopAt(1280, 720, again, [1500, 2700, 4200, 5000]),
+  () => stopAt(390, 844, order, [3600, 4600]),
+  () => stopAt(1440, 900, down, [1500, 3000, 5200, 6100]),
+  hidden,
+  slow,
+  pullEarly,
+  calm,
+  keys,
+  drag,
+  thumb,
+  programmers,
+  sizes,
+];
 await Promise.all([0, 1, 2].map(async () => {
   for (let next; (next = work.shift()); ) await next();
 }));
