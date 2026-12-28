@@ -7,7 +7,7 @@ reply, restarts it, and counts what a mock payment service paid out. Built by Ab
 What it shows:
 
 - **Without an idempotency key, a crash right after the payment refunds twice.** Mastra, LangGraph, Temporal, CrewAI,
-  Pydantic AI, the OpenAI Agents SDK and the Vercel AI SDK all did it, @@K2@@ runs.
+  Pydantic AI, the OpenAI Agents SDK and the Vercel AI SDK all did it, 140 of 140 runs.
 - **A key made from the model's tool call id stops that, but not everything.** It still refunds twice when the run
   restarts from older saved state, when the customer asks twice, and when the key has expired.
 - **A key made from the order, plus asking the payment service first, never paid twice in any case tested here.**
@@ -33,19 +33,19 @@ npx tsx harness/cases.ts             # kills real processes, prints refunds per 
 ## What stops the second refund, and what doesn't
 
 Whole agent runs, 20 per framework and cell, on Mastra (one process), LangGraph, Temporal, CrewAI, Pydantic AI, the OpenAI
-Agents SDK and the Vercel AI SDK (@@DATE@@), each set up as its own docs say. Counts are the seven added up. The model and the payment service each took 250 ms to answer. Run on GitHub's machines
-with `.github/workflows/measure.yml` ([this run](https://github.com/PohTeyToe/refund-once/actions/runs/@@RUN@@)); versions, machines and load are in `data/frameworks/results.json`.
+Agents SDK and the Vercel AI SDK (2026-12-28), each set up as its own docs say. Counts are the seven added up. The model and the payment service each took 250 ms to answer. Run on GitHub's machines
+with `.github/workflows/measure.yml` ([this run](https://github.com/PohTeyToe/refund-once/actions/runs/52192099625)); versions, machines and load are in `data/frameworks/results.json`.
 
 | What goes wrong | No key | Key from the tool call id | The same key, plus a ledger | Key from the order |
 | --- | --- | --- | --- | --- |
-| Dies before the model's answer is saved | 60/60 once | 60/60 once | 60/60 once | 60/60 once |
-| Dies as the refund tool starts | 60/60 once | 60/60 once | 60/60 once | 60/60 once |
-| Dies while the payment service is still working on the refund | **60/60 twice** | 60/60 once | 60/60 once | 60/60 once |
-| Dies right after the payment | **60/60 twice** | 60/60 once | 60/60 once | 60/60 once |
-| Dies after the refund is saved, before the reply | 60/60 once | 60/60 once | 60/60 once | 60/60 once |
-| Dies right after the reply is sent | 60/60 once | 60/60 once | 60/60 once | 60/60 once |
-| Dies right after the payment, then restarts from state saved before the model's answer | **60/60 twice** | **60/60 twice** | **60/60 twice** | 60/60 once |
-| No crash: the customer sends the same message twice | **60/60 twice** | **60/60 twice** | **60/60 twice** | 60/60 once |
+| Dies before the model's answer is saved | 140/140 once | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
+| Dies as the refund tool starts | 140/140 once | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
+| Dies while the payment service is still working on the refund | **140/140 twice** | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
+| Dies right after the payment | **140/140 twice** | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
+| Dies after the refund is saved, before the reply | 140/140 once | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
+| Dies right after the reply is sent | 140/140 once | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
+| Dies right after the payment, then restarts from state saved before the model's answer | **140/140 twice** | **120/120 twice** (not possible on CrewAI) | **120/120 twice** (not possible on CrewAI) | 140/140 once |
+| No crash: the customer sends the same message twice | **140/140 twice** | **120/120 twice** (not possible on CrewAI) | **120/120 twice** (not possible on CrewAI) | 140/140 once |
 
 The refund code alone, 20 orders per cell, in real processes against Postgres:
 
@@ -82,11 +82,11 @@ The refund code alone, 20 orders per cell, in real processes against Postgres:
   Here that is the order, because this store refunds an order in full, once. With partial refunds it is the return, and
   something before the agent has to create that return exactly once. The lookup only helps if the payment service shows a
   refund as soon as it is made: a search that lags behind doesn't. A refund that failed later would have to count as none.
-- Only the refund is guarded, not the reply. When the process died right after the reply, the customer got the reply twice in 240 of 240
+- Only the refund is guarded, not the reply. When the process died right after the reply, the customer got the reply twice in 520 of 520
   runs, on every guard.
 - **LangGraph saves in the background by default.** With a model and a payment service that answer at once, the
   crash can beat the save: the model was asked again, gave a new tool call id, and the tool call key paid twice in
-  10 of 20. How often depends on the machine: repeats gave 8 of 20 and 10 of 10. With `durability: 'sync'` it was 0 of 20, and with the
+  8 of 20. How often depends on the machine: other sets gave 10 of 20 and 10 of 10. With `durability: 'sync'` it was 0 of 20, and with the
   order key 0 of 20. At 250 ms per answer it didn't happen.
 
 Crash behaviour across agent frameworks had been measured before, in more depth: Sajjad Khan's

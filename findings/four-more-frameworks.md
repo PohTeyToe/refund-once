@@ -26,23 +26,30 @@ refund as its example, and says a forked workflow needs a key from its input.
 | CrewAI | None on the pages read. A tool gets its arguments and nothing else, so a key from the tool call id can't be built | After a crash CrewAI tells the model the call "was interrupted before it finished and has no result. Call the tool again if you still need it." The model does, under a new id. Without a key from the order there is nothing to recognise the repeat by |
 | Pydantic AI with DBOS | Workflow id, run step and tool call id | Older saved state, and a second message |
 | Agents SDK with Temporal | Workflow run id and activity id, from Temporal's general docs. The integration doesn't hand the tool call id to the activity | A workflow reset, and a second message |
-| AI SDK | The tool call id, or a key from the business operation. The Workflow SDK's docs use the [step id](https://useworkflow.dev/docs/foundations/idempotency) | The tool call id: older saved state, and a second message. @@STEP@@ |
+| AI SDK | The tool call id, or a key from the business operation. The Workflow SDK's docs use the [step id](https://useworkflow.dev/docs/foundations/idempotency) | The tool call id: older saved state, and a second message. The step id held after the older saved state, 20 of 20: the restarted run reaches the same step, and the step keeps its id although the model's answer is new. A second message is a new run with new ids |
 
 ## When the payment service is down
 
 The order guard waits up to 14 seconds inside the tool. Whole runs that start with the service down for 8 and for 30
 seconds, 20 each:
 
-@@DOWN@@
+| Setup | Its own limit on a tool | Down for 8 s | Down for 30 s |
+| --- | --- | --- | --- |
+| Mastra, LangGraph, CrewAI, Pydantic AI with DBOS, AI SDK | None that cuts the wait short | Paid once, 20 of 20 on each | Not paid. The customer is told that a person will check, and the order is marked for one, 20 of 20 on each |
+| Temporal, and the Agents SDK on Temporal | 3 s in this bench. Temporal makes you set one | Paid once, 20 of 20 on each | Paid once after about 32 s, 20 of 20 on each |
+
+Temporal gives up on an attempt after its limit and starts another while the first one may still be waiting. In the 30 second runs
+the refund tool started six times per run. The order key kept that to one refund, and the retries go on until the service is
+back, so nothing was left for a person. With a limit on the number of attempts it would end like the others.
 
 ## Next to Resume Means Resume
 
 [That paper](https://arxiv.org/abs/2608.03836) tested CrewAI 1.15.2 and pydantic-graph 1.107.1 in July, and looked at the Agents SDK's sessions once. It
-did so first and in more depth. Where the two meet:
+was there first and goes deeper. Where the two meet:
 
 - **CrewAI's checkpoints: different now.** The paper found that a Flow restored from a checkpoint repeats a method that had
-  finished. On 1.15.56 it didn't: @@FLOW_CP@@ (`bench/others/crewai/flow_check.py`).
-- **CrewAI's `@persist`: the same.** It still repeats the finished method, @@FLOW_P@@. Its docs promise saved state and say
+  finished. On 1.15.56 it didn't: 20 of 20 refunded once (`bench/others/crewai/flow_check.py`).
+- **CrewAI's `@persist`: the same.** It still repeats the finished method, 20 of 20 refunded twice. Its docs promise saved state and say
   nothing about skipping, as the paper notes.
 - **CrewAI's agents:** the paper tested Flows. This project tests an agent with tools, which has its own way to resume.
 - **Pydantic AI:** the paper tested pydantic-graph's own persistence, which couldn't resume after a crash inside a node and is
@@ -56,4 +63,4 @@ did so first and in more depth. Where the two meet:
   older one. In a first version of the Flow check that repeated the refund in 6 of 20 runs. Pick the newest by
   file time.
 - The Postgres World notices a dead worker after about 45 seconds with the setting its docs advise for more than one process.
-  Unset, it takes about 8 minutes, or until the process restarts. Restarted runs here took @@AI_REC@@.
+  Unset, it takes about 8 minutes, or until the process restarts. A single process restarted 0.3 seconds after the kill, as here, took 30 to 49 seconds to go on.

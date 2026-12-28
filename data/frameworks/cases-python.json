@@ -1,0 +1,408 @@
+{
+  "ranOn": "2026-12-28",
+  "node": "v24.24.0",
+  "python": "Python 3.12.16",
+  "machine": "GitHub Actions, Intel(R) Xeon(R) 6973P-C, 4 threads",
+  "cases": [
+    {
+      "id": "two-workers",
+      "what": "Two workers run the same tool call at the same moment",
+      "arms": {
+        "unguarded": {
+          "orders": 20,
+          "once": 0,
+          "twice": 20,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 1.1
+        },
+        "key": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "error": 20
+          },
+          "load": 1.1
+        },
+        "guarded": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "error": 20
+          },
+          "load": 1.1
+        },
+        "order": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 1.1
+        }
+      }
+    },
+    {
+      "id": "slow-service",
+      "what": "The payment service is slow: the worker dies waiting, and the retry comes before the first request is paid",
+      "arms": {
+        "unguarded": {
+          "orders": 20,
+          "once": 0,
+          "twice": 20,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 1.1
+        },
+        "key": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "error": 20
+          },
+          "load": 1.1
+        },
+        "guarded": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "error": 20
+          },
+          "load": 1.1
+        },
+        "order": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 1.1
+        }
+      }
+    },
+    {
+      "id": "other-amount",
+      "what": "The same tool call comes back with another amount",
+      "arms": {
+        "unguarded": {
+          "orders": 20,
+          "once": 0,
+          "twice": 20,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 1.1
+        },
+        "key": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "error": 20
+          },
+          "load": 1.1
+        },
+        "guarded": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 1.1
+        },
+        "order": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 20,
+          "answers": {
+            "unknown": 20
+          },
+          "load": 3
+        }
+      }
+    },
+    {
+      "id": "expired-key",
+      "what": "The worker dies after the payment and the retry comes 25 hours later, when the key has expired",
+      "arms": {
+        "unguarded": {
+          "orders": 20,
+          "once": 0,
+          "twice": 20,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 3
+        },
+        "key": {
+          "orders": 20,
+          "once": 0,
+          "twice": 20,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 3
+        },
+        "guarded": {
+          "orders": 20,
+          "once": 0,
+          "twice": 20,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 3
+        },
+        "order": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 3
+        }
+      }
+    },
+    {
+      "id": "answer-lost",
+      "what": "The payment service pays, but its answer gets lost and the tool call is run again",
+      "arms": {
+        "unguarded": {
+          "orders": 20,
+          "once": 0,
+          "twice": 20,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 3
+        },
+        "key": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 3
+        },
+        "guarded": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 3
+        },
+        "order": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 2.8
+        }
+      }
+    },
+    {
+      "id": "service-down",
+      "what": "The payment service is down for 3 seconds",
+      "arms": {
+        "unguarded": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 2.8
+        },
+        "key": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 2.8
+        },
+        "guarded": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 2.8
+        },
+        "order": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 2.6
+        }
+      }
+    },
+    {
+      "id": "service-stays-down",
+      "what": "The payment service stays down",
+      "arms": {
+        "unguarded": {
+          "orders": 20,
+          "once": 0,
+          "twice": 0,
+          "never": 20,
+          "forAPerson": 0,
+          "answers": {
+            "error": 20
+          },
+          "load": 2.8
+        },
+        "key": {
+          "orders": 20,
+          "once": 0,
+          "twice": 0,
+          "never": 20,
+          "forAPerson": 0,
+          "answers": {
+            "error": 20
+          },
+          "load": 2.8
+        },
+        "guarded": {
+          "orders": 20,
+          "once": 0,
+          "twice": 0,
+          "never": 20,
+          "forAPerson": 0,
+          "answers": {
+            "error": 20
+          },
+          "load": 2.6
+        },
+        "order": {
+          "orders": 20,
+          "once": 0,
+          "twice": 0,
+          "never": 20,
+          "forAPerson": 20,
+          "answers": {
+            "unknown": 20
+          },
+          "load": 2
+        }
+      }
+    },
+    {
+      "id": "ledger-down",
+      "what": "The database fails between the payment and the ledger update",
+      "arms": {
+        "unguarded": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 2.6
+        },
+        "key": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 2.6
+        },
+        "guarded": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 2.6
+        },
+        "order": {
+          "orders": 20,
+          "once": 20,
+          "twice": 0,
+          "never": 0,
+          "forAPerson": 0,
+          "answers": {
+            "refunded": 20
+          },
+          "load": 2
+        }
+      }
+    }
+  ]
+}
