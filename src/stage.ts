@@ -193,8 +193,13 @@ export function threePictures(make: (L: Layout) => Counter, wide: Layout, tall: 
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     moments.forEach((now, i) => {
       while (!now() && show.t < 30) show.step(1 / 120);
-      const [x, y] = column ? [0, i * h] : [i * w, 0], top = column ? 130 : 40;
-      const k = Math.min(w / (L.W - 10), h / (L.bottom - top)), [X, Y] = [Math.max(0, (w - L.W * k) / 2), h - L.bottom * k];
+      const [x, y] = column ? [0, i * h] : [i * w, 0];
+      // The whole room where there is space for it, or else only as much of it as can still be read.
+      const whole = column ? [0, 130, L.W - 10] : [0, 40, L.W - 10], close = column ? [195, 130, 850] : [0, 400, L.W];
+      const fit = ([, top, wide]: number[]) => Math.min(w / wide, h / (L.bottom - top));
+      const view = fit(whole) * 36 * L.till.s < 13 ? close : whole, k = fit(view);
+      if (view === close) L.list = { ...L.list, y: -500 }; // half a list says nothing
+      const [X, Y] = [Math.max(0, (w - view[2] * k) / 2) - view[0] * k, h - L.bottom * k];
       ctx.save();
       ctx.setTransform(dots, 0, 0, dots, x * dots, y * dots);
       ctx.beginPath();

@@ -17,7 +17,7 @@ export type Tally = { runs: number; twice: number };
 export type Ending = [twice: number, once: number, runs: number];
 export type Robot = { name: string; arms: Record<string, Record<string, Ending> | null> };
 export type PageData = {
-  /** The seven, and how each run ended, per guard and accident. Null: that guard can't be built in it. */
+  /** The seven, and how each run ended, per guard and accident. Null: not tested, because it doesn't give a tool the id that guard needs. */
   robots: Robot[];
   /** How often each agent run paid, all seven together. */
   runs: Record<string, number[]>;
@@ -25,7 +25,7 @@ export type PageData = {
   down: Count;
   /** A plain crash with a model and a payment service that answer at once: where the key per request paid twice. */
   instant: (Tally & { framework: string })[];
-  /** Per framework and guard, every run that was crashed or asked twice. Null: that guard can't be built in it. */
+  /** Per framework and guard, every run that was crashed or asked twice. Null: not tested, because it doesn't give a tool the id that guard needs. */
   heaps: { framework: string; arms: Record<string, Tally | null> }[];
 };
 /** One guard over all frameworks. */

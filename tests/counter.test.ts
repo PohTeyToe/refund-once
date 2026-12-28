@@ -62,19 +62,19 @@ test('every sentence about the seven quotes the data, and no case is filled in',
   assert.equal(new Set(robots.map((r) => short(r.name))).size, robots.length);
 });
 
-test('left alone, the film goes through its rounds, each in 12 seconds, and never counts past two', () => {
+test('left alone, the film goes through its rounds, each in 12 seconds, and never shows more than was measured', () => {
   for (const L of [WIDE, TALL]) {
     const film = new Film(L), ends: Record<string, string> = {};
     let round = film.round, since = 0;
     while (Object.keys(ends).length < ROUNDS.length && film.t < 100) {
       film.step(DT);
-      assert.ok(!/\d+ times/.test(film.shows), film.shows);
+      assert.ok(film.pile <= 2 && film.events <= 1 && !film.beyond && film.shows !== 'And again', `${film.round}: ${film.pile} banknotes, ${film.events} crashes`);
       if (film.round === round) continue;
       ends[round] = film.last!.paid > 1 ? 'twice' : 'once';
       assert.ok(film.t - since <= 12, `${round} takes ${(film.t - since).toFixed(1)} s`);
       [round, since] = [film.round, film.t];
     }
-    assert.deepEqual(ends, { trick: 'twice', greedy: 'twice', check: 'once', queue: 'twice' });
+    assert.deepEqual(ends, { trick: 'twice', tail: 'twice', check: 'once', queue: 'twice' });
   }
 });
 
@@ -82,12 +82,11 @@ test('more crashes than were measured are never left standing without saying so'
   for (let first = 1; first < 4; first += 0.1) {
     const film = new Film(WIDE);
     let crashes = 0;
-    while (film.t < 30 && !film.last) {
+    while (film.t < 30 && film.order === 1045) {
       film.lastHand = film.t;
       if (film.plug.in && film.t > first + crashes * 1.7 && crashes < 4) film.cut('hand'), crashes++;
       film.step(DT);
-      if (!film.leaving) assert.equal(film.beyond, film.events > 1);
-      if (film.pile > 2) assert.ok(film.beyond);
+      if (film.pile > 2) assert.ok(film.beyond, `${film.pile} banknotes and no word about it${film.leaving ? ', on the way out' : ''}`);
     }
   }
 });

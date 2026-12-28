@@ -8,7 +8,7 @@ export const ARMS = [
 ] as const;
 
 /** A framework gets its share of every crash row by being listed here. `lacks` names the guards that
- *  can't be built in it: a CrewAI tool never learns its tool call id. `repeats` names the points that are
+ *  weren't built in it: CrewAI doesn't give a tool its tool call id. `repeats` names the points that are
  *  another point over again: CrewAI's latest checkpoint is already from before the model's answer, so its
  *  older-state runs are its runs right after the payment. They are left out of that row. */
 export const CONFIGS: { id: string; label: string; lacks?: string[]; repeats?: string[] }[] = [
@@ -48,7 +48,7 @@ export function crashCount(cells: Counted[], point: string, arm: string): Count 
   const uneven = new Set(cs.map((c) => c.paidTwice / c.runs)).size > 1;
   const notes = [
     ...(uneven ? CONFIGS.flatMap((f) => cs.filter((c) => c.config === f.id && c.paidTwice).map((c) => `${f.label} ${c.paidTwice}`)) : []),
-    ...CONFIGS.filter((f) => f.lacks?.includes(arm)).map((f) => `not possible on ${f.label}`),
+    ...CONFIGS.filter((f) => f.lacks?.includes(arm)).map((f) => `not tested on ${f.label}`),
     ...repeats.filter((f) => !f.lacks?.includes(arm)).map((f) => `on ${f.label} the same as right after the payment`),
   ];
   const split = notes.join(', ');

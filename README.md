@@ -42,14 +42,14 @@ with `.github/workflows/measure.yml` ([this run](https://github.com/PohTeyToe/re
 
 | What goes wrong | No key | Key from the tool call id | The same key, plus a ledger | Key from the order |
 | --- | --- | --- | --- | --- |
-| Dies before the model's answer is saved | 140/140 once | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
-| Dies as the refund tool starts | 140/140 once | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
-| Dies while the payment service is still working on the refund | **140/140 twice** | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
-| Dies right after the payment | **140/140 twice** | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
-| Dies after the refund is saved, before the reply | 140/140 once | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
-| Dies right after the reply is sent | 140/140 once | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
-| Dies right after the payment, then restarts from state saved before the model's answer | **120/120 twice** (on CrewAI the same as right after the payment) | **120/120 twice** (not possible on CrewAI) | **120/120 twice** (not possible on CrewAI) | 120/120 once (on CrewAI the same as right after the payment) |
-| No crash: the customer sends the same message twice | **140/140 twice** | **120/120 twice** (not possible on CrewAI) | **120/120 twice** (not possible on CrewAI) | 140/140 once |
+| Dies before the model's answer is saved | 140/140 once | 120/120 once (not tested on CrewAI) | 120/120 once (not tested on CrewAI) | 140/140 once |
+| Dies as the refund tool starts | 140/140 once | 120/120 once (not tested on CrewAI) | 120/120 once (not tested on CrewAI) | 140/140 once |
+| Dies while the payment service is still working on the refund | **140/140 twice** | 120/120 once (not tested on CrewAI) | 120/120 once (not tested on CrewAI) | 140/140 once |
+| Dies right after the payment | **140/140 twice** | 120/120 once (not tested on CrewAI) | 120/120 once (not tested on CrewAI) | 140/140 once |
+| Dies after the refund is saved, before the reply | 140/140 once | 120/120 once (not tested on CrewAI) | 120/120 once (not tested on CrewAI) | 140/140 once |
+| Dies right after the reply is sent | 140/140 once | 120/120 once (not tested on CrewAI) | 120/120 once (not tested on CrewAI) | 140/140 once |
+| Dies right after the payment, then restarts from state saved before the model's answer | **120/120 twice** (on CrewAI the same as right after the payment) | **120/120 twice** (not tested on CrewAI) | **120/120 twice** (not tested on CrewAI) | 120/120 once (on CrewAI the same as right after the payment) |
+| No crash: the customer sends the same message twice | **140/140 twice** | **120/120 twice** (not tested on CrewAI) | **120/120 twice** (not tested on CrewAI) | 140/140 once |
 
 The refund code alone, with no model at all, 20 orders per cell, in real processes against Postgres:
 
@@ -79,7 +79,9 @@ The refund code alone, with no model at all, 20 orders per cell, in real process
   two that use Temporal an operator's reset takes its place, and their ledgers stay as they were. CrewAI isn't in that row: every crash
   inside one of its tools already restarts from before the model's answer, so its 20 runs per guard repeat the row for a crash right after the
   payment. They ended the same way and stay in the data files.
-- A CrewAI tool never learns its tool call id, so two of the guards can't be built there. An Agents SDK tool does learn it, but Temporal's
+- CrewAI 1.15.56 doesn't give a tool its tool call id: it isn't in the arguments, the hook context or the fields of the tool events. So two of the
+  guards weren't built or tested there. The id does sit in the internal messages of the executor, which a listener for those events can reach; that way
+  wasn't tried. An Agents SDK tool does learn it, but Temporal's
   `activity_as_tool()` doesn't pass it on to the activity that pays. The key there is made of Temporal's run and activity ids instead, a
   choice made here. Each setup, its docs page and what is different about it:
   `findings/four-more-frameworks.md`.
@@ -139,12 +141,12 @@ nothing written and pays again. Every part of the picture stands for something i
 | Bringing the same toy again | The customer sending the same message twice |
 
 1. **The film** plays by itself and goes differently each round. The plug, the switch and the cat can be touched at any time; after six quiet
-   seconds it goes on. In one round the cat pulls the plug again and again. That is a joke about the same fault: the measured runs had one
-   crash each. From the second crash in a round on, whoever caused it, the page says so.
+   seconds it goes on. By itself it never shows more than was measured: one crash a round. Whoever pulls the plug a second time in the
+   same round is told that this wasn't measured.
 2. **The seven** stand in a row with a cat each. Choose what they ask themselves before they pay, and all seven go through the two accidents,
    one after the other: unplugged right after paying, then the same toy again. Each cat sits on one banknote for every run in which its robot
-   paid twice (20 runs per accident). Until somebody chooses, they go through the three questions by themselves. CrewAI's tools never learn
-   the tool call id, so its robot has no visit number and no count for that question. A screen reader also gets a table.
+   paid twice (20 runs per accident). Until somebody chooses, they go through the three questions by themselves. CrewAI doesn't give
+   its tools the tool call id, so that question wasn't tested there: its stall is closed, with no pile and no count. A screen reader also gets a table.
 3. **For programmers**, folded (`#programmers` opens it): the exact counts, what is limited, the restart from older saved state, the crash with
    instant answers, and the fix in a few lines. The code is the idea only: `refundOrder` in `bench/src/agent/refund.ts` also keeps a ledger row,
    compares the amounts and waits out an outage before it leaves the order for a person.

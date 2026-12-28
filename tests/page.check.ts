@@ -27,14 +27,22 @@ async function open(width: number, height: number, still = false, hash = ''): Pr
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.addInitScript(() => {
+  await page.addInitScript((still) => {
     const raf = requestAnimationFrame;
     (window as any).frames_ = 0;
     window.requestAnimationFrame = (f) => ((window as any).frames_++, raf(f));
+    // The smallest words drawn inside a picture, in pixels on the screen. The dollar sign is a drawing.
+    const small = ((window as any).drawn = {} as Record<string, number>), write = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text: string, ...at: [number, number]) {
+      const { b, d } = this.getTransform(), px = (parseFloat(this.font.match(/([\d.]+)px/)![1]) * Math.hypot(b, d)) / (this.canvas.width / (this.canvas.clientWidth || Infinity));
+      // In a still picture the last drawing counts: WebKit draws a few times while its window finds its size.
+      if (text !== '$' && this.canvas.clientWidth) small[text] = still ? px : Math.min(small[text] ?? Infinity, px);
+      return write.call(this, text, ...at);
+    };
     // Every round the visitor is told about, in order.
     (window as any).said = [];
     addEventListener('DOMContentLoaded', () => new MutationObserver(() => (window as any).said.push(document.querySelector('#heard')!.textContent)).observe(document.querySelector('#heard')!, { childList: true }));
-  });
+  }, still);
   await page.goto(url + hash);
   await page.waitForFunction(() => document.querySelector<HTMLElement>('#film .plug')!.style.left && (document.body.classList.contains('calm') || document.querySelector<HTMLElement>('#film')!.dataset.phase));
   const press = async (sel: string) => {
@@ -74,8 +82,6 @@ async function film(width: number, height: number) {
   await page.waitForFunction(() => document.querySelector<HTMLElement>('#film')!.dataset.paid === '2', null, { timeout: 15_000 });
   await shot(o, 'film');
   assert.equal(await page.locator('#limit').evaluate((e) => getComputedStyle(e).opacity), '0');
-  // The cat overdoes it in the next round, and the page says that this wasn't measured.
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('#limit')!).opacity === '1', null, { timeout: 15_000 });
   assert.deepEqual(await said(page), [], 'nobody touched anything, so nothing is read out');
   await page.reload();
   await moment(page, '#film', 'danger');
@@ -97,6 +103,15 @@ async function film(width: number, height: number) {
   await heard(page, 3);
   assert.equal((await said(page))[2], 'The cat got paid once.');
   await shot(o, 'checked');
+  await page.reload();
+  // Pulled twice in one round, it pays a third time, and the page says that this wasn't measured.
+  for (const paid of [1, 2]) {
+    await moment(page, '#film', 'danger', paid);
+    await press('#film .plug');
+    await page.waitForFunction((n) => getComputedStyle(document.querySelector('#limit')!).opacity === String(n), paid - 1);
+  }
+  await heard(page, 1);
+  assert.equal((await said(page))[0], 'The cat got paid again and again. We only measured one crash, so two at most.');
   await done(o, 'film');
 }
 
@@ -106,7 +121,7 @@ async function seven(width: number, height: number) {
   const words = () => page.locator('#events').textContent().then((t) => t!.trim());
   const ended = (ask: number, accident: number) =>
     page.waitForFunction(([n, t]) => document.querySelectorAll('#events p')[+n].textContent === t, [accident, answer(robots, ASKS[ask], ACCIDENTS[accident]).join('')] as const, { timeout: 15_000 });
-  const counts = () => page.locator('#tools small').evaluateAll((all) => all.map((e) => e.textContent!.trim()));
+  const counts = () => page.locator('#tools small').evaluateAll((all) => all.map((e) => (e as HTMLElement).innerText.trim()));
   await page.locator('#real').evaluate((e) => e.scrollIntoView());
   assert.equal(await words(), '', 'nothing is said before it has happened');
   await ended(0, 0);
@@ -125,7 +140,7 @@ async function seven(width: number, height: number) {
         const its = ACCIDENTS.slice(0, accident + 1).map((a) => ending(r, ASKS[ask], a));
         return its.every(Boolean) ? its.reduce((n, e) => [n[0] + e![0], n[1] + e![2]], [0, 0]) : null;
       });
-      assert.deepEqual(await counts(), sums.map((e) => (e ? `paid twice: ${e[0]} of ${e[1]}` : 'no visit number')));
+      assert.deepEqual(await counts(), sums.map((e) => (e ? (width < 640 ? `twice: ${e[0]}/${e[1]}` : `paid twice: ${e[0]} of ${e[1]}`) : '')));
       // One banknote each, and the cat on top of them (or in the middle of a small hop).
       const up = await page.locator('#tools .cat').evaluateAll((cats) =>
         cats.map((c) => {
@@ -136,6 +151,8 @@ async function seven(width: number, height: number) {
       sums.forEach((e, i) => assert.ok(up[i] > (e?.[0] ?? 0) - 0.6 && up[i] < (e?.[0] ?? 0) + 6, `${robots[i].name}: ${up[i]} banknotes high instead of ${e?.[0] ?? 0}`));
     }
     assert.equal(await tall(), high, 'the page changes its height');
+    // Whoever wasn't tested is closed for this question, and only for this one.
+    assert.deepEqual(await page.locator('#tools b.none').evaluateAll((all) => all.filter((e) => e.checkVisibility()).map((e) => e.textContent)), ask === 1 ? ['not tested'] : []);
     const seen = await page.locator('#real').evaluate((e) => [e.querySelector('#question')!, e.querySelector('#events')!].map((q) => q.getBoundingClientRect()).every((q) => q.top >= 0 && q.bottom <= innerHeight));
     assert.ok(seen, `${width}x${height}: the question and the answer don't fit on one screen`);
     if (ask === 1) await shot(o, 'seven-visit');
@@ -156,6 +173,8 @@ async function changes() {
       const look = (when: string) => {
         const text = [...document.querySelectorAll('#events p, #tools small')].map((e) => e.textContent!.trim()).join('');
         const low = [...document.querySelectorAll<HTMLElement>('.money')].every((c) => new DOMMatrix(getComputedStyle(c).transform).m42 > 40 * 4 * parseFloat(getComputedStyle(c).getPropertyValue('--k')));
+        const dark = document.querySelectorAll('#tools .off').length;
+        if (dark && when === 'at once') wrong.push(`choice ${i}: still dark over ${dark}`);
         if (text || !low) wrong.push(`choice ${i}, ${when}: "${text}"${low ? '' : ', old money'}`);
       };
       look('at once');
@@ -168,7 +187,7 @@ async function changes() {
   });
   assert.deepEqual(wrong, []);
   await page.waitForFunction((t) => document.querySelectorAll('#events p')[1].textContent === t, answer(robots, 'order', 'DUP').join(''), { timeout: 15_000 });
-  assert.deepEqual(new Set(await page.locator('#tools small').allTextContents()), new Set(['paid twice: 0 of 40']));
+  assert.deepEqual(new Set(await page.locator('#tools small').evaluateAll((all) => all.map((e) => (e as HTMLElement).innerText))), new Set(['paid twice: 0 of 40']));
   await done(o, 'changing the question 60 times');
 }
 
@@ -185,11 +204,37 @@ async function legible() {
     assert.deepEqual(small, [], `${o.name}: too small to read`);
     await done(o, 'legible');
   }
+  for (const less of [true, false])
+    for (const [w, h] of [[320, 568], [360, 640], [390, 844], [844, 390], [768, 1024], [1024, 600], [1440, 900]]) {
+      const o = await open(w, h, less);
+      await o.page.waitForTimeout(300);
+      if (!less) {
+        await o.page.evaluate(() => Object.keys((window as any).drawn).forEach((k) => delete (window as any).drawn[k]));
+        await moment(o.page, '#film', 'danger', 2);
+      }
+      const small = await o.page.evaluate(() => Object.entries((window as any).drawn as Record<string, number>).filter(([, px]) => px < 12.95));
+      assert.ok(await o.page.evaluate(() => 'Paid twice' in (window as any).drawn));
+      assert.deepEqual(small, [], `${o.name}: words in the picture are too small to read`);
+      if (less) await shot(o, 'still');
+      await done(o, 'legible pictures');
+    }
   const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
   const colour = (name: string) => css.match(new RegExp(`--${name}: (#\\w{6})`))![1];
   const light = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((n, x, i) => n + x * [0.2126, 0.7152, 0.0722][i], 0);
   const contrast = (a: string, b: string) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  assert.ok(contrast('#ffffff', colour('floor')) >= 4.5 && contrast(colour('yellow'), colour('floor')) >= 3 && contrast(colour('ink'), colour('yellow')) >= 4.5 && contrast(colour('ink'), colour('wall')) >= 4.5);
+  assert.ok(contrast('#ffffff', colour('floor')) >= 4.5 && contrast(colour('yellow'), colour('floor')) >= 3 && contrast(colour('ink'), colour('yellow')) >= 4.5 && contrast(colour('ink'), colour('wall')) >= 4.5 && contrast(colour('ink'), colour('dim')) >= 4.5 && contrast(colour('ink'), colour('white')) >= 4.5);
+}
+
+/** Scrolled halfway past, the switch still plays out: the money goes, and the headline follows. */
+async function halfway() {
+  const o = await open(1280, 800), { page } = o;
+  await page.waitForFunction(() => document.querySelector<HTMLElement>('#film')!.dataset.paid === '2', null, { timeout: 15_000 });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => scrollTo(0, innerHeight * 0.45));
+  await page.waitForTimeout(200);
+  await page.locator('#check').click();
+  await page.waitForFunction(() => /pays you once\.$/.test(document.querySelector('h1')!.innerText.trim()), null, { timeout: 2000 });
+  await done(o, 'the switch, scrolled halfway past');
 }
 
 /** Nothing moves that isn't in view, and a plug held in the hand comes back when it is let go. */
@@ -328,7 +373,7 @@ async function sizes() {
 }
 
 // Three at a time: more would only measure how busy the machine is.
-const work = [() => film(390, 844), () => film(1440, 900), () => seven(1440, 900), () => seven(390, 844), () => seven(360, 640), () => seven(1280, 600), () => seven(1280, 800), quiet, sizes, changes, keyboard, legible, () => calm(390, 664), () => calm(1280, 720), thumb, programmers];
+const work = [() => film(390, 844), () => film(1440, 900), () => seven(1440, 900), () => seven(390, 844), () => seven(360, 640), () => seven(1280, 600), () => seven(1280, 800), quiet, sizes, changes, halfway, keyboard, legible, () => calm(390, 664), () => calm(1280, 720), thumb, programmers];
 await Promise.all([0, 1, 2].map(async () => {
   for (let next; (next = work.shift()); ) await next();
 }));
