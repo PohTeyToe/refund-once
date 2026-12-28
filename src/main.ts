@@ -167,17 +167,17 @@ let running = 0, last = 0;
 /** One counter at a time: the one that fills the view, or the one a hand is on. */
 let playing: typeof film | typeof seven | null = null;
 const moving = () => !document.hidden && ((!paused && !calm && playing) || (towers.seen && towers.busy && (paused || playing !== film)));
-/** Twenty-four frames in a row that average below 40 a second: draw with fewer dots from now on. */
-let slow = 0, seenFrames = 0;
+/** Sixty frames in a row that average below 40 a second: draw this counter with fewer dots from now on. */
+let slow = 0, counted = 0;
 function keepUp(gap: number) {
-  if (gap > 250) return;
+  if (gap > 250 || !playing || paused) return void (slow = counted = 0);
   slow += gap;
-  if (++seenFrames < 24) return;
-  const lagging = slow / seenFrames > 25;
-  slow = seenFrames = 0;
-  if (!lagging || !playing || playing.finest <= 1) return;
-  film.finest = seven.finest = Math.max(1, playing.finest * 0.75);
-  counters();
+  if (++counted < 60) return;
+  const lagging = slow / counted > 25;
+  slow = counted = 0;
+  if (!lagging || playing.finest <= 1) return;
+  playing.finest = Math.max(1, playing.finest * 0.75);
+  playing.layout();
 }
 function frame(now: number) {
   keepUp(now - last);
@@ -235,7 +235,7 @@ $('#seven .plug').addEventListener('click', () => {
   act(() => seven.show.choose(seven.show.tool));
 });
 
-function counters() {
+function layout() {
   film.layout();
   const L = film.show.L, [x, y] = [L.counter.x + 14, L.counter.y + 34];
   film.put(check, x, y, L.tall ? L.W - x - 6 : 420, L.floor - y);
@@ -244,9 +244,6 @@ function counters() {
   if (S.tall) seven.put($('#checks'), front, S.counter.y + 28, S.W - front - 6, S.counter.bottom - S.counter.y - 32);
   else seven.put($('#checks'), S.press[0][0] + 26, S.counter.y + 34, 620, S.counter.bottom - S.counter.y - 40);
   seven.put($('#again'), S.tall ? 14 : S.cat - 150, S.floor + (S.tall ? 26 : 24));
-}
-function layout() {
-  counters();
   towers.layout();
 }
 document.fonts.load('600 40px Jost').then(() => {
