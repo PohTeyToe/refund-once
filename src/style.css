@@ -14,7 +14,9 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
 
 /* A counter: a drawing with real buttons laid over it. --u is one unit of the drawing. */
 .stage { contain: content; position: relative; overflow: hidden; background: var(--floor); }
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The wall, and below it the canvas with the figures. */
+.stage canvas { position: absolute; top: 0; left: 0; width: 100%; }
+.stage[data-light='dark'] { background: #67304c; }
 .stage canvas { touch-action: pan-y; }
 #film { height: 100vh; height: 100svh; min-height: 420px; }
 .plug, .grip, #check { position: absolute; font-weight: 600; }
@@ -61,7 +63,7 @@ h2 { font-size: clamp(26px, 3vw, 46px); }
 #tools { flex: 1; isolation: isolate; align-content: end; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; padding: 0 40px; list-style: none; overflow: hidden; background: var(--wall); }
 #tools li { position: relative; display: flex; flex-direction: column; align-items: center; padding: calc((572 - var(--top)) * var(--k) + 4px) 2px 14px; color: #fff; font-weight: 600; text-align: center; line-height: 1.12; }
 #tools li::before { content: ''; position: absolute; z-index: -2; left: -100vw; right: -100vw; top: calc((504 - var(--top)) * var(--k)); bottom: 0; background: var(--floor); }
-#tools canvas { position: absolute; top: 0; left: calc(50% - 210 * var(--k)); width: calc(420 * var(--k)); height: calc((572 - var(--top)) * var(--k)); will-change: transform; }
+#tools canvas { position: absolute; will-change: transform; }
 /* The money comes up out of the floor. */
 #tools i { position: absolute; top: 0; left: 0; width: 100%; height: calc((552 - var(--top)) * var(--k)); clip-path: inset(-99px -40px 0); }
 /* Unplugged: the light goes out over this one. */

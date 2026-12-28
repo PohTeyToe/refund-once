@@ -101,18 +101,20 @@ let running = 0, last = 0;
 /** One of the two at a time: the one that fills the view, or the one a hand is on. */
 let playing: typeof film | Row | null = null;
 const moving = () => !document.hidden && !paused && !calm && !!playing;
-/** Twenty-four frames in a row that average below 40 a second: draw with fewer dots from now on. The seven are drawn
- *  again only while they are out of view, because that takes a moment itself. */
-let slow = 0, counted = 0;
+/** Twelve frames in a row that come late: from now on there are fewer dots to paint. Below one to a pixel, which can be
+ *  seen, only where it doesn't reach 30 frames a second otherwise. */
+let slow = 0, counted = -2;
 function keepUp(gap: number) {
-  if (gap > 250 || playing !== film) return void (slow = counted = 0);
+  if (gap > 1000 || playing !== film) return void (slow = 0, counted = -2);
+  if (++counted <= 0) return; // the first ones are still busy with what has just changed
   slow += gap;
-  if (++counted < 24) return;
-  const lagging = slow / counted > 25;
-  slow = counted = 0;
-  if (!lagging || film.finest <= 1) return;
-  film.finest = row.finest = 1;
-  layout();
+  if (counted < 12) return;
+  const late = slow / counted, fewer = film.dots > 1 ? 1 : 0.75;
+  slow = 0;
+  counted = -2;
+  if (late < (film.dots > 1 ? 25 : 33) || film.dots <= fewer) return;
+  film.finest = row.finest = fewer;
+  film.layout(); // the seven keep what they have until their size changes
 }
 function frame(now: number) {
   keepUp(now - last);

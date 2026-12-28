@@ -230,7 +230,7 @@ Both sets were repeated from the published code on GitHub's machines on 2026-12-
 
 | Path | What |
 | --- | --- |
-| `src/`, `index.html`, `public/` | The page: plain TypeScript on canvas, built with Vite. `counter.ts` is what happens at a counter, `film.ts` the rounds at the top, `row.ts` the seven, `answers.ts` what is said about them, `draw.ts` the drawing, `stage.ts` puts a counter on the page and `main.ts` ties it together |
+| `src/`, `index.html`, `public/` | The page: plain TypeScript on canvas, built with Vite. `counter.ts` is what happens at a counter, `film.ts` the rounds at the top, `row.ts` the seven, `answers.ts` what is said about them, `draw.ts` the drawing, piece by piece, `stage.ts` puts a counter on the page and paints again only what has changed and `main.ts` ties it together |
 | `data/` | Results, raw run logs, versions, findings for 1.89.0. See `data/SOURCES.md` |
 | `data/1.91.0/` | The same files for the rerun |
 | `data/frameworks/` | The runs on the seven frameworks with four guards, and `cases.json` |

@@ -1,8 +1,14 @@
 // Puts a counter on the page: sizes it, draws it, and lets a hand at the plug and the cat. The room behind it never
-// moves, so it is drawn once for the light and once for the dark.
-import { clamp, type Counter, type Layout } from './counter.ts';
-import { PAL, room, scene, use } from './draw.ts';
+// moves: it is drawn once with the light on and once in the dark, and kept. The canvas with the figures is no higher than
+// they need, and on it only the spots are painted again where something has changed. The wall above it stands on a canvas
+// of its own, and below it there is only floor, so that nothing on the page has to be put on the screen twice.
+import { clamp, type Counter, highest, type Layout } from './counter.ts';
+import { counter, PAL, PARTS, paint, room, scene, use } from './draw.ts';
 import type { Guest } from './film.ts';
+
+type Rect = [left: number, top: number, right: number, bottom: number];
+const meet = (a: Rect, b: Rect) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+const both = (a: Rect, b: Rect): Rect => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
 
 type Made = Counter & { guest?: Guest | null; swept?: { n: number; x: number } | null };
 export class Stage<C extends Made> {
@@ -17,18 +23,26 @@ export class Stage<C extends Made> {
   private y = 0;
   private width = 0;
   private height = 0;
-  private dots = 1;
+  dots = 1;
   /** At most this many dots to a pixel. Every one of them costs time on each frame: everybody starts
    *  with fewer than a sharp screen has, and anything that can't keep up gets fewer still (main.ts). */
   finest = 1.5;
   private hot = false;
   private left = 0;
-  private readonly canvas: HTMLCanvasElement;
-  private readonly ctx: CanvasRenderingContext2D;
+  private processor: boolean | null = null;
+  private canvas: HTMLCanvasElement;
+  private ctx!: CanvasRenderingContext2D;
   /** The button, and the plug itself where the button is somewhere else. */
   private readonly plug: HTMLElement;
   private readonly grip: HTMLElement;
-  private rooms: Record<string, HTMLCanvasElement> = {};
+  private rooms: HTMLCanvasElement[] = [];
+  private readonly wall = Object.assign(document.createElement('canvas'), { ariaHidden: 'true' });
+  private listen: (e: HTMLElement) => void;
+  /** Where the canvas with the figures begins, in pixels from the top. */
+  private top = 0;
+  /** Where every piece was painted last, in the canvas's own dots, and what it looked like. */
+  private last: { at: Rect | null; look: string }[] = [];
+  private lit: boolean | null = null;
   private readonly make: (L: Layout, before?: C) => C;
   /** Somebody touched something. */
   onHand = () => {};
@@ -44,20 +58,33 @@ export class Stage<C extends Made> {
     this.tall = tall;
     this.make = make;
     this.canvas = root.querySelector('canvas')!;
-    this.ctx = this.canvas.getContext('2d', { alpha: false })!;
+    root.prepend(this.wall);
     this.plug = root.querySelector('.plug')!;
     this.grip = root.querySelector('.grip')!;
-    this.hands();
+    this.listen = this.hands();
+    for (const e of [this.plug, this.grip]) this.listen(e);
+  }
+  /** Browsers leave the painting to the graphics chip. Without one, Safari's engine imitates it, which takes several times
+   *  as long as painting without. A canvas can ask for that, but only before it is first used, so this is a new one. */
+  private byProcessor(yes: boolean) {
+    if (this.processor === yes) return;
+    this.processor = yes;
+    const ask = (c: HTMLCanvasElement) => c.getContext('2d', { alpha: false, willReadFrequently: yes })!;
+    this.rooms = [0, 1].map(() => document.createElement('canvas'));
+    this.rooms.forEach(ask);
+    const canvas = this.canvas.cloneNode() as HTMLCanvasElement;
+    this.ctx = ask(canvas);
+    this.canvas.replaceWith(canvas);
+    this.canvas = canvas;
+    this.listen(this.canvas);
   }
 
   layout() {
-    const { root, canvas } = this;
+    const { root } = this;
     const L = innerWidth / innerHeight < 0.95 ? this.tall : this.wide;
     root.classList.toggle('tall', L.tall);
     [this.width, this.height] = [root.clientWidth, root.clientHeight];
     this.dots = Math.min(this.finest, devicePixelRatio || 1);
-    const [w, h] = [Math.round(this.width * this.dots), Math.round(this.height * this.dots)];
-    if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
     if (this.show?.L !== L) this.show = this.make(L, this.show);
     const words = root.querySelector<HTMLElement>('.words')!.offsetHeight;
     this.scale = Math.max(0.2, Math.min(this.width / L.W, (this.height - words) / (L.bottom - L.top)));
@@ -69,11 +96,34 @@ export class Stage<C extends Made> {
     if (label) this.put(this.plug, label.x, label.y, label.w, label.h);
     else this.put(this.plug, -edge, socket.y - L.box / 2, end, L.box);
     this.plug.style.setProperty('--sign', `${(L.plug * 72 + 44) * this.scale}px`);
-    this.rooms = {};
-    if (this.still) return this.still(this.ctx, this.width, this.height - words, this.dots);
-    this.back(true);
-    this.back(false);
+    // From where to where the figures reach, in steps of four pixels, which are whole dots at every sharpness.
+    const k = this.scale, from = Math.max(0, Math.floor((this.y + highest(L) * k) / 4) * 4), to = Math.min(this.height, Math.ceil((this.y + (L.floor + 40) * k) / 4) * 4);
+    // Every frame the whole canvas goes to the screen. Up to about a laptop's worth of dots that takes no time.
+    this.byProcessor(this.width * (to - from) * this.dots ** 2 < 3.5e6);
+    const { canvas, dots } = this;
+    if (this.still) {
+      this.top = this.wall.height = 0;
+      this.size(canvas, this.height);
+      return this.still(this.ctx, this.width, this.height - words, dots);
+    }
+    this.rooms.forEach((c, dark) => {
+      this.size(c, this.height);
+      const g = c.getContext('2d')!;
+      g.setTransform(k * dots, 0, 0, k * dots, this.x * dots, this.y * dots);
+      use(g, !dark);
+      room(L, -this.x / k, -this.y / k, this.right, (this.height - this.y) / k);
+      counter(L, this.right);
+    });
+    this.top = from;
+    this.size(canvas, to - from);
+    this.size(this.wall, from);
+    this.lit = null;
     this.draw();
+  }
+  private size(c: HTMLCanvasElement, height: number) {
+    [c.width, c.height] = [Math.round(this.width * this.dots), Math.round(height * this.dots)];
+    c.style.height = `${height}px`;
+    if (c === this.canvas) c.style.top = `${this.top}px`;
   }
   /** Lays a button over a part of the drawing. */
   put(e: HTMLElement, x: number, y: number, w?: number, h?: number) {
@@ -86,43 +136,67 @@ export class Stage<C extends Made> {
   private get right() {
     return (this.width - this.x) / this.scale;
   }
-  private back(lit: boolean) {
-    const key = String(lit);
-    if (this.rooms[key]) return this.rooms[key];
-    const c = document.createElement('canvas');
-    [c.width, c.height] = [this.canvas.width, this.canvas.height];
-    const g = c.getContext('2d', { alpha: false })!, k = this.scale;
-    g.setTransform(k * this.dots, 0, 0, k * this.dots, this.x * this.dots, this.y * this.dots);
-    use(g, lit);
-    room(this.show.L, -this.x / k, -this.y / k, this.right, (this.height - this.y) / k);
-    return (this.rooms[key] = c);
-  }
   draw() {
     if (this.still) return;
-    const { ctx, show, dots } = this, k = this.scale * dots;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(this.back(show.power), 0, 0);
-    ctx.setTransform(k, 0, 0, k, this.x * dots, this.y * dots);
-    use(ctx, show.power);
-    scene(show, show.guest ?? null, this.right, this.hot);
+    const { show, wall } = this;
+    if (wall.height && this.lit !== show.power) wall.getContext('2d', { alpha: false, willReadFrequently: true })!.drawImage(this.rooms[show.power ? 0 : 1], 0, 0);
+    for (const spot of this.changed()) this.repaint(spot);
     this.mark('light', show.power ? 'lit' : 'dark');
     this.mark('phase', show.R.phase);
     this.mark('paid', String(show.paid));
     this.onDraw(show);
   }
+  /** The spots in which something isn't as it was, none of them overlapping. */
+  private changed(): Rect[] {
+    const { show, dots, canvas, last } = this, k = this.scale * dots, [x, y] = [this.x * dots, (this.y - this.top) * dots];
+    const all = this.lit !== show.power, spots: Rect[] = all ? [[0, 0, canvas.width, canvas.height]] : [];
+    this.lit = show.power;
+    PARTS.forEach((part, i) => {
+      const box = part.box(show), look = `${this.hot} ${part.needs(show).join()}`;
+      const at: Rect | null = box && [Math.max(0, Math.floor(x + box[0] * k)), Math.max(0, Math.floor(y + box[1] * k)), Math.min(canvas.width, Math.ceil(x + box[2] * k)), Math.min(canvas.height, Math.ceil(y + box[3] * k))];
+      const was = last[i];
+      last[i] = { at, look };
+      if (all || (look === was.look && !at === !was.at)) return;
+      for (let spot of [at, was.at]) {
+        if (!spot || spot[0] >= spot[2] || spot[1] >= spot[3]) continue;
+        for (let j = 0; j < spots.length; ) {
+          if (!meet(spot, spots[j])) j++;
+          else {
+            spot = both(spot, spots.splice(j, 1)[0]);
+            j = 0;
+          }
+        }
+        spots.push(spot);
+      }
+    });
+    return spots;
+  }
+  private repaint(spot: Rect) {
+    const { ctx, show, dots } = this, k = this.scale * dots, [l, t, r, b] = spot, down = Math.round(this.top * dots);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(l, t, r - l, b - t);
+    ctx.clip();
+    ctx.drawImage(this.rooms[show.power ? 0 : 1], l, t + down, r - l, b - t, l, t, r - l, b - t);
+    ctx.setTransform(k, 0, 0, k, this.x * dots, (this.y - this.top) * dots);
+    use(ctx, show.power);
+    paint(show, this.hot, (i) => !!this.last[i].at && meet(this.last[i].at!, spot));
+    ctx.restore();
+  }
   private mark(key: string, value: string) {
     if (this.root.dataset[key] !== value) this.root.dataset[key] = value;
   }
   step(dt: number) {
-    this.left += clamp(dt, 0, 0.05);
+    this.left += clamp(dt, 0, 0.5);
     for (; this.left >= 1 / 120; this.left -= 1 / 120) this.show.step(1 / 120);
   }
 
   /* ---- hands ---- */
-  private hands() {
+  private hands(): (e: HTMLElement) => void {
     const at = (e: PointerEvent): [number, number] => {
       const r = this.canvas.getBoundingClientRect();
-      return [(e.clientX - r.left - this.x) / this.scale, (e.clientY - r.top - this.y) / this.scale];
+      return [(e.clientX - r.left - this.x) / this.scale, (e.clientY - r.top + this.top - this.y) / this.scale];
     };
     const onPlug = (e: PointerEvent) => {
       const [x, y] = at(e), p = this.show.plug;
@@ -165,12 +239,6 @@ export class Stage<C extends Made> {
       }
       if (held.far) this.show.drag(...at(e));
     };
-    for (const e of [this.plug, this.grip, this.canvas]) {
-      e.addEventListener('pointerdown', down);
-      e.addEventListener('pointermove', move);
-      e.addEventListener('pointerleave', () => (this.hot = false));
-      for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(end, up);
-    }
     // By keyboard or a screen reader: a click without a pointer.
     this.plug.addEventListener('click', (e) => {
       if (e.detail || this.calm) return;
@@ -178,6 +246,12 @@ export class Stage<C extends Made> {
       else this.show.plugIn('hand');
       answer();
     });
+    return (e) => {
+      e.addEventListener('pointerdown', down);
+      e.addEventListener('pointermove', move);
+      e.addEventListener('pointerleave', () => (this.hot = false));
+      for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(end, up);
+    };
   }
 }
 
@@ -208,7 +282,7 @@ export function threePictures(make: (L: Layout) => Counter, wide: Layout, tall: 
       ctx.transform(k, 0, 0, k, X, Y);
       use(ctx, show.power);
       room(L, -X / k, -Y / k, (w - X) / k, (h - Y) / k);
-      scene(show, null, (w - X) / k, false);
+      scene(show, (w - X) / k);
       ctx.restore();
     });
   };

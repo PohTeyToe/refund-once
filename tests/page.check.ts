@@ -225,6 +225,19 @@ async function legible() {
   assert.ok(contrast('#ffffff', colour('floor')) >= 4.5 && contrast(colour('yellow'), colour('floor')) >= 3 && contrast(colour('ink'), colour('yellow')) >= 4.5 && contrast(colour('ink'), colour('wall')) >= 4.5 && contrast(colour('ink'), colour('dim')) >= 4.5 && contrast(colour('ink'), colour('white')) >= 4.5);
 }
 
+/** On a device that only manages eight frames a second the story takes no longer than on any other. */
+async function slowly() {
+  const o = await open(1280, 800), { page } = o;
+  await page.addInitScript(() => (window.requestAnimationFrame = (f) => window.setTimeout(() => f(performance.now()), 125)));
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector<HTMLElement>('#film')!.dataset.phase);
+  const start = Date.now();
+  await page.waitForFunction(() => document.querySelector<HTMLElement>('#film')!.dataset.phase === 'done', null, { timeout: 15_000 });
+  const took = (Date.now() - start) / 1000;
+  assert.ok(took < 8.7, `the first round took ${took.toFixed(1)} s instead of 7`);
+  await done(o, 'eight frames a second');
+}
+
 /** Scrolled halfway past, the switch still plays out: the money goes, and the headline follows. */
 async function halfway() {
   const o = await open(1280, 800), { page } = o;
@@ -373,7 +386,7 @@ async function sizes() {
 }
 
 // Three at a time: more would only measure how busy the machine is.
-const work = [() => film(390, 844), () => film(1440, 900), () => seven(1440, 900), () => seven(390, 844), () => seven(360, 640), () => seven(1280, 600), () => seven(1280, 800), quiet, sizes, changes, halfway, keyboard, legible, () => calm(390, 664), () => calm(1280, 720), thumb, programmers];
+const work = [() => film(390, 844), () => film(1440, 900), () => seven(1440, 900), () => seven(390, 844), () => seven(360, 640), () => seven(1280, 600), () => seven(1280, 800), quiet, sizes, changes, halfway, slowly, keyboard, legible, () => calm(390, 664), () => calm(1280, 720), thumb, programmers];
 await Promise.all([0, 1, 2].map(async () => {
   for (let next; (next = work.shift()); ) await next();
 }));

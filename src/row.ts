@@ -16,7 +16,8 @@ const above = (thick: number) => 224 - MOST * thick;
 
 const ROBOTS = ['fine', 'asks', 'generous', 'firm', 'off', 'shut'] as const;
 type RobotPose = (typeof ROBOTS)[number];
-type CatPose = 'waits' | 'rich' | 'poor' | 'scared' | 'toy' | 'blink' | 'sad';
+const CATS = ['waits', 'scared', 'rich', 'toy', 'poor', 'blink', 'sad'] as const;
+type CatPose = (typeof CATS)[number];
 
 /** Lets everything on springs come to rest at once. */
 const rest = <T extends object>(o: T) => {
@@ -61,6 +62,10 @@ const [WAVE, HAPPENS, ASKS_ITSELF] = [0.15, 0.75, 1.35];
  *  nobody is paid twice there is no money to wait for, and the cats try once more in vain. */
 const PLAN = { begins: [0.35, 4.75], counts: 2.9, told: 3.15, end: 10.2, again: 99 };
 const IN_VAIN = { begins: [0.3, 3.5], counts: 2.4, told: 2.55, end: 8, again: 2 };
+/** What each of the pieces covers, in units of the drawing: left, top, right, bottom. No more than that, because every layer
+ *  has to be put on the screen in each frame. The money gets its top when the thickness is known. */
+const COVERS = { robot: [80, 112, W + EDGE, BOTTOM], cat: [-EDGE, 236, 276, BOTTOM], money: [0, 0, 196, L.floor + 2] };
+type Piece = keyof typeof COVERS;
 /** At rest nobody freezes: something runs along the row this often. */
 const RIPPLE = 1.1;
 
@@ -86,6 +91,7 @@ export class Row {
   private begun = 0;
   private told = 0;
   private left = 0;
+  private ready: ReturnType<typeof setTimeout> | undefined;
   private k = 0;
   private thick = THIN;
   /** At most this many dots to a pixel, as in stage.ts. */
@@ -158,7 +164,7 @@ export class Row {
     });
   }
   step(dt: number) {
-    this.left += Math.min(dt, 0.05);
+    this.left += Math.min(dt, 0.5);
     for (; this.left >= 1 / 120; this.left -= 1 / 120) this.tick(1 / 120);
     this.draw();
   }
@@ -230,19 +236,40 @@ export class Row {
     this.pose('money', true, () => stack(CAT, L.floor, MOST, this.thick));
     for (const b of this.bays) {
       b.shown = '';
+      for (const piece of ['robot', 'money', 'cat'] as const) {
+        const [l, t, r, bottom] = this.covers(piece);
+        Object.assign(b[piece].style, { left: `calc(50% + ${(l - W / 2) * this.k}px)`, top: `${(t - above(this.thick)) * this.k}px`, width: `${(r - l) * this.k}px`, height: `${(bottom - t) * this.k}px` });
+      }
       this.show(b.money, 'money');
     }
     this.draw(true);
+    this.getReady();
+  }
+  private covers(piece: Piece) {
+    const [l, t, r, b] = COVERS[piece];
+    return [l, Math.max(piece === 'money' ? L.floor - MOST * this.thick - 2 : t, above(this.thick)), r, b];
   }
   private pose(name: string, lit: boolean, paint: () => void) {
-    const c = document.createElement('canvas'), k = this.k * Math.min(this.finest, devicePixelRatio || 1), g = c.getContext('2d')!;
-    [c.width, c.height] = [Math.ceil((W + 2 * EDGE) * k), Math.ceil((BOTTOM - above(this.thick)) * k)];
-    g.setTransform(k, 0, 0, k, EDGE * k, -above(this.thick) * k);
+    const [l, t, r, b] = this.covers(name.split(' ')[0] as Piece);
+    const c = document.createElement('canvas'), k = this.k * Math.min(this.finest, devicePixelRatio || 1), g = c.getContext('2d', { willReadFrequently: true })!;
+    [c.width, c.height] = [Math.ceil((r - l) * k), Math.ceil((b - t) * k)];
+    g.setTransform(k, 0, 0, k, -l * k, -t * k);
     use(g, lit);
     paint();
     this.poses.set(name, c);
   }
-  /** Drawn the first time it is needed: seven cats with five faces are too many to have ready. */
+  /** All the cats with all their faces, one every now and then, before anybody needs them. */
+  private getReady() {
+    clearTimeout(this.ready);
+    const all = CATS.flatMap((pose) => this.bays.map((_, who) => [pose, who] as const));
+    const one = () => {
+      const next = all.shift();
+      if (!next) return;
+      this.catPose(...next);
+      this.ready = setTimeout(one, 40);
+    };
+    this.ready = setTimeout(one, 400);
+  }
   private catPose(pose: CatPose, who: number) {
     const name = `cat ${pose} ${who}`;
     if (!this.poses.has(name))
@@ -254,7 +281,7 @@ export class Row {
     return name;
   }
   private show(c: HTMLCanvasElement, name: string) {
-    const from = this.poses.get(name)!, g = c.getContext('2d')!;
+    const from = this.poses.get(name)!, g = c.getContext('2d', { willReadFrequently: true })!;
     if (c.width !== from.width || c.height !== from.height) [c.width, c.height] = [from.width, from.height];
     else g.clearRect(0, 0, c.width, c.height);
     g.drawImage(from, 0, 0);
