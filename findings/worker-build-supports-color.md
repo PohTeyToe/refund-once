@@ -1,6 +1,7 @@
 # `mastra worker build` fails on ioredis's optional `supports-color`; `mastra build` passes
 
 Not filed upstream. Searched open and closed issues for "supports-color" and "worker build" on 2026-12-12; no match.
+Checked again on 2026-12-27: the CLI released with core 1.91.0 (1.44.1) fails the same way.
 
 ## Versions
 

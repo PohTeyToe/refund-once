@@ -1,22 +1,17 @@
 {
   "name": "refund-once",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port 7000",
     "build": "tsc -b && vite build",
     "preview": "vite preview --port 7000",
-    "test": "node --test \"tests/*.test.ts\""
-  },
-  "dependencies": {
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "test": "node --test \"tests/*.test.ts\"",
+    "check:page": "node tests/page.check.ts"
   },
   "devDependencies": {
-    "@types/react": "19.3.3",
-    "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.1",
+    "playwright-core": "1.66.1",
     "typescript": "5.9.3",
     "vite": "8.4.2"
   }

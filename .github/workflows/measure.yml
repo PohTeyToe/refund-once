@@ -1,0 +1,117 @@
+# Repeats the README's guard tables on GitHub's machines, one framework and failure per job. Open the
+# Actions tab, pick "Measure", press "Run workflow". The tables appear on the run's summary page, with the
+# versions, machines and load, and the logs are in its artifacts. No secrets, no model calls.
+name: Measure
+on:
+  workflow_dispatch:
+    inputs:
+      n:
+        description: Runs per cell and framework
+        default: '20'
+permissions:
+  contents: read
+concurrency:
+  group: measure-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  N: ${{ inputs.n || '20' }}
+defaults:
+  run:
+    working-directory: bench
+jobs:
+  crash:
+    name: ${{ matrix.framework }}, ${{ matrix.point }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 14
+      matrix:
+        framework: [single, langgraph, temporal, crewai, pydantic-ai, openai-agents, ai-sdk]
+        point: [K0 KM, K1, KP, K2, K3, KR, OLD, DUP, DOWN8 DOWN30]
+        include:
+          - { framework: langgraph, point: INSTANT }
+          - { framework: temporal, point: INSTANT }
+          - { framework: pydantic-ai, point: INSTANT }
+          - { framework: openai-agents, point: INSTANT }
+          - { framework: ai-sdk, point: INSTANT }
+          - { framework: ai-sdk, point: STEP_ID }
+          - { framework: openai-agents, point: LIMITS }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: bench/**/package-lock.json
+      - run: cp releases/1.91.0/package*.json .
+      - run: npm ci
+      - run: pipx install uv
+      - run: bash others/setup.sh ${{ matrix.framework }}
+      - run: lscpu | grep -E 'Model name|^CPU\(s\)'; free -h; node --version; docker --version; uptime
+      - run: bash scripts/run-frameworks.sh
+        env:
+          CONFIGS: ${{ matrix.framework }}
+          POINTS: ${{ matrix.point }}
+          # A dead worker costs the AI SDK about 45 s of waiting, so its runs overlap more.
+          JOBS: ${{ matrix.framework == 'ai-sdk' && '4' || '2' }}
+      - if: always()
+        run: cat runs/*.out; uptime
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runs-${{ matrix.framework }}-${{ matrix.point }}
+          path: bench/runs
+  cases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: docker compose up -d --wait postgres
+      - run: npx tsx harness/cases.ts --n "$N"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cases
+          path: bench/runs/cases.json
+      # The Python port of the refund code has to end every case the same way.
+      - run: pipx install uv && bash others/setup.sh pydantic-ai
+      - run: npx tsx harness/cases.ts --n "$N" --python others/pydantic-ai/.venv/bin/python --out runs/cases-python.json --check runs/cases.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cases-python
+          path: bench/runs/cases-python.json
+      # What Resume Means Resume (arXiv 2608.03836) measured on CrewAI's Flows, on the version used here.
+      - run: bash others/setup.sh crewai && others/crewai/.venv/bin/python others/crewai/flow_check.py "$N" | tee runs/crewai-flow.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crewai-flow
+          path: bench/runs/crewai-flow.json
+  tables:
+    needs: [crash, cases]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          path: bench/runs
+          pattern: runs-*
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          path: bench/runs/analysis
+          name: cases
+      - run: npx tsx harness/analyze.ts
+      - run: node harness/tables.ts runs/analysis | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tables
+          path: bench/runs/analysis

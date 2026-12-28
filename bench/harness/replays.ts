@@ -1,5 +1,5 @@
-// Picks one real run per scoreboard cell for the page's crash replay, straight from the logs
-// in data/raw and the run records in data/runs. Node builtins only, so it runs without the
+// Picks one real run per cell of the two Mastra sets, with its events, straight from the logs in
+// data/raw and the run records in data/runs, and writes data/replays.json. Node builtins only, so it runs without the
 // bench's packages:
 //   node bench/harness/replays.ts data
 // The run picked is the first one with the cell's most common outcome (status, refunds, told
@@ -86,8 +86,8 @@ for (const [key, rs] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
   };
 }
 
-// When the restarted API answered again, per API-crash run (split, K1 to K3, both arms). The page
-// counts how many a retry backoff would have reached.
+// When the restarted API answered again, per API-crash run (split, K1 to K3, both arms),
+// to count how many a retry backoff would have reached.
 const apiReadyAfterKillMs = runs
   .filter((r) => r.config === 'split' && ['K1', 'K2', 'K3'].includes(r.point) && r.apiCrash)
   .map((r) => r.apiCrash.apiReadyAfterKillMs as number)

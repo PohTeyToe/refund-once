@@ -1,10 +1,10 @@
-// Turns the raw bench logs (runs/<stack>/*.jsonl) into the files the page reads.
-// Every number on the page comes from here or from the raw logs it copies.
+// Turns the raw bench logs (runs/<stack>/*.jsonl) into the results in data/.
+// The page, the README and the write-ups take their numbers from there.
 //   tsx harness/analyze.ts [runs folder] [output folder]
 // The output goes to runs/analysis unless another folder is named. A folder that already holds
 // a bigger set, or another release's, is left alone (harness/publish.ts).
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { attribute, type Ev, type Rec, type RunWindow } from './attribution';
 import { whyNotReplace } from './publish';
 
@@ -29,7 +29,7 @@ type Run = Record<string, any>;
 type Logged = Run & Rec;
 const all: Run[] = [];
 // Strict attribution (harness/attribution.ts) over every stack's raw logs. Any run whose
-// counts change under it stops the script: the page's numbers would be wrong.
+// counts change under it stops the script: the published numbers would be wrong.
 const check = { runs: 0, payments: 0, replies: 0, orphans: 0, mislabelled: 0, countChanges: [] as string[] };
 const eventsByStack = new Map<string, Run[]>();
 const paysByStack = new Map<string, Run[]>();
@@ -113,10 +113,10 @@ const median = (xs: number[]) => {
 const round1 = (x: number | null) => (x == null ? null : Number(x.toFixed(1)));
 
 // Capture stacks (dir name contains "-capture") re-run a few guarded K2 runs to save the
-// ledger rows for the timeline. They are kept out of the scoreboard counts.
+// ledger rows for the timeline. They are kept out of the counts.
 const isCapture = (s: string) => s.includes('-capture');
 // Variant stacks (dir name contains "-variant-") change one setting and are reported
-// on their own, never mixed into the scoreboard.
+// on their own, never mixed into the counts.
 const isVariant = (s: string) => s.includes('-variant-');
 const isExtra = (s: string) => isCapture(s) || isVariant(s);
 const key = (r: Run) => `${r.config}|${r.arm}|${r.point}`;
@@ -126,7 +126,7 @@ for (const r of all.filter((x) => !isExtra(x.stack))) {
   cells.get(key(r))!.push(r);
 }
 
-const POINT_ORDER = ['K0', 'KM', 'K1', 'K2', 'K2W', 'K3', 'K4'];
+const POINT_ORDER = ['K0', 'KM', 'K1', 'KP', 'K2', 'K2W', 'K3', 'KR', 'K4', 'OLD', 'DUP'];
 function summarize(runs: Run[]) {
   runs.sort((a, b) => a.i - b.i);
   const r0 = runs[0];
@@ -148,6 +148,10 @@ function summarize(runs: Run[]) {
     finishedRuns: runs.map((r) => r.finished),
     paidTwice: runs.filter((r) => r.refunds >= 2).length,
     refundedNotTold: runs.filter((r) => !r.finished && r.refunds >= 1 && r.replies === 0).length,
+    refundedOnce: runs.filter((r) => r.finished && r.refunds === 1).length,
+    toldTwice: runs.filter((r) => r.status === 'told_twice').length,
+    neverRefunded: runs.filter((r) => r.refunds === 0).length,
+    forAPerson: runs.filter((r) => r.forAPerson).length,
     recoveryMedianSec: median(rec),
     recoveryMaxSec: rec.length ? round1(Math.max(...rec)) : null,
     sameToolCallIdOnReplay: runs.filter((r) => r.refundToolStarts > 1 && r.distinctRefundToolCallIds === 1).length,
@@ -165,6 +169,8 @@ function summarize(runs: Run[]) {
       fewer503: runs.filter((r) => r.proxied503 > 0 && r.proxied503 < 3).length,
       fewer503Finished: runs.filter((r) => r.proxied503 > 0 && r.proxied503 < 3 && r.finished).length,
     },
+    // How busy the machine was, for judging cells whose outcome depends on timing.
+    loadMax: runs.some((r) => r.load != null) ? Math.max(...runs.map((r) => r.load ?? 0)) : null,
     failedStepRequestsMedian: median(runs.map((r) => r.failedStepRequests)),
     failedStepRequestSpanMsMax: Math.max(...runs.map((r) => r.failedStepRequestSpanMs)),
     apiCrash: crashSummary(runs),
@@ -202,23 +208,41 @@ const cellOut = [...cells.values()]
   );
 
 // The release under test, from the versions each stack logged when it came up.
-const packagesOf = [...eventsByStack.values()].map((ev) => ev.find((e) => e.ev === 'stack_ready')?.packages).filter(Boolean);
-const cores = [...new Set(packagesOf.map((p) => p['@mastra/core'] as string))];
+const ready = [...eventsByStack.values()].map((ev) => ev.find((e) => e.ev === 'stack_ready')).filter((e) => e?.packages);
+const packagesOf = ready.map((e) => e!.packages);
+const cores = [...new Set(packagesOf.map((p) => p['@mastra/core'] as string).filter(Boolean))];
 if (cores.length > 1) throw new Error(`these runs mix @mastra/core releases: ${cores.join(', ')}`);
+
+// Mastra and the AI SDK both use the `ai` package, at different versions.
+const packages: Record<string, string> = {};
+for (const e of ready)
+  for (const [name, version] of Object.entries(e!.packages as Record<string, string>))
+    packages[(packages[name] ?? version) === version ? name : `${name} (${e!.config})`] = version;
+
+// How long a run got to finish, and how long the harness then waited for a late duplicate. Logged with every
+// stack since 2026-12-27. Before that run-all.sh and run-frameworks.sh set them, to these values.
+const hasSplit = cellOut.some((c) => c.config === 'split');
+const limits: Record<string, { deadlineSec: number; settleSec: number }> = {};
+for (const e of ready)
+  limits[e!.config] = {
+    deadlineSec: e!.deadlineSec ?? (e!.config === 'ai-sdk' ? 120 : 45),
+    settleSec: e!.settleSec ?? (e!.config === 'split' ? 10 : 5),
+  };
 
 const meta = {
   core: cores[0] ?? null,
-  packages: packagesOf[0] ?? null,
+  packages,
   generatedAt: new Date().toISOString(),
-  ranOn: 'Docker (Postgres 16, Redis 7) and Node on one Linux PC, stacks side by side',
+  ranOn: 'Docker (Postgres 16, Redis 7) and Node on Linux, stacks side by side',
+  machines: [...new Set(ready.map((e) => e!.machine).filter(Boolean))],
   firstRunAt: new Date(Math.min(...all.map((r) => r.t0))).toISOString(),
   lastRunAt: new Date(Math.max(...all.map((r) => r.tEnd))).toISOString(),
   totalRuns: all.filter((r) => !isExtra(r.stack)).length,
   captureRuns: all.filter((r) => isCapture(r.stack)).length,
   variantRuns: all.filter((r) => isVariant(r.stack)).length,
   attributionCheck: { ...check, countChanges: check.countChanges.length },
-  deadlineSec: 45,
-  settleSec: { single: 5, split: 10 },
+  // The two Mastra sets keep the first form. A set with other frameworks has one entry per framework instead.
+  ...(hasSplit || !ready.length ? { deadlineSec: 45, settleSec: { single: 5, split: 10 } } : { limits }),
 };
 
 const variants = stacks.filter(isVariant).map((s) => ({ stack: s, ...summarize(all.filter((r) => r.stack === s)) }));
@@ -231,18 +255,19 @@ mkdirSync(join(outDir, 'raw'), { recursive: true });
 mkdirSync(join(outDir, 'runs'), { recursive: true });
 writeFileSync(join(outDir, 'results.json'), JSON.stringify({ meta, cells: cellOut, variants }, null, 2) + '\n');
 for (const s of stacks) {
-  // Raw evidence, copied as is (process logs included). The only edit: the bench box's home
-  // directory in stack traces becomes /srv. Old fired-*.json kill markers are left out
+  // Raw evidence, copied as is (process logs included). The only edit: this folder's path,
+  // and any other path in the bench box's home directory, becomes /srv. Old fired-*.json kill markers are left out
   // (events.jsonl logs every kill).
   cpSync(join(runsDir, s), join(outDir, 'raw', s), { recursive: true, filter: (f) => !/fired-[^/\\]*\.json$/.test(f) });
   for (const f of readdirSync(join(outDir, 'raw', s)).filter((f) => f.endsWith('.log'))) {
     const p = join(outDir, 'raw', s, f);
-    writeFileSync(p, readFileSync(p, 'utf8').replace(/\/home\/[^/\s]+\/work\//g, '/srv/'));
+    writeFileSync(p, readFileSync(p, 'utf8').replaceAll(resolve('..'), '/srv/refund-once').replace(/\/home\/[^/\s]+\/(work\/)?/g, '/srv/'));
   }
   const runs = all.filter((r) => r.stack === s).map(({ client, ...r }) => ({ ...r, clientStreamError: client?.error ?? null }));
   writeFileSync(join(outDir, 'runs', `${s}.json`), JSON.stringify(runs, null, 2) + '\n');
 }
 
+// headline.json and the K2 timelines are about the split setup. A set without it stops here.
 // Headline. First the result the docs don't predict: in the split setup an API crash
 // mid-step fails the run (K1, K2, K3, both arms). Then the cost of the documented
 // at-least-once replay at K2, without and with the documented idempotency key.
@@ -255,7 +280,7 @@ const most = (f: 'min' | 'max', xs: number[]) => (xs.length ? Math[f](...xs) : n
 const apiCells = some(['unguarded', 'guarded'].flatMap((arm) => ['K1', 'K2', 'K3'].map((p) => cell('split', arm, p))));
 const crash = apiCells.map((c) => c.apiCrash).filter(Boolean);
 const replayCells = { unguarded: some([cell('single', 'unguarded', 'K2'), cell('split', 'unguarded', 'K2W')]), guarded: some([cell('single', 'guarded', 'K2'), cell('split', 'guarded', 'K2W')]) };
-writeFileSync(
+if (hasSplit) writeFileSync(
   join(outDir, 'headline.json'),
   JSON.stringify(
     {
@@ -332,7 +357,7 @@ for (const [name, config, point] of [
   const g = hasLedger || !cap ? main : cap.runTag;
   tl[name] = { unguarded: timeline(stackOf(u), u), guarded: timeline(stackOf(g), g) };
 }
-writeFileSync(join(outDir, 'timelines.json'), JSON.stringify(tl, null, 2) + '\n');
+if (hasSplit) writeFileSync(join(outDir, 'timelines.json'), JSON.stringify(tl, null, 2) + '\n');
 console.log(`stacks=${stacks.length} runs=${all.length} cells=${cellOut.length} attribution=${JSON.stringify(meta.attributionCheck)}`);
 for (const v of variants) console.log(`variant ${v.stack} ${JSON.stringify(v.statuses)} crash=${JSON.stringify(v.apiCrash)}`);
 for (const c of cellOut)

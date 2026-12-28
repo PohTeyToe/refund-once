@@ -5,10 +5,10 @@
 // Any wrong outcome in the bench is the platform's, not the model's.
 import { randomUUID } from 'node:crypto';
 import { MockLanguageModelV2 } from 'ai/test';
-import { killPoint, logEvent } from './hooks';
+import { killPoint, logEvent, savePoint } from './hooks';
 
 type Part = { type: string; [k: string]: any };
-type Msg = { role: string; content: string | Part[] };
+export type Msg = { role: string; content: string | Part[] };
 
 type Decision =
   | { kind: 'tool'; toolName: string; input: Record<string, unknown> }
@@ -46,8 +46,7 @@ export function decide(prompt: Msg[]): Decision {
     return { kind: 'tool', toolName: 'lookup_order', input: { orderId } };
   }
   const order = results.get('lookup_order');
-  // Only the deployed copy can hit the next two branches: every bench order exists, and the
-  // bench's store runs over HTTP, where issue_refund never answers already_refunded.
+  // Only the deployed copy meets an order that doesn't exist.
   if (!order?.found && !results.has('reply')) {
     return {
       kind: 'tool',
@@ -90,10 +89,16 @@ export function decide(prompt: Msg[]): Decision {
   };
 }
 
-async function respond(prompt: Msg[]) {
+// How long the model takes to answer (harness/run.ts --latency). 0 in the published Mastra runs.
+const latencyMs = Number(process.env.BENCH_LATENCY_MS ?? 0);
+
+export async function respond(prompt: Msg[]) {
+  if (latencyMs) await new Promise((r) => setTimeout(r, latencyMs));
   const d = decide(prompt);
   // K3: the refund result is saved (the model only sees it if it was); the reply is not sent.
   if (d.kind === 'tool' && d.toolName === 'reply') await killPoint('K3', { orderId: d.input.orderId });
+  // OLD: the state from before this answer is what the run will restart from.
+  if (d.kind === 'tool' && d.toolName === 'issue_refund') await savePoint();
   const id = `call_${randomUUID().slice(0, 12)}`;
   logEvent('model_step', d.kind === 'tool' ? { decision: d.toolName, toolCallId: id } : { decision: 'final_text' });
   // KM: the model has asked for the refund, but this process dies before Mastra sees the answer,
