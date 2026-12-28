@@ -1,6 +1,6 @@
 @font-face { font-family: Jost; font-weight: 600; src: url('/fonts/jost-600.woff2') format('woff2'); font-display: block; }
 @font-face { font-family: Jost; font-weight: 500; src: url('/fonts/jost-500.woff2') format('woff2'); font-display: swap; }
-:root { --wall: #8cc4b9; --floor: #d9563f; --ink: #1b1830; --white: #f6f8f3; --yellow: #ffd338; --note: #1f7d4f; }
+:root { --wall: #8cc4b9; --floor: #d9563f; --ink: #1b1830; --white: #f6f8f3; --yellow: #ffd338; --note: #1f7d4f; --dim: #9db7c9; }
 * { box-sizing: border-box; }
 html { background: var(--ink); -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--ink); font: 500 clamp(18px, 1.15vw, 24px)/1.35 Jost, Futura, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -14,68 +14,65 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
 
 /* A counter: a drawing with real buttons laid over it. --u is one unit of the drawing. */
 .stage { contain: content; position: relative; overflow: hidden; background: var(--floor); }
-#tools canvas { position: absolute; top: 0; left: calc(-40 * var(--k)); width: calc(420 * var(--k)); height: calc(572 * var(--k)); will-change: transform; }
-/* The money comes up out of the floor. */
-#tools i { position: absolute; top: 0; left: 0; width: 100%; height: calc(566 * var(--k)); clip-path: inset(-99px -40px 0); }
-#tools button::before { content: ''; position: absolute; z-index: -1; top: 0; left: -100vw; right: -100vw; height: calc(504 * var(--k)); background: var(--wall); }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage canvas { touch-action: pan-y; }
 #film { height: 100vh; height: 100svh; min-height: 420px; }
-#seven { height: min(100svh, calc(44.6vw + 130px)); min-height: 440px; }
-.plug, #check, #checks, #again { position: absolute; font-weight: 600; }
+.plug, .grip, #check { position: absolute; font-weight: 600; }
+.grip { touch-action: none; cursor: grab; }
 .plug { cursor: grab; text-align: left; touch-action: none; outline-offset: -6px; }
 .plug span { position: absolute; top: 50%; right: var(--sign); translate: 0 -50%; font-size: max(13px, calc(29 * var(--u))); line-height: 1.02; white-space: nowrap; }
-.tall .plug span { top: calc(9 * var(--u)); left: calc(12 * var(--u)); right: auto; translate: none; font-size: calc(28 * var(--u)); }
+.tall .plug { display: grid; place-items: center; background: var(--white); border-radius: calc(16 * var(--u)); }
+.tall .plug span { position: static; translate: none; font-size: calc(33 * var(--u)); }
+.tall .plug br { display: none; }
+[data-light='dark'] .plug { background-color: var(--dim); }
+.stage:not(.tall) .plug { background: none; }
 #check { display: flex; align-items: center; gap: 0.55em; font-size: max(13px, calc(25 * var(--u))); line-height: 1.08; text-align: left; }
 .tall #check { font-size: calc(26 * var(--u)); }
 #check i { position: relative; flex: none; width: 3.2em; height: 1.9em; border-radius: 1em; background: var(--ink); }
 #check i::after { content: ''; position: absolute; left: 0.22em; top: 0.22em; width: 1.46em; height: 1.46em; border-radius: 50%; background: var(--white); transition: transform 0.09s; }
 #check[aria-checked='true'] i { background: var(--note); }
 #check[aria-checked='true'] i::after { transform: translateX(1.3em); }
-[data-light='dark'] :is(#check, #checks) { color: var(--white); }
+[data-light='dark'] #check { color: var(--white); }
 .words { position: absolute; inset: auto 0 0; display: flex; align-items: end; gap: 10px 26px; padding: 12px 40px 22px; color: #fff; }
 .words p { padding-bottom: 6px; }
 .words p a { display: inline-block; padding: 10px 0; margin: -10px 0; }
 .pause { min-height: 44px; margin-bottom: -4px; text-decoration: underline; text-underline-offset: 4px; }
-h1 { flex: 1; font-size: clamp(22px, min(3.3vw, 5.6vh), 64px); }
-h1 span { display: block; text-wrap: balance; }
-h1 .end { white-space: nowrap; }
+h1 { flex: 1; min-height: 2.12em; font-size: clamp(22px, min(3.3vw, 5.6vh), 64px); }
+h1 i { display: block; font-style: normal; text-wrap: balance; }
+h1 i + i { white-space: nowrap; }
 h1 b, #answer b { color: var(--yellow); font-weight: 600; }
 .tall .words { flex-wrap: wrap; padding: 10px 20px 10px; gap: 2px 18px; }
-.tall h1 { flex: 1 0 100%; font-size: clamp(21px, 7vw, 46px); }
+.tall h1 { flex: 1 0 100%; min-height: 3.18em; font-size: clamp(21px, 7vw, 46px); }
 .tall .words p { font-size: 16px; padding: 0; }
-.tall .words .pause { margin: 0 0 0 auto; font-size: 16px; }
+.tall .words .pause { position: absolute; right: 20px; top: calc(-45 * var(--u) - 22px); margin: 0; font-size: 16px; }
 
-/* All seven at once */
-#real { padding: 44px 40px 0; background: var(--wall); }
-h2 { font-size: clamp(28px, 3.6vw, 54px); text-wrap: balance; }
-#real > p { margin-top: 8px; }
-#towers { contain: content; position: relative; margin: 10px -40px 0; padding: 0 40px; background: var(--floor); }
-#tools { isolation: isolate; display: grid; grid-template-columns: repeat(7, 1fr); }
-/* As high as the drawing is (572 of 340 wide), and the name under it. */
-#tools button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: start; padding: 169% 6px 18px; color: #fff; font-weight: 600; line-height: 1.12; text-wrap: balance; border-radius: 0; }
-#tools small { margin-top: 5px; font-size: 1em; font-weight: 500; font-variant-numeric: tabular-nums; }
-#tools button[aria-checked='true'] span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
-#tools :focus-visible, #tools button:focus-visible { outline: 4px solid #fff; outline-offset: -4px; }
-
-/* One of them */
-#checks { display: grid; grid-template-columns: auto auto auto 1fr; grid-template-rows: 1fr 1.5fr; align-items: center; gap: 0 calc(10 * var(--u)); font-size: max(13px, calc(23 * var(--u))); }
-#checks p { grid-column: 1 / -1; }
-#checks button { min-height: max(44px, calc(56 * var(--u))); padding: 0 0.8em; border: 3px solid var(--ink); border-radius: 10px; white-space: nowrap; }
-[data-light='dark'] #checks button { border-color: var(--white); }
-#checks button[aria-checked='true'], [data-light='dark'] #checks button[aria-checked='true'] { background: var(--ink); border-color: var(--ink); color: var(--white); }
-.tall #checks p { padding-left: calc(66 * var(--u)); font-size: calc(21 * var(--u)); line-height: 1.05; }
-.tall #checks { grid-template: calc(48 * var(--u)) repeat(3, minmax(0, 1fr)) / 1fr; gap: calc(8 * var(--u)); font-size: calc(24 * var(--u)); }
-.tall #checks button { min-height: 0; height: 100%; padding: 0 0.6em; text-align: left; }
-#again { min-height: 44px; padding: 0 16px; border: 3px solid #fff; border-radius: 10px; color: #fff; }
-.tall #again { padding: 0 calc(20 * var(--u)); font-size: calc(24 * var(--u)); }
+/* The seven: one question, seven piles, two accidents and what came of it, all on one screen. --k is one unit of their drawing. */
+#real { display: flex; flex-direction: column; background: var(--floor); color: var(--ink); }
+#real[data-light='dark'] { --wall: #2f5b77; --floor: #67304c; --ink: #f6f8f3; }
+.ask { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 14px 28px; padding: 44px 40px 30px; background: var(--wall); }
+h2 { font-size: clamp(26px, 3vw, 46px); }
+#question { grid-column: 1 / -1; font-weight: 600; font-size: clamp(18px, 2vw, 34px); }
+#asks { grid-column: 1 / -1; display: flex; gap: 12px; }
+#asks button, #accidents button { min-height: clamp(52px, 4.4vw, 76px); padding: 0 1.1em; border: 3px solid var(--ink); border-radius: 12px; font-weight: 600; font-size: clamp(18px, 1.7vw, 30px); line-height: 1.1; white-space: nowrap; }
+#asks button[aria-checked='true'] { background: #1b1830; border-color: #1b1830; color: #f6f8f3; }
+#tools { flex: 1; isolation: isolate; align-content: end; display: grid; grid-template-columns: repeat(7, 1fr); margin: 0; padding: 0 40px; list-style: none; overflow: hidden; background: var(--wall); }
+#tools li { position: relative; display: flex; flex-direction: column; align-items: center; padding: calc(494 * var(--k) + 4px) 2px 14px; color: #fff; font-weight: 600; text-align: center; line-height: 1.12; }
+#tools li::before { content: ''; position: absolute; z-index: -2; left: -100vw; right: -100vw; top: calc(426 * var(--k)); bottom: 0; background: var(--floor); }
+#tools canvas { position: absolute; top: 0; left: calc(50% - 210 * var(--k)); width: calc(420 * var(--k)); height: calc(494 * var(--k)); will-change: transform; }
+/* The money comes up out of the floor. */
+#tools i { position: absolute; top: 0; left: 0; width: 100%; height: calc(474 * var(--k)); clip-path: inset(-99px -40px 0); }
+#tools small { margin-top: 2px; font-size: 1em; font-weight: 500; font-variant-numeric: tabular-nums; }
+#real[data-light='dark'] .money { opacity: 0.55; }
+.then { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px 32px; padding: 14px 40px 26px; color: #fff; }
+#accidents { display: flex; gap: 12px; }
+#accidents button { display: flex; align-items: center; gap: 0.6em; padding-left: 0.8em; border-color: #fff; }
+#accidents button[aria-pressed='true'] { background: #fff; color: #1b1830; }
+#accidents canvas { width: 46px; height: 32px; }
+#real[data-light='dark'] [data-icon='plug'] { transform: translate(-5px, 3px) rotate(-16deg); }
+#answer { min-height: 2.24em; font-weight: 600; font-size: clamp(19px, 2.2vw, 38px); line-height: 1.12; text-wrap: balance; }
 #answer b { white-space: nowrap; }
-#answer { flex: 1; font-weight: 600; font-size: clamp(21px, min(2.5vw, 4.4vh), 46px); line-height: 1.12; text-wrap: balance; }
-#seven .words { padding-top: 74px; pointer-events: none; }
-#seven .words > * { pointer-events: auto; }
-#seven.tall { height: calc(163vw + 170px); max-height: max(100svh, 700px); }
-#seven.tall .words { min-height: 168px; padding-top: 12px; align-content: space-between; }
-#seven.tall #answer { flex: 1 0 100%; font-size: clamp(20px, 5.9vw, 40px); min-height: 3.4em; }
+.legend { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+.then :focus-visible { outline-color: #fff; }
 
 footer { padding: 34px 40px 40px; background: var(--ink); color: var(--white); }
 footer small { display: block; margin-top: 18px; font-size: 16px; }
@@ -88,11 +85,39 @@ pre { overflow-x: auto; max-width: 760px; margin: 10px 0; padding: 18px 20px; bo
 .calm #film .plug, .calm #check { display: none; }
 
 @media (max-aspect-ratio: 95/100) {
-  #real { padding: 34px 20px 0; }
-  #towers { margin: 10px -20px 0; padding: 0 10px; }
-  /* Four and three. */
-  #tools { grid-template-columns: repeat(8, 1fr); font-size: clamp(12px, 3.4vw, 20px); }
-  #tools button { grid-column: span 2; padding: 171% 3px 14px; }
-  #tools button:nth-child(5) { grid-column: 2 / span 2; }
+  .ask { gap: clamp(5px, 1svh, 14px); padding: clamp(12px, 2.4svh, 30px) 14px clamp(8px, 2svh, 24px); }
+  h2 { font-size: clamp(21px, 6.4vw, 44px); }
+  #question { font-size: clamp(16px, 4.4vw, 30px); }
+  #asks { flex-direction: column; gap: clamp(5px, 1svh, 12px); }
+  #asks button { min-height: clamp(38px, 6svh, 70px); font-size: clamp(16px, 4.4vw, 28px); text-align: left; padding: 0 0.8em; }
+  #tools { grid-template-columns: repeat(8, 1fr); padding: 0 2px 0 10px; }
+  #tools li { grid-column: span 2; padding: calc(494 * var(--k) + 1px) 0 4px; font-size: clamp(12px, 3.4vw, 22px); line-height: 1.05; }
+  #tools li:nth-child(5) { grid-column: 2 / span 2; }
+  @media (min-width: 640px) {
+    #tools { grid-template-columns: repeat(7, 1fr); padding: 0 14px; font-size: 18px; }
+    #tools li, #tools li:nth-child(5) { grid-column: auto; font-size: 16px; }
+  }
+  .then { grid-template-columns: 1fr; gap: clamp(6px, 1.2svh, 14px); padding: clamp(4px, 1svh, 14px) 14px 6px; }
+  #accidents { gap: 8px; }
+  #accidents button { flex: 1; min-height: clamp(44px, 6svh, 70px); padding: 0 0.3em; gap: 0.4em; justify-content: center; font-size: clamp(13px, 4.2vw, 28px); }
+  #accidents canvas { width: 34px; height: 24px; }
+  #real[data-light='dark'] [data-icon='plug'] { transform: translate(-5px, 3px) rotate(-16deg); }
+#answer { min-height: 3.36em; font-size: clamp(16px, 5vw, 34px); }
+  .legend { font-size: clamp(13px, 3.6vw, 22px); }
+  .legend .pause { min-height: 28px; }
   footer { padding: 28px 20px 34px; }
+}
+/* A phone on its side: everything lower, or the seven wouldn't fit under their question. */
+@media (max-height: 640px) and (min-aspect-ratio: 95/100) {
+  .ask { gap: 6px 20px; padding: 12px 24px 8px; }
+  h2 { font-size: 22px; }
+  #question { grid-column: auto; font-size: 18px; }
+  #asks button, #accidents button { min-height: 40px; font-size: 17px; }
+  .then { padding: 6px 24px 8px; gap: 4px 20px; }
+  #answer { font-size: 17px; }
+  @media (max-width: 960px) {
+    #answer { min-height: 3.36em; }
+  }
+  .legend { font-size: 15px; }
+  .legend .pause { min-height: 28px; }
 }

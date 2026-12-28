@@ -1,11 +1,11 @@
 import data from 'virtual:page-data';
-import { answer, called, ending } from './answers.ts';
-import { type Check, type Layout, type Point, TALL, WIDE } from './counter.ts';
+import { answer, ASKS, called, ending } from './answers.ts';
+import { type Layout, TALL, WIDE } from './counter.ts';
+import { icon } from './draw.ts';
 import { Film } from './film.ts';
-import { SHOWN, total } from './page-data.ts';
-import { CHECKS, type Result, Seven, TALL_SEVEN, WIDE_SEVEN } from './seven.ts';
+import { ACCIDENTS, SHOWN, total } from './page-data.ts';
+import { Row } from './row.ts';
 import { Stage, threePictures } from './stage.ts';
-import { Towers } from './towers.ts';
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const all = <T extends HTMLElement>(sel: string) => [...document.querySelectorAll<T>(sel)];
@@ -21,142 +21,70 @@ const newFilm = (L: Layout, before?: Film) => {
   return film;
 };
 const film = new Stage($('#film'), WIDE, TALL, newFilm);
-const check = $<HTMLButtonElement>('#check'), word = $('#word');
+const check = $<HTMLButtonElement>('#check'), rules = all('h1 > span');
 let filmEnd: Film['last'] = null;
 film.onDraw = (show) => {
-  if (check.getAttribute('aria-checked') !== String(show.check === 'order')) check.setAttribute('aria-checked', String(show.check === 'order'));
-  if (word.textContent !== `${show.word}.`) word.textContent = `${show.word}.`;
+  if (check.getAttribute('aria-checked') !== String(show.check)) {
+    check.setAttribute('aria-checked', String(show.check));
+    // The headline is the rule, and only the switch changes it. What happened this time is on the till.
+    rules.forEach((rule, on) => (rule.hidden = !!on !== show.check));
+  }
   if (show.last === filmEnd) return;
   filmEnd = show.last;
   if (filmEnd?.hand && filmEnd.crashed) heard(filmEnd.paid > 1 ? 'The cat got paid twice.' : 'The cat got paid once.');
 };
 check.addEventListener('click', () => {
-  film.show.setCheck(film.show.check !== 'order', 'hand');
+  film.show.setCheck(!film.show.check, 'hand');
   touched();
   film.draw();
 });
 
 /* ---- the seven ---- */
-const robots = data.robots;
-const lacks = (tool: number, c: Check) => !ending(robots[tool], c, 'K2');
-/** On the apron: "Pydantic AI", not "Pydantic AI with DBOS". */
-const short = (name: string) => name.split(/ (?:with|on) /)[0];
-const seven = new Stage($('#seven'), WIDE_SEVEN, TALL_SEVEN, (L, before?: Seven) => {
-  const show = new Seven(L, robots.map((r) => short(r.name)), lacks);
-  if (before) {
-    show.check = before.check;
-    show.choose(before.tool);
-    show.lastHand = before.alone ? -99 : 0;
-  }
-  return show;
-});
-const tools = all<HTMLButtonElement>('#tools button'), checks = all<HTMLButtonElement>('#checks button');
-const towers = new Towers($('#towers'), tools);
-/** Already read out when it was chosen. */
-let known = '';
-let told: Result | null = null, point: Point = 'K2', shown = '';
-const pick = (group: HTMLElement[], n: number) => group.forEach((e, i) => {
-  e.setAttribute('aria-checked', String(i === n));
-  e.tabIndex = i === n ? 0 : -1;
-});
-/** The towers and the marks follow whoever changed something, the robot included. */
-const mark = (show: Seven) => {
-  if (show.last !== told) {
-    told = show.last!;
-    if (told.point !== 'many' && told.point !== 'cannot') point = told.point;
-    const text = say(told);
-    if (told.hand && text !== known) heard(text);
-    known = '';
-  }
-  const now = `${show.tool} ${show.coming} ${show.check} ${point}`;
-  if (now === shown) return;
-  shown = now;
-  $('#who').textContent = show.name;
-  pick(tools, show.coming);
-  pick(checks, CHECKS.indexOf(show.check));
-  towers.set(robots.map((r) => {
-    const its = ending(r, show.check, point);
-    return its && [its[0], its[2]];
-  }), show.coming, calm);
+const { robots } = data;
+const row = new Row($('#real'), robots);
+const asks = all<HTMLButtonElement>('#asks button'), accidents = all<HTMLButtonElement>('#accidents button');
+const said = $('#answer');
+row.onChange = () => {
+  asks.forEach((e, i) => {
+    e.setAttribute('aria-checked', String(ASKS[i] === row.ask));
+    e.tabIndex = ASKS[i] === row.ask ? 0 : -1;
+  });
+  accidents.forEach((e, i) => e.setAttribute('aria-pressed', String(ACCIDENTS[i] === row.accident)));
+  said.replaceChildren(); // nothing is said before it has happened
+  $('#real .pause').hidden = !row.touring && !calm;
+};
+row.onEnd = (byHand) => {
+  const [lead, how, rest] = answer(robots, row.ask, row.accident!);
+  said.replaceChildren(lead, Object.assign(document.createElement('b'), { textContent: how }), rest);
+  if (byHand) heard(lead + how + rest);
+};
+const go = (ask: number, accident: number) => {
+  row.choose(ASKS[ask], ACCIDENTS[accident], true, calm);
+  playing = row;
+  touched();
   wake();
 };
-seven.onDraw = mark;
-function say(result: Pick<Result, 'tool' | 'check' | 'point'>) {
-  const [lead, how, rest] = answer(robots, result);
-  $('#answer').replaceChildren(lead, Object.assign(document.createElement('b'), { textContent: how }), rest);
-  return lead + how + rest;
-}
-robots.forEach((r, i) => {
-  tools[i].querySelector('span')!.textContent = r.name;
-  tools[i].addEventListener('click', () => {
-    act(() => seven.show.choose(i));
-    already();
+asks.forEach((b, i) => {
+  b.addEventListener('click', () => go(i, Math.max(0, ACCIDENTS.indexOf(row.accident!))));
+  b.addEventListener('keydown', (e) => {
+    const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    const next = asks[(i + by + asks.length) % asks.length];
+    next.focus();
+    next.click();
   });
 });
-checks.forEach((b, i) =>
-  b.addEventListener('click', () => {
-    act(() => seven.show.setCheck(CHECKS[i]));
-    already();
-  }),
-);
-/** What was measured for a choice is known at once; the counter then shows it happening. */
-function already() {
-  const { coming: tool, check } = seven.show;
-  const text = say({ tool, check, point: lacks(tool, check) ? 'cannot' : point });
-  if (!calm) heard((known = text));
-}
-$('#again').addEventListener('click', () => {
-  if (calm) stillEvent = 'again';
-  act(() => seven.show.bringBack());
-});
-for (const group of [tools, checks])
-  group.forEach((b, i) =>
-    b.addEventListener('keydown', (e) => {
-      const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-      if (!by) return;
-      e.preventDefault();
-      const next = group[(i + by + group.length) % group.length];
-      next.focus();
-      next.click();
-    }),
-  );
-let stillEvent: 'plug' | 'again' = 'plug';
-function act(change: () => void) {
-  change();
-  taken(seven)();
-  if (calm) stillRound();
-  else mark(seven.show); // what was chosen is marked at once, the counter follows in the next frame
-}
-/** Without motion: the round is played out unseen, and only its end is drawn. */
-function stillRound() {
-  const show = seven.show, before = show.last, hand = show.handled;
-  const until = (done: () => boolean) => {
-    for (let i = 0; i < 40 * 120 && !done(); i++) show.step(1 / 120);
-  };
-  if (show.cannot) until(() => show.last !== before);
-  else {
-    if (stillEvent === 'again') {
-      until(() => !show.leaving && show.t > 1);
-      show.bringBack();
-    } else {
-      until(() => !show.leaving && show.R.phase === 'danger' && show.R.writing && !show.fly.length);
-      show.cut('hand');
-    }
-    until(() => show.last !== before);
-  }
-  if (show.last) show.last.hand = hand;
-  seven.draw();
-}
-say({ tool: 0, check: 'nothing', point });
+accidents.forEach((b, i) => b.addEventListener('click', () => go(ASKS.indexOf(row.ask), i)));
 
-// The same, as a table, for whoever can't see the towers.
+// The same, as a table, for whoever can't see the piles.
 $('#all').append(
-  ...[['Tool', ...SHOWN.flatMap((a) => [`${a.label}: crash right after paying`, `${a.label}: asked twice`])], ...robots.map((r) => [r.name, ...CHECKS.flatMap((c) => (['K2', 'DUP'] as const).map((p) => {
-    const its = ending(r, c, p);
+  ...[['Tool', ...SHOWN.flatMap((a) => [`${a.label}: crash right after paying`, `${a.label}: asked twice`])], ...robots.map((r) => [r.name, ...ASKS.flatMap((ask) => ACCIDENTS.map((accident) => {
+    const its = ending(r, ask, accident);
     return its ? `${its[0]} of ${its[2]}` : 'not possible';
-  }))])].map((cells, row) => {
+  }))])].map((cells, line) => {
     const tr = document.createElement('tr');
-    tr.append(...cells.map((text, i) => Object.assign(document.createElement(row && i ? 'td' : 'th'), { textContent: text, scope: row ? 'row' : 'col' })));
+    tr.append(...cells.map((text, i) => Object.assign(document.createElement(line && i ? 'td' : 'th'), { textContent: text, scope: line ? 'row' : 'col' })));
     return tr;
   }),
 );
@@ -164,31 +92,27 @@ $('#all').append(
 /* ---- what moves, and when ---- */
 const pauses = all<HTMLButtonElement>('.pause');
 let running = 0, last = 0;
-/** One counter at a time: the one that fills the view, or the one a hand is on. */
-let playing: typeof film | typeof seven | null = null;
-const moving = () => !document.hidden && ((!paused && !calm && playing) || (towers.seen && towers.busy && (paused || playing !== film)));
-/** Sixty frames in a row that average below 40 a second: draw this counter with fewer dots from now on. */
+/** One of the two at a time: the one that fills the view, or the one a hand is on. */
+let playing: typeof film | Row | null = null;
+const moving = () => !document.hidden && !paused && !calm && !!playing && (playing === film || row.busy);
+/** Sixty frames in a row that average below 40 a second: draw the film with fewer dots from now on. */
 let slow = 0, counted = 0;
 function keepUp(gap: number) {
-  if (gap > 250 || !playing || paused) return void (slow = counted = 0);
+  if (gap > 250 || playing !== film) return void (slow = counted = 0);
   slow += gap;
   if (++counted < 60) return;
   const lagging = slow / counted > 25;
   slow = counted = 0;
-  if (!lagging || playing.finest <= 1) return;
-  playing.finest = Math.max(1, playing.finest * 0.75);
-  playing.layout();
+  if (!lagging || film.finest <= 1) return;
+  film.finest = Math.max(1, film.finest * 0.75);
+  film.layout();
 }
 function frame(now: number) {
   keepUp(now - last);
   const dt = (now - last) / 1000;
   last = now;
-  const on = !paused && !calm ? playing : null, money = towers.seen && towers.busy && on !== film;
-  if (on) {
-    on.step(dt);
-    on.draw();
-  }
-  if (money) towers.step(dt);
+  playing?.step(dt);
+  if (playing === film) film.draw();
   running = moving() ? requestAnimationFrame(frame) : 0;
 }
 function wake() {
@@ -198,22 +122,20 @@ function wake() {
 }
 function pause(on: boolean) {
   paused = on;
-  for (const b of pauses) b.textContent = calm ? 'Play the film' : on ? 'Play' : 'Pause';
+  for (const b of pauses) b.textContent = calm ? (film.root.contains(b) ? 'Play the film' : 'Play') : on ? 'Play' : 'Pause';
   wake();
 }
 /** A hand on something also ends a pause. */
 const touched = () => paused && pause(false);
-const taken = (stage: typeof film | typeof seven) => () => {
-  playing = stage;
+film.onHand = () => {
+  playing = film;
   touched();
   wake();
 };
-film.onHand = taken(film);
-seven.onHand = taken(seven);
 function setCalm(on: boolean) {
   calm = on;
   document.body.classList.toggle('calm', on);
-  film.calm = seven.calm = on;
+  film.calm = on;
   film.still = on ? threePictures(newFilm, WIDE, TALL) : null;
   pause(false);
 }
@@ -222,44 +144,35 @@ for (const b of pauses)
     if (!calm) return pause(!paused);
     setCalm(false);
     layout();
+    if (film.root.contains(b)) film.root.scrollIntoView();
+    else row.tour();
+    $('#real .pause').hidden = !row.touring;
     wake();
   });
 less.addEventListener('change', () => {
   setCalm(less.matches);
   layout();
 });
-// In a calm page the plug works too: it is always pulled at the moment that counts.
-$('#seven .plug').addEventListener('click', () => {
-  if (!calm) return;
-  stillEvent = 'plug';
-  act(() => seven.show.choose(seven.show.tool));
-});
-
 function layout() {
   film.layout();
   const L = film.show.L, [x, y] = [L.counter.x + 14, L.counter.y + 34];
   film.put(check, x, y, L.tall ? L.W - x - 6 : 420, L.floor - y);
-  seven.layout();
-  const S = seven.show.L, front = S.counter.x + 14;
-  if (S.tall) seven.put($('#checks'), front, S.counter.y + 28, S.W - front - 6, S.counter.bottom - S.counter.y - 32);
-  else seven.put($('#checks'), S.press[0][0] + 26, S.counter.y + 34, 620, S.counter.bottom - S.counter.y - 40);
-  seven.put($('#again'), S.tall ? 14 : S.cat - 150, S.floor + (S.tall ? 26 : 24));
-  towers.layout();
+  for (const e of all<HTMLCanvasElement>('#accidents canvas')) icon(e);
+  row.layout(film.root.clientHeight);
 }
 document.fonts.load('600 40px Jost').then(() => {
   setCalm(calm);
   layout();
-  if (calm) stillRound();
+  if (calm) row.choose('unguarded', 'K2', false, true);
   const eye = new IntersectionObserver((seen) => {
-    for (const { target, isIntersecting, intersectionRatio, rootBounds, intersectionRect } of seen)
-      if (target.id === 'towers') towers.seen = isIntersecting;
-      else (target === film.root ? film : seven).seen = intersectionRatio > 0.4 || (!!rootBounds && intersectionRect.height > rootBounds.height * 0.5);
-    playing = film.seen ? film : seven.seen ? seven : null;
+    for (const { target, intersectionRatio, rootBounds, intersectionRect } of seen)
+      (target === film.root ? film : row).seen = intersectionRatio > 0.6 || (!!rootBounds && intersectionRect.height > rootBounds.height * 0.6);
+    playing = film.seen ? film : row.seen ? row : null;
     wake();
-  }, { threshold: [0, 0.2, 0.41, 0.6, 0.8] });
-  for (const e of [film.root, seven.root, $('#towers')]) eye.observe(e);
+  }, { threshold: [0, 0.2, 0.4, 0.61, 0.8] });
+  for (const e of [film.root, $('#real')]) eye.observe(e);
   // Not every resize is one: a phone's address bar sliding away changes nothing here.
-  const size = () => `${innerWidth} ${devicePixelRatio} ${film.root.clientHeight} ${seven.root.clientHeight} ${$('#towers').clientHeight}`;
+  const size = () => `${innerWidth} ${devicePixelRatio} ${film.root.clientHeight} ${$('#real').clientHeight}`;
   let was = size();
   const resized = () => {
     if (size() === was) return;
@@ -278,7 +191,7 @@ const [none, key, order] = SHOWN.map((a) => total(data.heaps, a.id));
 const of = (id: string) => `${data.runs[id].filter((n) => n > 1).length} of ${data.runs[id].length}`;
 const lack = robots.filter((r) => !r.arms.key).map((r) => called(r.name));
 $('#counts').textContent =
-  `Paid twice, over all crashes and second requests: ${count(none.twice)} of ${count(none.runs)} agent runs with no key, ${count(key.twice)} of ${count(key.runs)} with a key per request (the job number), ${count(order.twice)} of ${count(order.runs)} with a key from the order (the number on the tag).` +
+  `Paid twice, over all crashes and second requests: ${count(none.twice)} of ${count(none.runs)} agent runs with no key, ${count(key.twice)} of ${count(key.runs)} with a key per request (“did I already do this job?”), ${count(order.twice)} of ${count(order.runs)} with a key from the order (“was this toy already paid?”).` +
   (lack.length ? ` The key per request can’t be built in ${list(lack)}.` : '');
 $('#limits').textContent =
   `Every run had one crash or one second request, so nothing here says how often two crashes pay. After a restart from an older save, ${of('key|OLD')} paid twice with a key per request, ${of('order|OLD')} with the order’s. ` +

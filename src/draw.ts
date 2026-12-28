@@ -138,9 +138,6 @@ export function room(L: Layout, X0: number, Y0: number, X1: number, Y1: number) 
     h = L.box;
   rr(X0 - 20, k.y - h / 2, k.x - X0 + 20, h, [0, 16, 16, 0], P.white);
   rr(k.x - 30, k.y - 38, 30, 76, [9, 0, 0, 9], P.grey);
-  if (L.sign && !L.still)
-    (rr(X0 - 20, L.sign.y, L.sign.x - X0 + 20, L.sign.h, [0, 14, 14, 0], P.white),
-      g.fillRect(16, L.sign.y + L.sign.h - 4, 12, k.y - h / 2 - L.sign.y - L.sign.h + 8));
   g.fillStyle = P.ink;
   g.fillRect(k.x - 15, k.y - 24, 15, 12);
   g.fillRect(k.x - 15, k.y + 12, 15, 12);
@@ -175,8 +172,10 @@ export function list(L: Layout, s: Counter) {
   g.rect(-122, -66, 244, 152);
   g.clip();
   const up = (1 - s.roll) * 66;
-  s.lines().forEach(([n, w], i) => {
-    if (!n) return;
+  [
+    [`${s.order - 1}`, 1] as const,
+    [`${s.order}`, s.scribble] as const,
+  ].forEach(([n, w], i) => {
     const y = -28 + i * 66 + up;
     text(n, -98, y, 41, P.ink, 'left');
     if (w > 0) {
@@ -295,7 +294,7 @@ export function pile(x: number, L: Layout, n: number) {
   }
 }
 /* what it brings back: a wind-up mouse, thoroughly chewed */
-export function toy(x: number, y: number, rot: number, n: number, s = 1, slip = 0) {
+export function toy(x: number, y: number, rot: number, n: number, s = 1) {
   g.save();
   g.translate(x, y);
   g.rotate(rot);
@@ -372,14 +371,7 @@ export function toy(x: number, y: number, rot: number, n: number, s = 1, slip = 
   g.moveTo(-18, -19);
   g.lineTo(18, -18);
   line(P.ink, 3);
-  if (slip) {
-    g.save();
-    g.translate(24, -20);
-    g.rotate(0.14);
-    rr(-30, -15, 60, 30, 3, P.white);
-    text(`Job ${slip}`, 0, 1, 21, P.blue);
-    g.restore();
-  }
+  if (!n) return g.restore();
   // order tag
   g.beginPath();
   g.moveTo(-6, -6);
@@ -688,11 +680,11 @@ function claw(x: number, y: number, a: number, grip: number) {
 export function robotBack(R: Robot, L: Layout) {
   // the writing arm, behind the body
   const x = L.robot + R.lean.v * 0.3,
-    f = L.stand + R.duck.v * 430;
-  const a = hose(x + 72, f - 176 + R.drop.v * 0.2, R.rx.v, R.ry.v + R.duck.v * 430, 30);
+    f = L.stand;
+  const a = hose(x + 72, f - 176 + R.drop.v * 0.2, R.rx.v, R.ry.v, 30);
   g.save();
-  g.translate(R.rx.v + Math.cos(a) * 30, R.ry.v + R.duck.v * 430 + Math.sin(a) * 30);
-  g.rotate(-0.75);
+  g.translate(R.rx.v + Math.cos(a) * 30, R.ry.v + Math.sin(a) * 30);
+  g.rotate(0.62);
   g.fillStyle = P.blue;
   g.fillRect(-26, -8, 64, 16);
   poly(
@@ -713,11 +705,11 @@ export function robotBack(R: Robot, L: Layout) {
   );
   rr(34, -8, 13, 16, 4, P.pink);
   g.restore();
-  claw(R.rx.v, R.ry.v + R.duck.v * 430, a, 0.1);
+  claw(R.rx.v, R.ry.v, a, 0.1);
 }
-export function robot(R: Robot, L: Layout, power: boolean, name = '', bulb = power) {
+export function robot(R: Robot, L: Layout, power: boolean) {
   const x = L.robot,
-    f = L.stand + R.duck.v * 430,
+    f = L.stand,
     le = R.lean.v,
     st = R.sq.v;
   const by = f - 18,
@@ -752,16 +744,9 @@ export function robot(R: Robot, L: Layout, power: boolean, name = '', bulb = pow
   g.moveTo(40, -bh + 30);
   g.lineTo(52, -bh + 2);
   line(P.blue, 7);
-  if (name) {
-    const w = name.split(' '),
-      rows = w.length > 2 ? [w.slice(0, -1).join(' '), w[w.length - 1]] : w,
-      size = Math.min(25, ...rows.map((q) => 235 / q.length));
-    rows.forEach((q, i) => text(q, 0, -bh * 0.39 + (i - (rows.length - 1) / 2) * size * 1.02, size, P.white));
-  } else {
-    g.beginPath();
-    g.roundRect(-26, -bh * 0.42, 52, 34, [2, 2, 14, 14]);
-    line(P.white, 4);
-  }
+  g.beginPath();
+  g.roundRect(-26, -bh * 0.42, 52, 34, [2, 2, 14, 14]);
+  line(P.white, 4);
   g.restore();
   // neck and head
   const nx = x + le * 0.42,
@@ -783,8 +768,8 @@ export function robot(R: Robot, L: Layout, power: boolean, name = '', bulb = pow
     ly = R.ly.v;
   // bulb
   rr(-13, -76, 26, 20, 4, P.steel);
-  ell(0, -90, 20, 22, bulb ? P.yellow : P.steel);
-  if (bulb) ell(-6, -97, 5, 6, P.white);
+  ell(0, -90, 20, 22, power ? P.yellow : P.steel);
+  if (power) ell(-6, -97, 5, 6, P.white);
   // ears: dials
   rr(-92, -20, 16, 40, 5, P.steel);
   rr(76, -20, 16, 40, 5, P.steel);
@@ -840,28 +825,27 @@ export function robot(R: Robot, L: Layout, power: boolean, name = '', bulb = pow
   line(P.ink, 5);
   g.restore();
 }
-export function robotFront(R: Robot, L: Layout, order = 0, slip = 0) {
+export function robotFront(R: Robot, L: Layout, order = 0) {
   const held = R.held,
     x = L.robot + R.lean.v * 0.3,
-    down = R.duck.v * 430,
-    a = hose(x - 72, L.stand + down - 176 + R.drop.v * 0.2, R.gx.v, R.gy.v + down, -26);
+    a = hose(x - 72, L.stand - 176 + R.drop.v * 0.2, R.gx.v, R.gy.v, -26);
   if (held === 'note') note(R.gx.v + Math.cos(a) * 62, R.gy.v + Math.sin(a) * 40, R.rot.v, 1);
-  if (held === 'toy') toy(R.gx.v - 4, R.gy.v + 52, R.rot.v, order, 1, slip);
-  claw(R.gx.v, R.gy.v + down, a, held ? 0 : 0.5);
+  if (held === 'toy') toy(R.gx.v - 4, R.gy.v + 52, R.rot.v, order);
+  claw(R.gx.v, R.gy.v, a, held ? 0 : 0.5);
 }
 
 /* ---------- all together ---------- */
-export function scene(s: Counter, guest: Guest | null, right: number, hot: boolean, name = '') {
+export function scene(s: Counter, guest: Guest | null, right: number, hot: boolean) {
   const { L, R, C, item: I } = s,
-    tucked = !R.held && ((R.gy.v > L.counter.y - 6 && L.tall) || R.duck.v > 0.02);
+    tucked = !R.held && R.gy.v > L.counter.y - 6 && L.tall;
   list(L, s);
   g.save();
   g.beginPath();
   g.rect(0, L.counter.y - 2000, right, 2040);
   g.clip();
   robotBack(R, L);
-  robot(R, L, s.power, name);
-  if (R.held === 'toy' || tucked) robotFront(R, L, s.order, s.slip);
+  robot(R, L, s.power);
+  if (R.held === 'toy' || tucked) robotFront(R, L, s.order);
   g.restore();
   counter(L, right);
   till(L, s);
@@ -874,7 +858,7 @@ export function scene(s: Counter, guest: Guest | null, right: number, hot: boole
   pile(C.x, L, s.pile);
   cat(C, L.floor, s.power);
   if (I.at === 'mouth') toy(C.hx.v + 44 + C.lx.v * 20, C.hy.v + 44, -0.25, s.order, 0.8);
-  if (I.at === 'counter') toy(I.x.v, I.y.v, I.r.v, s.order, 1, s.slip);
+  if (I.at === 'counter') toy(I.x.v, I.y.v, I.r.v, s.order);
   for (const f of s.fly) {
     const u = f.t,
       x = f.x + ((f.guest ? L.next : C.x) - f.x) * u,
@@ -886,15 +870,15 @@ export function scene(s: Counter, guest: Guest | null, right: number, hot: boole
   if (R.held === 'note') robotFront(R, L);
   if (!C.walk) wire();
 }
-/* one of the seven, without a counter in front of it */
-export function standing(R: Robot, L: Layout, cat: number, chosen: boolean) {
+/* one of the seven, without a counter in front of it. Off: slumped, in the dark */
+export function standing(R: Robot, L: Layout, cat: number, on: boolean) {
   ell(L.robot, L.stand + 4, 104, 12, P.shade);
   for (const k of [-52, 0, 52]) {
     ell(L.robot + k, L.stand - 9, 14, 14, P.ink);
     ell(L.robot + k, L.stand - 9, 5, 5, P.grey);
   }
   robotBack({ ...R, writing: false }, L);
-  robot(R, L, true, '', chosen);
+  robot(R, L, on);
   robotFront(R, L);
   ell(cat, L.floor + 6, 96, 10, P.shade);
 }
@@ -903,7 +887,27 @@ export function stack(x: number, floor: number, notes: number, thick: number) {
   for (let i = 0; i < notes; i++) {
     const left = x + (((i * 53 + 17) % 19) - 9),
       y = floor - (i + 1) * thick;
-    rr(left - 84, y, 168, thick - 1.5, 3, P.note);
-    rr(left - 20, y + 1.5, 40, Math.max(1, thick - 5), 2, P.note2);
+    rr(left - 84, y, 168, thick - 1.5, 2.5, P.note);
+    rr(left - 20, y + 1.5, 40, Math.max(1, thick - 4.5), 1.5, P.note2);
   }
+}
+/* what goes wrong, small, on its button */
+export function icon(c: HTMLCanvasElement) {
+  const dots = Math.min(3, devicePixelRatio || 1),
+    [w, h] = [c.clientWidth, c.clientHeight],
+    k = (h / 100) * dots;
+  [c.width, c.height] = [w * dots, h * dots];
+  use(c.getContext('2d')!, true);
+  g.setTransform(k, 0, 0, k, 0, 0);
+  if (c.dataset.icon === 'toy') return toy(70, 82, 0, 0, 1);
+  g.translate(38, 50);
+  g.scale(1.3, 1.3);
+  g.fillStyle = P.steel;
+  g.fillRect(-20, -17, 22, 9);
+  g.fillRect(-20, 8, 22, 9);
+  rr(0, -31, 40, 62, [6, 20, 20, 6], P.yellow);
+  rr(34, -13, 30, 26, 8, P.yellow);
+  g.fillStyle = P.ink;
+  g.fillRect(12, -14, 5, 28);
+  g.fillRect(22, -14, 5, 28);
 }

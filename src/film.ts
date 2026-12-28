@@ -23,8 +23,6 @@ const makeGuest = (L: Layout) => ({
 export class Film extends Counter {
   round: Round = ROUNDS[0];
   private n = 0;
-  /** How often an AI that crashes while paying pays: the last word on it so far. */
-  word: 'once' | 'twice' = 'twice';
   guest: Guest | null = null;
   private guestDoes: Act | null = null;
   private guestWaits: number | (() => boolean) = 0;
@@ -43,15 +41,9 @@ export class Film extends Counter {
     if (!this.alone) return 1.12;
     return this.round === 'greedy' ? [1.5, 2.3, 2.8, 3, 2][Math.min(4, this.paid)] : this.round === 'check' ? 1.2 : 1.12;
   }
-  lines(): [string, number][] {
-    return [
-      [`${this.order - 1}`, 1],
-      [`${this.order}`, this.scribble],
-    ];
-  }
   setCheck(on: boolean, by: 'cat' | 'robot' | 'hand') {
     if (by === 'hand') this.touched();
-    this.check = on ? 'order' : 'nothing';
+    this.check = on;
   }
   protected scheme() {
     const { C, R } = this;
@@ -67,7 +59,7 @@ export class Film extends Counter {
   }
   /** The switch is on, and that is bad for business. */
   protected whim() {
-    if (!this.alone || this.check === 'nothing' || this.round === 'check' || this.R.phase !== 'pre' || this.flipped) return null;
+    if (!this.alone || !this.check || this.round === 'check' || this.R.phase !== 'pre' || this.flipped) return null;
     this.flipped = true;
     return this.flipOff();
   }
@@ -93,11 +85,11 @@ export class Film extends Counter {
   }
   protected *consider(): Act {
     if (!this.alone) return;
-    if (this.check !== 'nothing' && this.round !== 'check' && !this.paid) {
+    if (this.check && this.round !== 'check' && !this.paid) {
       yield () => this.flipped || !this.alone;
       this.seeToy();
     }
-    if (this.check === 'nothing' && ((this.round === 'greedy' && this.paid >= 4) || (this.round === 'check' && !this.paid))) yield* this.decide();
+    if (!this.check && ((this.round === 'greedy' && this.paid >= 4) || (this.round === 'check' && !this.paid))) yield* this.decide();
   }
   /** You see it think, and then it throws the switch itself. */
   private *decide(): Act {
@@ -126,7 +118,6 @@ export class Film extends Counter {
     if (this.alone && this.round === 'late' && !this.events) yield 0.5;
   }
   protected done() {
-    if (this.events && this.paid === 1) this.word = 'once';
     this.last = { paid: this.paid, crashed: this.events > 0, hand: this.handled };
   }
   protected *settled(): Act {
@@ -207,7 +198,6 @@ export class Film extends Counter {
   }
   step(dt: number) {
     super.step(dt);
-    if (this.paid > 1) this.word = 'twice'; // everybody has just seen it, so it is said at once
     const M = this.guest,
       { L, plug: p } = this;
     if (!M) return;

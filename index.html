@@ -12,14 +12,14 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Refund Once" />
     <meta property="og:url" content="https://refund-once.vercel.app/" />
-    <meta property="og:title" content="If an AI crashes while it’s paying you, you get paid twice" />
+    <meta property="og:title" content="If an AI crashes while it’s paying you, it can pay you twice" />
     <meta property="og:description" content="Pull the robot’s plug and see. Then try the seven real AI tools that were crashed for this." />
     <meta property="og:image" content="https://refund-once.vercel.app/share.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A black cat sits on two banknotes at a refund counter, holding the plug it has just pulled. Behind the counter a robot hangs its head in the dark. The till says: Paid twice." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="If an AI crashes while it’s paying you, you get paid twice" />
+    <meta name="twitter:title" content="If an AI crashes while it’s paying you, it can pay you twice" />
     <meta name="twitter:description" content="Pull the robot’s plug and see. Then try the seven real AI tools that were crashed for this." />
     <meta name="twitter:image" content="https://refund-once.vercel.app/share.png" />
     <link rel="preload" href="/fonts/jost-600.woff2" as="font" type="font/woff2" crossorigin />
@@ -29,49 +29,42 @@
     <main>
       <section class="stage" id="film">
         <canvas role="img" aria-label="At a refund counter a cat hands in a chewed toy mouse. The robot pays one banknote. Before it can write that down, the cat pulls its plug. The robot wakes up, sees the toy, finds nothing on its list and pays again. The till knows better, but nobody asks it."></canvas>
-        <button class="plug" type="button"><span>Pull<br />the plug</span></button>
+        <i class="grip"></i>
+        <button class="plug" type="button"><span>Pull <br />the plug</span></button>
         <button id="check" type="button" role="switch" aria-checked="false"><i></i><span>Check the number first</span></button>
         <div class="words">
-          <h1><span>If an AI crashes while it’s paying you,</span> <span class="end">you get paid <b id="word">twice.</b></span></h1>
+          <h1>
+            <span><i>If an AI crashes while it’s paying you,</i> <i>it can pay you <b>twice.</b></i></span>
+            <span hidden><i>If it checks the number first,</i> <i>it pays you <b>once.</b></i></span>
+          </h1>
           <p>Made-up shop, real crashes</p>
-          <p><a href="#real">Crash seven real ones</a></p>
+          <p><a href="#real">Try seven real ones</a></p>
           <button class="pause" type="button">Pause</button>
         </div>
       </section>
 
-      <section id="real">
-        <h2>Seven real AI tools. Take one.</h2>
-        <p>Each banknote is a test in which it paid twice.</p>
-        <div id="towers">
-          <div id="tools" role="radiogroup" aria-label="Which tool is behind the counter">
-            <button type="button" role="radio"><span></span><small></small></button>
-            <button type="button" role="radio"><span></span><small></small></button>
-            <button type="button" role="radio"><span></span><small></small></button>
-            <button type="button" role="radio"><span></span><small></small></button>
-            <button type="button" role="radio"><span></span><small></small></button>
-            <button type="button" role="radio"><span></span><small></small></button>
-            <button type="button" role="radio"><span></span><small></small></button>
+      <section id="real" data-light="lit">
+        <div class="ask">
+          <h2>Seven real AI tools</h2>
+          <p id="question">Before paying, the robot asks itself:</p>
+          <div id="asks" role="radiogroup" aria-labelledby="question">
+            <button type="button" role="radio" aria-checked="true">nothing</button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1">“Did I already do this job?”</button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1">“Was this toy already paid?”</button>
           </div>
         </div>
-      </section>
-
-      <section class="stage" id="seven" aria-label="Crash one yourself">
-        <canvas role="img" aria-label="The same counter with one of the seven tools behind it. Pull its plug, or let the cat come back with the same toy."></canvas>
-        <button class="plug" type="button"><span>Pull<br />the plug</span></button>
-        <div id="checks" role="radiogroup" aria-label="The robot checks">
-          <p aria-hidden="true"><span id="who"></span> checks</p>
-          <button type="button" role="radio">nothing</button>
-          <button type="button" role="radio">its job number</button>
-          <button type="button" role="radio">the tag number</button>
-        </div>
-        <button id="again" type="button">Bring the toy back</button>
-        <div class="words">
+        <ul id="tools"></ul>
+        <div class="then">
+          <div id="accidents" role="group" aria-label="What goes wrong">
+            <button type="button" aria-pressed="false"><canvas data-icon="plug" aria-hidden="true"></canvas>Unplug them</button>
+            <button type="button" aria-pressed="false"><canvas data-icon="toy" aria-hidden="true"></canvas>Same toy again</button>
+          </div>
           <p id="answer"></p>
-          <button class="pause" type="button">Pause</button>
+          <p class="legend">One banknote for each test that paid twice <button class="pause" type="button">Pause</button></p>
         </div>
       </section>
       <p class="unseen" id="heard" aria-live="polite"></p>
-      <div class="unseen"><table id="all"><caption>Runs that paid twice, for each tool and what it checks</caption></table></div>
+      <div class="unseen"><table id="all"><caption>Runs that paid twice, for each tool and what it asks itself</caption></table></div>
     </main>
 
     <footer>

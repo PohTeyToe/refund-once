@@ -4,9 +4,10 @@ import { ARMS, CONFIGS } from './guards.ts';
 
 /** The guards the page shows. The README has the one with a ledger as well: here it ends like the plain key. */
 export const SHOWN = ARMS.filter((a) => a.id !== 'guarded');
-/** What the seven at the counter can go through (src/seven.ts): a plug pulled at one of six moments, or the same thing
+/** The two accidents the seven go through on the page (src/row.ts): a crash right after the payment, and the same thing
  *  handed in twice. A restart from older saved state is only told to programmers. */
-export const POINTS = ['KM', 'K1', 'KP', 'K2', 'K3', 'KR', 'DUP'] as const;
+export const ACCIDENTS = ['K2', 'DUP'] as const;
+export type Accident = (typeof ACCIDENTS)[number];
 const TOLD = ['K2', 'DUP', 'OLD'];
 
 type Cell = { config: string; arm: string; point: string; runs: number; paidTwice: number; refundedOnce: number; refunds: number[] };
@@ -16,7 +17,7 @@ export type Tally = { runs: number; twice: number };
 export type Ending = [twice: number, once: number, runs: number];
 export type Robot = { name: string; arms: Record<string, Record<string, Ending> | null> };
 export type PageData = {
-  /** The seven, and how each run ended, per guard and point. Null: that guard can't be built in it. */
+  /** The seven, and how each run ended, per guard and accident. Null: that guard can't be built in it. */
   robots: Robot[];
   /** How often each agent run paid, all seven together. */
   runs: Record<string, number[]>;
@@ -40,7 +41,7 @@ export function pageData(results: { cells: Cell[]; variants: (Cell & { stack: st
       name: f.label,
       arms: Object.fromEntries(
         SHOWN.map((a) => {
-          const cs = POINTS.map((point) => cells.find((c) => c.config === f.id && c.arm === a.id && c.point === point));
+          const cs = ACCIDENTS.map((point) => cells.find((c) => c.config === f.id && c.arm === a.id && c.point === point));
           return [a.id, cs.some(Boolean) ? Object.fromEntries(cs.map((c) => [c!.point, [c!.paidTwice, c!.refundedOnce, c!.runs]])) : null];
         }),
       ),

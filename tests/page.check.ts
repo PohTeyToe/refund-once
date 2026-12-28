@@ -7,9 +7,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import playwright, { type Page } from 'playwright-core';
 import { preview } from 'vite';
-import { answer } from '../src/answers.ts';
-import type { Check, Point } from '../src/counter.ts';
-import { pageData } from '../src/page-data.ts';
+import { answer, ASKS, ending } from '../src/answers.ts';
+import { ACCIDENTS, pageData } from '../src/page-data.ts';
 
 const out = process.argv[2];
 const engine = (process.env.BROWSER ?? 'chromium') as 'chromium' | 'firefox' | 'webkit';
@@ -37,7 +36,7 @@ async function open(width: number, height: number, still = false, hash = ''): Pr
     addEventListener('DOMContentLoaded', () => new MutationObserver(() => (window as any).said.push(document.querySelector('#heard')!.textContent)).observe(document.querySelector('#heard')!, { childList: true }));
   });
   await page.goto(url + hash);
-  await page.waitForFunction(() => document.querySelector<HTMLElement>('#film .plug')!.style.width && (document.body.classList.contains('calm') || document.querySelector<HTMLElement>('#film')!.dataset.phase));
+  await page.waitForFunction(() => document.querySelector<HTMLElement>('#film .plug')!.style.left && (document.body.classList.contains('calm') || document.querySelector<HTMLElement>('#film')!.dataset.phase));
   const press = async (sel: string) => {
     const box = (await page.locator(sel).boundingBox())!;
     const at: [number, number] = [box.x + box.width / 2, box.y + box.height / 2];
@@ -81,14 +80,15 @@ async function film(width: number, height: number) {
   assert.equal((await now(page, '#film')).light, 'dark', 'the light answers at once');
   await heard(page, 1);
   assert.deepEqual(await said(page), ['The cat got paid twice.']);
-  assert.match(await page.locator('h1').innerText(), /paid twice\.$/);
+  assert.match(await page.locator('h1').innerText(), /can pay you twice\.$/);
   await moment(page, '#film', 'pre');
   await press('#film .plug');
   await heard(page, 2);
   assert.equal((await said(page))[1], 'The cat got paid once.');
-  assert.match(await page.locator('h1').innerText(), /paid once\.$/);
+  assert.match(await page.locator('h1').innerText(), /can pay you twice\.$/, 'the rule stays, whatever happened this time');
   await press('#check');
   assert.equal(await page.locator('#check').getAttribute('aria-checked'), 'true');
+  assert.match(await page.locator('h1').innerText(), /pays you once\.$/, 'only the switch changes it');
   await moment(page, '#film', 'danger');
   await press('#film .plug');
   await heard(page, 3);
@@ -97,37 +97,33 @@ async function film(width: number, height: number) {
   await done(o, 'film');
 }
 
-/** The seven: pick one, pick what it checks, make something go wrong. The sentence is the measured one. */
+/** The seven: they start by themselves, a hand takes over, and all six ways end as measured, on one screen. */
 async function seven(width: number, height: number) {
   const o = await open(width, height), { page, press } = o;
-  const tell = (tool: number, check: Check, point: Point | 'cannot') => answer(robots, { tool, check, point }).join('');
   const words = () => page.locator('#answer').textContent();
-  await page.locator('#real').scrollIntoViewIfNeeded();
-  await page.locator('#tools button').nth(1).click();
-  assert.equal(await words(), tell(1, 'nothing', 'K2'), 'the answer is there at once');
-  assert.deepEqual(await page.locator('#tools [aria-checked=true]').count(), 1);
-  await page.waitForTimeout(1500);
-  await shot(o, 'towers');
-  await page.locator('#seven').evaluate((e) => e.scrollIntoView({ block: 'end' }));
-  await page.waitForFunction(() => document.querySelector('#who')!.textContent === 'LangGraph');
-  await moment(page, '#seven', 'danger');
-  await press('#seven .plug');
-  await page.waitForFunction(() => document.querySelector<HTMLElement>('#seven')!.dataset.paid === '2', null, { timeout: 15_000 });
+  await page.locator('#real').evaluate((e) => e.scrollIntoView());
+  assert.equal(await words(), '', 'nothing is said before it has happened');
+  const ended = (ask: number, accident: number) => page.waitForFunction((t) => document.querySelector('#answer')!.textContent === t, answer(robots, ASKS[ask], ACCIDENTS[accident]).join(''), { timeout: 15_000 });
+  await ended(0, 0);
+  assert.deepEqual(await said(page), [], 'they did that by themselves, so nothing is read out');
   await shot(o, 'seven');
-  await page.locator('#checks button').nth(1).click();
-  assert.equal(await words(), tell(1, 'job', 'K2'));
-  await page.waitForFunction(() => document.querySelector<HTMLElement>('#seven')!.dataset.phase === 'pre' && document.querySelector<HTMLElement>('#seven')!.dataset.paid === '0');
-  await press('#again');
-  await page.waitForFunction((t) => document.querySelector('#answer')!.textContent === t, tell(1, 'job', 'DUP'), { timeout: 25_000 });
-  assert.equal((await now(page, '#seven')).paid, '2');
-  await page.locator('#checks button').nth(2).click();
-  assert.equal(await words(), tell(1, 'order', 'DUP'));
-  const numbers = robots.map((r) => `${r.arms.order!.DUP[0]} of ${r.arms.order!.DUP[2]}`).join();
-  await page.waitForFunction((t) => [...document.querySelectorAll('#tools small')].map((e) => e.textContent).join() === t, numbers, { timeout: 3000 });
-  await page.locator('#checks button').nth(1).click();
-  await page.locator('#tools button').nth(3).click();
-  assert.equal(await words(), tell(3, 'job', 'cannot'));
-  await page.waitForFunction(() => document.querySelectorAll('#tools small')[3].textContent === 'can’t', null, { timeout: 3000 });
+  for (const [ask, accident] of [[1, 0], [1, 1], [0, 1], [2, 1], [2, 0], [0, 0]]) {
+    // The question first, then what goes wrong. Both answer at once, and neither needs the other pressed again.
+    if ((await page.locator('#asks button').nth(ask).getAttribute('aria-checked')) !== 'true') await press(`#asks button:nth-child(${ask + 1})`);
+    if ((await page.locator('#accidents button').nth(accident).getAttribute('aria-pressed')) !== 'true') await press(`#accidents button:nth-child(${accident + 1})`);
+    assert.equal(await words(), '', 'the last sentence is gone at once');
+    await ended(ask, accident);
+    await page.waitForTimeout(500);
+    const its = robots.map((r) => ending(r, ASKS[ask], ACCIDENTS[accident]));
+    assert.deepEqual(await page.locator('#tools small').allTextContents(), its.map((e) => (e ? `${e[0]} of ${e[2]}` : 'can’t ask')));
+    // One banknote each, and the cat on top of them.
+    const up = await page.locator('#tools .cat').evaluateAll((cats) => cats.map((c) => -new DOMMatrix(getComputedStyle(c).transform).m42 / parseFloat(getComputedStyle(c).getPropertyValue('--k')) / 9));
+    its.forEach((e, i) => assert.ok(Math.abs(up[i] - (e?.[0] ?? 0)) < 0.6, `${robots[i].name}: ${up[i]} banknotes high instead of ${e?.[0] ?? 0}`));
+    const seen = await page.locator('#real').evaluate((e) => [e.querySelector('#question')!, e.querySelector('#answer')!].map((q) => q.getBoundingClientRect()).every((q) => q.top >= 0 && q.bottom <= innerHeight));
+    assert.ok(seen, `${width}x${height}: the question and the sentence don't fit on one screen`);
+  }
+  assert.ok((await said(page)).length >= 6);
+  await shot(o, 'seven-by-hand');
   await done(o, 'seven');
 }
 
@@ -185,15 +181,15 @@ async function keyboard() {
   await page.keyboard.press('Tab');
   await page.keyboard.press('Space');
   assert.equal(await page.locator('#check').getAttribute('aria-checked'), 'true');
-  await page.locator('#tools button').first().focus();
+  await page.locator('#asks [aria-checked=true]').focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  assert.equal(await page.evaluate(() => document.activeElement!.querySelector('span')!.textContent), robots[2].name);
-  assert.ok((await page.locator('#answer').textContent())!.includes(robots[2].name));
+  assert.equal(await page.evaluate(() => document.activeElement!.textContent), '“Was this toy already paid?”');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
-  await page.keyboard.press('ArrowRight');
-  assert.equal(await page.evaluate(() => document.activeElement!.textContent), 'its job number');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#accidents button').nth(1).getAttribute('aria-pressed'), 'true');
+  await page.waitForFunction((t) => document.querySelector('#answer')!.textContent === t, answer(robots, 'order', 'DUP').join(''), { timeout: 10_000 });
   await done(o, 'by keyboard');
 }
 
@@ -221,13 +217,12 @@ async function calm(width: number, height: number) {
   const o = await open(width, height, true), { page } = o;
   await still(page, 'less motion was asked for');
   await shot(o, 'film');
-  await page.locator('#tools button').nth(4).click();
-  assert.equal(await page.locator('#answer').textContent(), answer(robots, { tool: 4, check: 'nothing', point: 'K2' }).join(''));
-  await page.locator('#checks button').nth(1).click();
-  await page.locator('#again').click();
-  assert.equal(await page.locator('#answer').textContent(), answer(robots, { tool: 4, check: 'job', point: 'DUP' }).join(''));
-  await page.locator('#seven .plug').click();
-  assert.equal(await page.locator('#answer').textContent(), answer(robots, { tool: 4, check: 'job', point: 'K2' }).join(''));
+  const says = () => page.locator('#answer').textContent();
+  assert.equal(await says(), answer(robots, 'unguarded', 'K2').join(''));
+  await page.locator('#asks button').nth(1).click();
+  assert.equal(await says(), answer(robots, 'key', 'K2').join(''));
+  await page.locator('#accidents button').nth(1).click();
+  assert.equal(await says(), answer(robots, 'key', 'DUP').join(''));
   await still(page, 'less motion was asked for');
   await shot(o, 'seven');
   await page.locator('#film .pause').click();
@@ -270,7 +265,7 @@ async function sizes() {
 }
 
 // Three at a time: more would only measure how busy the machine is.
-const work = [() => film(390, 844), () => film(1440, 900), () => seven(1440, 900), () => seven(390, 844), quiet, sizes, keyboard, () => calm(390, 664), () => calm(1280, 720), thumb, programmers];
+const work = [() => film(390, 844), () => film(1440, 900), () => seven(1440, 900), () => seven(390, 844), () => seven(360, 640), quiet, sizes, keyboard, () => calm(390, 664), () => calm(1280, 720), thumb, programmers];
 await Promise.all([0, 1, 2].map(async () => {
   for (let next; (next = work.shift()); ) await next();
 }));

@@ -82,7 +82,8 @@ export type Layout = {
   rest: { x: number; y: number };
   list: { x: number; y: number; s: number };
   win: { x: number; y: number; w: number; h: number } | null;
-  sign: { x: number; y: number; h: number } | null;
+  /** The plug's label, where it has a place of its own. */
+  label: { x: number; y: number; w: number; h: number } | null;
   /** What a hand can press on the counter's front. */
   press: [number, number][];
   next: number;
@@ -108,41 +109,40 @@ export const WIDE: Layout = {
   rest: { x: 844, y: 466 },
   list: { x: 1176, y: 262, s: 1 },
   win: { x: 92, y: 56, w: 216, h: 230 },
-  sign: null,
+  label: null,
   press: [[640, 606]],
   next: 246,
   guest: 1.12,
 };
+/** A phone, held upright. The label for the plug lies on the floor, where the cat can't sit in front of it. */
 export const TALL: Layout = {
   tall: true,
-  W: 560,
-  top: 0,
-  bottom: 984,
+  W: 576,
+  top: 160,
+  bottom: 1050,
   wallY: 864,
   floor: 950,
   stand: 792,
-  socket: { x: 34, y: 836 },
-  box: 150,
-  plug: 1.2,
-  cat: 198,
-  counter: { x: 300, y: 750, bottom: 956 },
-  toy: 352,
-  till: { x: 418, s: 0.8 },
-  robot: 446,
-  rest: { x: 352, y: 800 },
-  list: { x: 432, y: 300, s: 0.98 },
-  win: { x: 44, y: 76, w: 200, h: 236 },
-  sign: { x: 122, y: 636, h: 84 },
-  press: [[340, 850]],
-  next: 100,
+  socket: { x: 62, y: 836 },
+  box: 140,
+  plug: 1.15,
+  cat: 222,
+  counter: { x: 322, y: 750, bottom: 956 },
+  toy: 374,
+  till: { x: 438, s: 0.8 },
+  robot: 464,
+  rest: { x: 370, y: 800 },
+  list: { x: 446, y: 258, s: 0.98 },
+  win: { x: 44, y: 118, w: 200, h: 236 },
+  label: { x: 16, y: 972, w: 268, h: 66 },
+  press: [[362, 850]],
+  next: 104,
   guest: 1,
 };
 
-/** What the robot asks the till about before it pays. */
-export type Check = 'nothing' | 'job' | 'order';
 type Phase = 'pre' | 'reach' | 'giving' | 'danger' | 'safe' | 'done' | 'off';
-/** The measured case a pulled plug belongs to (CRASHES in guards.ts), or the same toy handed in again. */
-export type Point = 'KM' | 'K1' | 'KP' | 'K2' | 'K3' | 'KR' | 'DUP';
+/** The measured case a pulled plug belongs to (CRASHES in guards.ts). */
+export type Point = 'KM' | 'K1' | 'KP' | 'K2' | 'K3' | 'KR';
 type Paw = { x: Spring; y: Spring; out: boolean };
 
 export const makeRobot = (L: Layout) => ({
@@ -162,7 +162,7 @@ export const makeRobot = (L: Layout) => ({
   lean: s(0, 2.6, 0.5),
   sq: s(0, 4.5, 0.3),
   drop: s(0, 3, 0.4),
-  duck: s(0, 3.4, 0.62),
+  
   gx: s(L.rest.x, 3.3, 0.74),
   gy: s(L.rest.y, 3.3, 0.74),
   rx: s(L.robot + 112, 2.8, 0.74),
@@ -269,7 +269,7 @@ export function face(C: Cat, o: Partial<typeof FACE> = {}) {
 
 export const NOTE = 26; // how high one banknote lifts the cat
 
-/** One counter, one robot, one cat. What they get up to is decided in film.ts and seven.ts. */
+/** One counter, one robot, one cat. What they get up to is decided in film.ts. */
 export abstract class Counter {
   readonly L: Layout;
   t = 0;
@@ -277,12 +277,10 @@ export abstract class Counter {
   /** Somebody touched something in this round. */
   handled = false;
   order: number;
-  /** The robot's own number for what it is doing: a new one every time something is handed in. */
-  job = 1;
-  slip = 0;
-  check: Check = 'nothing';
-  /** The jobs that got money out of the till for this order. */
-  payments: number[] = [];
+  /** The switch: it asks the till about the number before it pays. */
+  check = false;
+  /** How often money left the till for this order. */
+  paid = 0;
   written = false;
   scribble = 0;
   /** Pulled plugs and second visits in this round, and the case the first of them was. */
@@ -335,21 +333,14 @@ export abstract class Counter {
   protected abstract settled(): Act;
   protected abstract next(): Act;
   protected again(): void {}
-  /** The last two lines of the robot's list: what for, and how much of "paid" is written there. */
-  abstract lines(): [string, number][];
 
-  get paid() {
-    return this.payments.length;
-  }
   protected fresh() {
-    this.payments = [];
+    this.paid = 0;
     this.written = false;
     this.scribble = 0;
     this.shows = '';
     this.events = 0;
     this.point = null;
-    this.job = 1;
-    this.slip = 0;
     this.handled = false;
     this.turn.to = 0;
     this.C.tries = 0;
@@ -378,7 +369,7 @@ export abstract class Counter {
     R.rate = 1;
     for (const k of [R.gx, R.gy, R.rx, R.ry]) [k.f, k.z] = [1.9, 0.26];
     R.gx.to = L.robot - 84;
-    R.gy.to = L.counter.y - 14;
+    R.gy.to = L.counter.y - (R.held ? 44 : 14); // a banknote doesn't hang over the switch
     R.rx.to = L.robot + 98;
     R.ry.to = L.stand - 40;
     R.rot.to = 0.2;
@@ -480,8 +471,9 @@ export abstract class Counter {
   /** The pencil's tip on the empty line, at 0 to 1 of the word. */
   private atLine(at: number, dy = 0) {
     const { x, y, s: k } = this.L.list;
-    this.R.rx.to = x + (18 + at * 78) * k;
-    this.R.ry.to = y + (26 + dy) * k;
+    // The hand stays under the line and the pencil points up to it, so nothing covers the line above.
+    this.R.rx.to = x + (8 + at * 88) * k + (this.L.tall ? 26 : 8);
+    this.R.ry.to = y + (38 + dy) * k + (this.L.tall ? 52 : 40);
   }
   protected show(text: string) {
     this.shows = text;
@@ -498,8 +490,9 @@ export abstract class Counter {
       R.hy.d -= 240;
       R.sq.d += 0.9;
     }
-    this.rest();
-    R.phase = this.written ? 'safe' : this.payments.includes(this.job) ? 'danger' : 'pre';
+    if (R.held === 'note') this.hand(this.L.rest.x, this.L.counter.y - 60);
+    else this.rest();
+    R.phase = this.written ? 'safe' : this.paid ? 'danger' : 'pre';
     R.rate = this.rate();
     yield w(0.14);
     if (R.held === 'note') {
@@ -526,7 +519,7 @@ export abstract class Counter {
     yield* this.consider(w);
     // Has it been noted? This is all it asks, unless it was told to check.
     this.seeList();
-    if (!this.written && this.payments.includes(this.job) && R.rate < 2) {
+    if (!this.written && this.paid && R.rate < 2) {
       this.atLine(0.35);
       R.up.to = 0.8;
       yield w(0.5);
@@ -536,7 +529,7 @@ export abstract class Counter {
       this.rest();
     } else yield w(0.24);
     if (!this.written) {
-      if (this.check === 'nothing' || !(yield* this.ask(w))) yield* this.pay(w);
+      if (!this.check || !(yield* this.ask(w))) yield* this.pay(w);
       yield* this.write(w);
     }
     yield* this.finish(w);
@@ -550,12 +543,11 @@ export abstract class Counter {
     this.turn.to = 1;
     this.atSign(20);
     yield w(0.2);
-    this.show(this.check === 'job' ? `Job ${this.job}?` : `${this.order}?`);
+    this.show(`${this.order}?`);
     this.hand(L.till.x + 40 * L.till.s, L.counter.y - 60);
     R.gy.d -= 200;
     yield w(0.44);
-    const known = this.check === 'job' ? this.payments.includes(this.job) : this.paid > 0;
-    if (!known) {
+    if (!this.paid) {
       this.show('Not paid');
       yield w(0.34);
       this.turn.to = 0;
@@ -590,7 +582,7 @@ export abstract class Counter {
     R.phase = 'giving';
     yield w(0.24);
     R.held = null;
-    this.payments.push(this.job);
+    this.paid++;
     R.phase = 'danger';
     this.show(this.paid === 1 ? 'Paid' : this.paid === 2 ? 'Paid twice' : 'And again');
     this.fly.push({ t: 0, x: R.gx.v - 60, y: R.gy.v, r: R.rot.v });
@@ -612,7 +604,7 @@ export abstract class Counter {
     R.rx.f = R.ry.f = 4;
     for (let i = 1; i <= 8; i++) {
       this.scribble = i / 8;
-      this.atLine(i / 8, i % 2 ? -14 : 12);
+      this.atLine(i / 8, i % 2 ? -9 : 9);
       yield w(0.035);
     }
     this.written = true;
@@ -833,6 +825,12 @@ export abstract class Counter {
       this.look(R.gx.v - 60, R.gy.v);
       this.face({ pupil: 1, wide: 0.35, ear: -0.12, smile: 0.6 });
       C.lean.to = 10;
+    } else if (this.rich && R.phase === 'safe') {
+      // Counts it.
+      C.lx.to = Math.sin(this.t * 7) * 0.35;
+      C.ly.to = 0.9;
+      this.face({ smile: 1, low: 0.5, pupil: 0.9 });
+      C.sq.d += Math.sin(this.t * 14) * 0.32;
     } else if (this.shows === 'Already paid' && R.phase !== 'done') {
       this.look(L.till.x, L.counter.y - 137);
       this.face({ wide: 1, pupil: 0.2, ear: 0.8 });
@@ -881,6 +879,7 @@ export abstract class Counter {
       yield 0.95;
     } else {
       this.face({ lid: 0.27, pupil: 0.4, ear: 0.14 });
+      C.tail.d += 11;
       yield this.paid > 2 ? 0.4 : 0.75;
       C.lid.to = 1;
       yield 0.1;

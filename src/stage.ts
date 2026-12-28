@@ -4,7 +4,7 @@ import { clamp, type Counter, type Layout } from './counter.ts';
 import { PAL, room, scene, use } from './draw.ts';
 import type { Guest } from './film.ts';
 
-type Made = Counter & { guest?: Guest | null; name?: string };
+type Made = Counter & { guest?: Guest | null };
 export class Stage<C extends Made> {
   readonly root: HTMLElement;
   show!: C;
@@ -25,7 +25,9 @@ export class Stage<C extends Made> {
   private left = 0;
   private readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
+  /** The button, and the plug itself where the button is somewhere else. */
   private readonly plug: HTMLElement;
+  private readonly grip: HTMLElement;
   private rooms: Record<string, HTMLCanvasElement> = {};
   private readonly make: (L: Layout, before?: C) => C;
   /** Somebody touched something. */
@@ -44,6 +46,7 @@ export class Stage<C extends Made> {
     this.canvas = root.querySelector('canvas')!;
     this.ctx = this.canvas.getContext('2d', { alpha: false })!;
     this.plug = root.querySelector('.plug')!;
+    this.grip = root.querySelector('.grip')!;
     this.hands();
   }
 
@@ -61,9 +64,11 @@ export class Stage<C extends Made> {
     this.x = Math.max(0, (this.width - L.W * this.scale) / 2);
     this.y = this.height - words - L.bottom * this.scale;
     root.style.setProperty('--u', `${this.scale}px`);
-    const { socket: s, sign } = L, end = s.x + L.plug * 72;
-    this.put(this.plug, -this.x / this.scale, sign ? sign.y : s.y - L.box / 2, end + this.x / this.scale, sign ? s.y + 66 - sign.y : L.box);
-    this.plug.style.setProperty('--sign', sign ? 'auto' : `${(L.plug * 72 + 44) * this.scale}px`);
+    const { socket, label } = L, edge = this.x / this.scale, end = socket.x + L.plug * 72 + edge;
+    this.put(this.grip, -edge, socket.y - L.box / 2, end, L.box);
+    if (label) this.put(this.plug, label.x, label.y, label.w, label.h);
+    else this.put(this.plug, -edge, socket.y - L.box / 2, end, L.box);
+    this.plug.style.setProperty('--sign', `${(L.plug * 72 + 44) * this.scale}px`);
     this.rooms = {};
     if (this.still) return this.still(this.ctx, this.width, this.height - words, this.dots);
     this.back(true);
@@ -99,7 +104,7 @@ export class Stage<C extends Made> {
     ctx.drawImage(this.back(show.power), 0, 0);
     ctx.setTransform(k, 0, 0, k, this.x * dots, this.y * dots);
     use(ctx, show.power);
-    scene(show, show.guest ?? null, this.right, this.hot, show.L.tall ? '' : show.name);
+    scene(show, show.guest ?? null, this.right, this.hot);
     this.mark('light', show.power ? 'lit' : 'dark');
     this.mark('phase', show.R.phase);
     this.mark('paid', String(show.paid));
@@ -130,7 +135,7 @@ export class Stage<C extends Made> {
     };
     const down = (e: PointerEvent) => {
       if (this.calm || e.button) return;
-      const button = e.currentTarget === this.plug;
+      const button = e.currentTarget !== this.canvas;
       if (button || (!this.show.plug.in && onPlug(e))) {
         const wasIn = this.show.plug.in;
         held = { x: e.clientX, y: e.clientY, wasIn, far: false };
@@ -151,7 +156,7 @@ export class Stage<C extends Made> {
       answer();
     };
     const move = (e: PointerEvent) => {
-      this.hot = e.pointerType !== 'touch' && (e.currentTarget === this.plug || onPlug(e));
+      this.hot = e.pointerType !== 'touch' && (e.currentTarget !== this.canvas || onPlug(e));
       if (!held) return;
       if (!e.buttons) return up(); // let go where the page couldn't see it
       if (!held.far && Math.hypot(e.clientX - held.x, e.clientY - held.y) > 8) {
@@ -160,7 +165,7 @@ export class Stage<C extends Made> {
       }
       if (held.far) this.show.drag(...at(e));
     };
-    for (const e of [this.plug, this.canvas]) {
+    for (const e of [this.plug, this.grip, this.canvas]) {
       e.addEventListener('pointerdown', down);
       e.addEventListener('pointermove', move);
       e.addEventListener('pointerleave', () => (this.hot = false));

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CONFIGS, crashCount, CRASHES } from '../src/guards.ts';
-import { pageData, POINTS, SHOWN, total } from '../src/page-data.ts';
+import { ACCIDENTS, pageData, SHOWN, total } from '../src/page-data.ts';
 
 const text = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const json = (f: string) => JSON.parse(text(`data/${f}`));
@@ -23,7 +23,7 @@ test('what the page quotes and adds up are the measured runs', () => {
   const sum = (cs: any[], k: string) => cs.reduce((n, c) => n + c[k], 0);
   measured.forEach((f, i) => {
     for (const { id } of SHOWN)
-      for (const point of POINTS) {
+      for (const point of ACCIDENTS) {
         const c = results.cells.find((c: any) => c.config === f.id && c.arm === id && c.point === point);
         assert.deepEqual(page.robots[i].arms[id]?.[point] ?? null, c ? [c.paidTwice, c.refundedOnce, c.runs] : null, `${f.id} ${id} ${point}`);
         assert.equal(!c, !!f.lacks?.includes(id), `${f.id} ${id} ${point}`);
@@ -50,7 +50,7 @@ test('a plain crash with instant answers is told as measured', () => {
 
 test('the page keeps to its words, and says what is made up, by whom and who came first', () => {
   const html = text('index.html');
-  const count = (part: string) => part.replace(/<script.*?<\/script>|<(\w+) class="unseen".*?<\/\1>|<[^>]+>/gs, ' ').split(/\s+/).filter(Boolean).length;
+  const count = (part: string) => part.replace(/<span hidden>.*?<\/span>/s, ' ').replace(/<script.*?<\/script>|<(\w+) class="unseen".*?<\/\1>|<[^>]+>/gs, ' ').split(/\s+/).filter(Boolean).length;
   const first = count(html.slice(html.indexOf('<main>'), html.indexOf('</section>')));
   assert.ok(first <= 30, `${first} words on the first screen`);
   assert.ok(count(html.slice(html.indexOf('<body>'))) <= 250);

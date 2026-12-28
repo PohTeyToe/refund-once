@@ -133,19 +133,17 @@ nothing written and pays again. Every part of the picture stands for something i
 | Its list | The saved progress of the run |
 | The till, which remembers even in the dark | The payment service |
 | The number on the toy's tag | The order |
-| The job number | The tool call id |
-| Bringing the toy back | The customer sending the same message twice |
+| “Did I already do this job?” | The key from the tool call id |
+| “Was this toy already paid?” | The key from the order, asking the payment service first |
+| Bringing the same toy again | The customer sending the same message twice |
 
 1. **The film** plays by itself and goes differently each round. The plug, the switch and the cat can be touched at any time; after six quiet
    seconds it goes on. In one round the cat pulls the plug again and again. That is a joke about the same fault: the measured runs had one
    crash each, so the page puts no number on it.
-2. **The seven** stand in a row with a cat each. A cat sits on one banknote for every run in which its robot paid twice, for the check
-   chosen and the moment last played (20 runs each).
-3. **One of them behind the counter.** Pulling the plug lands on one of the six crash points in the first table above, depending on what the
-   robot is doing (`moment` in `src/counter.ts`), and the page quotes that tool's runs for it. It can check nothing (no key), its job
-   number (the key from the tool call id) or the tag (the key from the order, asking the payment service first). A second crash in the same
-   round was never measured, and the page says so. A screen reader also gets a table.
-4. **For programmers**, folded (`#programmers` opens it): the exact counts, what is limited, the restart from older saved state, the crash with
+2. **The seven** stand in a row with a cat each. Choose what they ask themselves before they pay and what goes wrong, and all seven go through it.
+   Each cat sits on one banknote for every run in which its robot paid twice (20 runs each). Until somebody touches them, they show four of the
+   six ways by themselves. A screen reader also gets a table.
+3. **For programmers**, folded (`#programmers` opens it): the exact counts, what is limited, the restart from older saved state, the crash with
    instant answers, and the fix in a few lines. The code is the idea only: `refundOrder` in `bench/src/agent/refund.ts` also keeps a ledger row,
    compares the amounts and waits out an outage before it leaves the order for a person.
 
@@ -153,9 +151,9 @@ Not on the page, but in the tables above: the key that expires after 24 hours, a
 wherever agents ran.
 
 The counts come from `data/frameworks/` when the page is built (`src/page-data.ts`), and the sentences from the counts (`src/answers.ts`).
-`tests/counter.test.ts` pulls the plug at every twentieth of a second and fails if the cat ever walks off with another number of payments
-than was measured. The movement is drawn, not timed. A framework listed in `CONFIGS` in `src/guards.ts` joins the page once its runs are in
-`data/frameworks/`; the row and the rounds in `src/seven.ts` are laid out for seven.
+`tests/counter.test.ts` pulls the film's plug at every twentieth of a second and fails if the cat ever walks off with another number of
+payments than was measured at that crash point. The movement is drawn, not timed. A framework listed in `CONFIGS` in `src/guards.ts` joins the page once its runs are in
+`data/frameworks/`; the row is laid out for seven.
 
 People who ask their system for less motion get the same story as three pictures, and the seven answer without moving.
 
@@ -228,7 +226,7 @@ Both sets were repeated from the published code on GitHub's machines on 2026-12-
 
 | Path | What |
 | --- | --- |
-| `src/`, `index.html`, `public/` | The page: plain TypeScript on canvas, built with Vite. `counter.ts` is what happens at a counter, `film.ts` the rounds at the top, `seven.ts` the seven, `answers.ts` what is said about them, `draw.ts` the drawing, `towers.ts` all seven at once, `stage.ts` puts a counter on the page and `main.ts` ties it together |
+| `src/`, `index.html`, `public/` | The page: plain TypeScript on canvas, built with Vite. `counter.ts` is what happens at a counter, `film.ts` the rounds at the top, `row.ts` the seven, `answers.ts` what is said about them, `draw.ts` the drawing, `stage.ts` puts a counter on the page and `main.ts` ties it together |
 | `data/` | Results, raw run logs, versions, findings for 1.89.0. See `data/SOURCES.md` |
 | `data/1.91.0/` | The same files for the rerun |
 | `data/frameworks/` | The runs on the seven frameworks with four guards, and `cases.json` |
