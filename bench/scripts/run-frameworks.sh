@@ -26,7 +26,11 @@ run_stack() {
   local deadline=45; [ "$config" = ai-sdk ] && deadline=120
   export COMPOSE_PROJECT_NAME=$(echo "ro-$config-$arm-$tag" | tr 'A-Z' 'a-z')
   export PG_PORT=$pg REDIS_PORT=$redis TEMPORAL_PORT=$temporal LANGGRAPH_DURABILITY=$durability
-  docker compose "${profile[@]}" up -d --wait "${services[@]}" >/dev/null 2>&1
+  # Docker Hub answers with an error now and then.
+  for wait in 0 15 60; do
+    sleep $wait
+    docker compose "${profile[@]}" up -d --wait "${services[@]}" >/dev/null 2>&1 && break
+  done
   npx tsx harness/run.ts --config "$config" --arm "$arm" --points "$point" --n "$N" --fresh-orders --latency "$latency" --tag "$tag" \
     --base $((12000 + idx * 30)) --pg "$pg" --redis "$redis" --temporal "$temporal" --settle 5 --deadline "$deadline" > "runs/$config-$arm-$tag.out" 2>&1 \
     || echo "$config $arm $tag" >> "$failed"

@@ -84,7 +84,7 @@ jobs:
         run: npx tsc --noEmit -p others
       - if: matrix.framework == 'ai-sdk'
         run: npx tsc --noEmit -p others/ai-sdk
-      - run: docker compose --profile temporal up -d --wait postgres temporal
+      - run: docker compose --profile temporal up -d --wait postgres temporal || (sleep 20 && docker compose --profile temporal up -d --wait postgres temporal)
       - run: npx tsx harness/run.ts --config ${{ matrix.framework }} --arm order --points KM,K1,KP,K2,K3,KR,OLD,DUP --n 1 --settle 3 --deadline 120 --latency 250 --fresh-orders --expect-once
 
   # The README's "Run the bench" commands on both Mastra releases, held to the published endings.
