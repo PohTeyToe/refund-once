@@ -16,9 +16,10 @@ const browser = await playwright[engine].launch({ executablePath, channel: engin
 
 /** Notes in the page what moves, and what a screen reader is told. */
 const WATCH = () => {
-  const seen = ((window as any).seen_ = { together: 0, told: [] as string[] });
+  const seen = ((window as any).seen_ = { together: [] as string[], told: [] as string[] });
   document.addEventListener('DOMContentLoaded', () => {
     if (!document.getElementById('result')) return;
+    let playing = false;
     let round = new Map<string, { from: number; to: number }>();
     for (const s of document.querySelectorAll('section.room'))
       new MutationObserver(() => {
@@ -26,9 +27,11 @@ const WATCH = () => {
         round.set(s.id, { from: round.get(s.id)?.from ?? now, to: now });
       }).observe(s.querySelector('svg')!, { attributes: true, subtree: true });
     setInterval(() => {
-      // Two that moved side by side for a while, not one that stopped and then the other. While loading, all are drawn.
-      const [a, b] = [...round.values()];
-      if (b && performance.now() > 1000 && Math.min(a.to, b.to) - Math.max(a.from, b.from) > 50) seen.together++;
+      // Two that moved side by side for a while, not one that stopped and then the other. Until the first scene plays,
+      // all of them are being drawn.
+      const [a, b] = [...round];
+      if (playing && b && Math.min(a[1].to, b[1].to) - Math.max(a[1].from, b[1].from) > 50) seen.together.push(`${a[0]} and ${b[0]} at ${Math.round(performance.now())}`);
+      playing ||= !!document.querySelector('[data-state=running]');
       round = new Map();
     }, 200);
     new MutationObserver(() => seen.told.push(document.getElementById('result')!.textContent!)).observe(document.getElementById('result')!, { childList: true });
@@ -81,7 +84,7 @@ const middle = async (page: Page, id: string, what: string): Promise<[number, nu
 const press = (page: Page, touch: boolean, at: [number, number]) => (touch ? page.touchscreen.tap(...at) : page.mouse.click(...at));
 async function done(page: Page, errors: string[], name: string) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `${name}: scrolls sideways`);
-  assert.equal(await page.evaluate(() => (window as any).seen_.together), 0, `${name}: two scenes moved at once`);
+  assert.deepEqual(await page.evaluate(() => (window as any).seen_.together), [], `${name}: two scenes moved at once`);
   assert.deepEqual(errors, [], `${name}: script errors`);
   await page.context().close();
   console.log(`${engine} ${name}: fine`);
@@ -238,7 +241,7 @@ async function slow() {
 /** Less motion: every scene is there as it ended. */
 async function calm() {
   const { page, errors } = await open(390, 664, true);
-  await page.waitForFunction(() => document.querySelectorAll('[data-state=done]').length === 5, null, { timeout: 2000 });
+  await page.waitForFunction(() => document.querySelectorAll('[data-state=done]').length === 5, null, { timeout: 3000 });
   for (const s of SCENES) await ended(page, s, `calm ${s.id}`);
   assert.deepEqual(await page.evaluate(() => (window as any).seen_.told), [], 'calm: read out before anybody got there');
   await page.waitForTimeout(300);

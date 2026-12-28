@@ -122,10 +122,11 @@ It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
 
 ## The page
 
-One building, cut open. Each floor has one thing to press and one thing to see, and stays as it ended. The page says "number" where
-this README says key.
+One building, cut open. Each floor plays its story once by itself when it comes into view, one at a time, and stays as it ended. A press, a
+pull or a key stops it where it is, and the lever, the bubble and the plug work by hand too. With less motion asked for, every floor is there as it
+ended. Nothing plays in a hidden tab. The page says "number" where this README says key.
 
-1. **The crash.** The lever opens the trapdoor right after the refund, with no key.
+1. **The crash.** The agent pays the refund, and the trapdoor opens right after it, with no key.
 2. **The usual fix**, a number per request (the key from the tool call id). It holds when the agent crashes.
 3. **Ada asks again**, still with a number per request, and is paid twice.
 4. **The order number** (the key from the order, asking the payment service first). Ada asks again.
