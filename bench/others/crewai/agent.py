@@ -4,8 +4,8 @@ the Agent tab), read 2026-12-27: `llm_call_started` "writes a checkpoint before 
 every earlier tool result has been recorded", and a crashed run continues from the latest file.
 
 CrewAI doesn't find crashed runs by itself, so the jobs table below does: a row before the run starts,
-and on boot every row without an end is restored. A tool call that was running is reported to the model
-as interrupted, with the words "Call the tool again if you still need it."
+and on boot every row without an end is restored. The latest file is always from before the last model
+call, so after a crash inside a tool the model is asked again and never learns that the tool had started.
 
 A CrewAI tool gets its arguments and nothing else, so it can't read its tool call id. The two guards
 that need the id can't be built here; the id made up below only names the call in the bench's log."""

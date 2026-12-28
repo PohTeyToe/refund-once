@@ -30,8 +30,13 @@ jobs:
         framework: [single, langgraph, temporal, crewai, pydantic-ai, openai-agents, ai-sdk]
         point: [K0 KM, K1, KP, K2, K3, KR, OLD, DUP, DOWN8 DOWN30]
         include:
-          - { framework: langgraph, point: instant }
-          - { framework: ai-sdk, point: step id }
+          - { framework: langgraph, point: INSTANT }
+          - { framework: temporal, point: INSTANT }
+          - { framework: pydantic-ai, point: INSTANT }
+          - { framework: openai-agents, point: INSTANT }
+          - { framework: ai-sdk, point: INSTANT }
+          - { framework: ai-sdk, point: STEP_ID }
+          - { framework: openai-agents, point: LIMITS }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,10 +51,8 @@ jobs:
       - run: lscpu | grep -E 'Model name|^CPU\(s\)'; free -h; node --version; docker --version; uptime
       - run: bash scripts/run-frameworks.sh
         env:
-          CONFIGS: ${{ !contains(fromJSON('["instant", "step id"]'), matrix.point) && matrix.framework || '' }}
+          CONFIGS: ${{ matrix.framework }}
           POINTS: ${{ matrix.point }}
-          INSTANT: ${{ matrix.point == 'instant' && '1' || '' }}
-          STEP_ID: ${{ matrix.point == 'step id' && '1' || '' }}
           # A dead worker costs the AI SDK about 45 s of waiting, so its runs overlap more.
           JOBS: ${{ matrix.framework == 'ai-sdk' && '4' || '2' }}
       - if: always()

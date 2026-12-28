@@ -3,9 +3,11 @@ integrations its docs list (https://openai.github.io/openai-agents-python/runnin
 as in https://docs.temporal.io/develop/python/integrations/openai-agents (both read 2026-12-27).
 temporalio-openai-agents 2.0.0 accepts openai-agents below 0.25, so this is 0.24.0, not the newest 0.30.0.
 
-Every model call and tool is a Temporal activity. activity_as_tool() doesn't pass the model's tool call id
-to the activity, so the `key` guards use what Temporal's docs recommend instead, the workflow run id plus
-the activity id (https://docs.temporal.io/activity-definition#idempotency)."""
+Every model call and tool is a Temporal activity. The SDK does give a tool its call id
+(ToolContext.tool_call_id), but activity_as_tool() doesn't pass it on to the activity. A @function_tool in
+the workflow could read it and hand it over. The `key` guards here use what Temporal's docs recommend
+instead, the workflow run id plus the activity id
+(https://docs.temporal.io/activity-definition#idempotency)."""
 
 import asyncio
 import json
@@ -22,13 +24,20 @@ with workflow.unsafe.imports_passed_through():
     from agents import Agent, OpenAIProvider, Runner
     from refund import issue_refund as refund
     from refund import lookup_order as lookup
+    from kill_points import log_event
     from refund import send_reply
     from temporalio.openai_agents import ModelActivityParameters, OpenAIAgentsPlugin
     from temporalio.openai_agents.workflow import activity_as_tool
 
 # How long the server waits before it gives a dead worker's activity to the next one, as in ../temporal.
+# The docs' example uses 10 s for a tool, and by default Temporal retries without an end.
 TIMEOUT = timedelta(seconds=3)
 RETRY = RetryPolicy(initial_interval=timedelta(milliseconds=500))
+# Other limits for the refund tools, for the outage runs: scripts/run-frameworks.sh, point LIMITS.
+TOOL_TIMEOUT = timedelta(seconds=int(os.environ.get("BENCH_TOOL_TIMEOUT_SEC", "3")))
+TOOL_RETRY = RetryPolicy(
+    initial_interval=timedelta(milliseconds=500), maximum_attempts=int(os.environ.get("BENCH_TOOL_ATTEMPTS", "0"))
+)
 QUEUE = "refunds"
 
 
@@ -66,13 +75,14 @@ class RefundAgent:
             name="Refund agent",
             instructions="Look the order up, refund it once in full, reply to the customer, then stop.",
             model="refund-script",  # OPENAI_BASE_URL points at the bench's scripted model
-            tools=[activity_as_tool(t, start_to_close_timeout=TIMEOUT, retry_policy=RETRY) for t in TOOLS],
+            tools=[activity_as_tool(t, start_to_close_timeout=TOOL_TIMEOUT, retry_policy=TOOL_RETRY) for t in TOOLS],
         )
         return (await Runner.run(agent, input=message)).final_output
 
 
 client: Client
 worker: Worker
+failed: set[str] = set()
 
 
 async def boot() -> None:
@@ -104,4 +114,7 @@ async def final(thread: str) -> str | None:
         if e.status == RPCStatusCode.NOT_FOUND:
             return None  # asked before the workflow started
         raise
+    if status == WorkflowExecutionStatus.FAILED and thread not in failed:
+        failed.add(thread)
+        log_event("workflow_failed", thread=thread)
     return await handle.result() if status == WorkflowExecutionStatus.COMPLETED else None

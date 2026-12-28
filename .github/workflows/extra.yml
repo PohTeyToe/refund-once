@@ -1,0 +1,55 @@
+# Temporary: the small extra runs the review asked for.
+name: Extra
+on:
+  push:
+    branches: [more-frameworks]
+    paths: [.github/workflows/extra.yml]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: bench
+jobs:
+  extra:
+    name: ${{ matrix.framework }}, ${{ matrix.point }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { framework: temporal, point: INSTANT }
+          - { framework: pydantic-ai, point: INSTANT }
+          - { framework: openai-agents, point: INSTANT }
+          - { framework: ai-sdk, point: INSTANT }
+          - { framework: openai-agents, point: LIMITS }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: pipx install uv && bash others/setup.sh ${{ matrix.framework }}
+      - run: lscpu | grep -E 'Model name|^CPU'; uptime
+      - run: bash scripts/run-frameworks.sh
+        env:
+          CONFIGS: ${{ matrix.framework }}
+          POINTS: ${{ matrix.point }}
+      - if: always()
+        run: cat runs/*.out; grep -h workflow_failed runs/*/events.jsonl || true; uptime
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: extra-${{ matrix.framework }}-${{ matrix.point }}
+          path: bench/runs
+  flow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install uv && bash others/setup.sh crewai
+      - run: mkdir -p runs && others/crewai/.venv/bin/python others/crewai/flow_check.py 20 | tee runs/crewai-flow.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crewai-flow
+          path: bench/runs/crewai-flow.json
