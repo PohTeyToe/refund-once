@@ -131,7 +131,7 @@ this README says key.
 4. **The order number** (the key from the order, asking the payment service first). Ada asks again.
 5. **Payments is down.** Nothing is paid and the order is left for a person. This one is the refund code alone, without an agent
    (`data/frameworks/cases.json`).
-6. **How often Ada got paid twice.** One coin for each of 100 runs that did, rounded, per guard, over all runs in the first table above. A screen
+6. **Money Ada shouldn't have.** One coin for each of 100 runs that did, rounded, per guard, over all runs in the first table above. A screen
    reader gets a table per framework.
 7. **For programmers**, folded (`#programmers` opens it): the exact counts, also of each scene, the restart from older saved state, the crash with instant answers, and the fix in a few lines. The code
    is the idea only: `refundOrder` in `bench/src/agent/refund.ts` also keeps a ledger row, compares the amounts and waits out an

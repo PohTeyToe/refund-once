@@ -68,7 +68,9 @@ async function play(width: number, height: number, still = false) {
     await page.locator(`#${room} .${what}`).waitFor();
     await page.waitForTimeout(400);
     const at = await middle(page, room, what);
+    const before = await page.locator(`#${room} :is(h1, h2)`).textContent();
     await (touch ? page.touchscreen.tap(...at) : page.mouse.click(...at));
+    await page.waitForFunction(([r, was]) => document.querySelector(`#${r} :is(h1, h2)`)!.textContent !== was, [room, before], { timeout: 400 }).catch(() => assert.fail(`${name} ${room}: the words don't answer the press`));
     assert.equal(await ending(page, room), says, `${name} ${room}`);
     // Finished: nothing left that looks like something to press, but a quiet way to see it again.
     assert.equal(await page.locator(`#${room} button:enabled:visible`).allTextContents().then((t) => t.join()), 'Replay', `${name} ${room}`);
