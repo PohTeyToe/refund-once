@@ -61,27 +61,11 @@ export function limb(a: P, b: P, len: number, side: number) {
   return `M${a[0]} ${a[1]}Q${(a[0] + b[0]) / 2 - (dy / d) * sag} ${(a[1] + b[1]) / 2 + (dx / d) * sag} ${b[0]} ${b[1]}`;
 }
 
-/** Keys hang from the top of their bow and are one unit long. A key from the order has Ada's own head. */
-const BOWS = [
-  'M0 0A.19 .19 0 1 1 0 .38 .19 .19 0 1 1 0 0Z',
-  'M0 0L.21 .38H-.21Z',
-  'M-.17 .02H.17V.36H-.17Z',
-  'M0 0L.06 .13 .2 .14 .1 .24 .13 .38 0 .31-.13 .38-.1 .24-.2 .14-.06 .13Z',
-  'M0 0L.2 .19 0 .38-.2 .19Z',
-];
-export type KeyShape = number | 'ada';
-export function drawKey(parent: Element, shape: KeyShape) {
+/** A numbered tag, one unit wide, hanging from the middle of its top. */
+export function drawTag(parent: Element, text: string, fill: string) {
   const g = el(parent, 'g');
-  const fill = shape === 'ada' ? C.red : C.blue;
-  el(g, 'path', { fill, d: 'M-.05 .3H.05V1H-.05ZM.04 .62H.2V.72H.04ZM.04 .84H.24V.94H.04Z' });
-  if (shape === 'ada') {
-    el(g, 'path', { fill, d: 'M-.17 .46V.24A.17 .17 0 0 1 .17 .24V.46Z' });
-    el(g, 'path', { fill: C.ink, d: 'M-.18 .27A.18 .19 0 0 1 .18 .27Q.1 .15 0 .17-.12 .18-.18 .27ZM0 -.03A.06 .06 0 1 1 0 .09 .06 .06 0 1 1 0 -.03Z' });
-    el(g, 'circle', { fill: C.cream, cx: -0.065, cy: 0.31, r: 0.032 });
-    el(g, 'circle', { fill: C.cream, cx: 0.065, cy: 0.31, r: 0.032 });
-  } else {
-    el(g, 'path', { fill, d: BOWS[shape % BOWS.length] });
-    el(g, 'circle', { fill: C.pink, cx: 0, cy: shape === 1 ? 0.24 : 0.19, r: 0.065 });
-  }
+  el(g, 'path', { fill, d: 'M-.44 0H.44Q.5 0 .5 .06V.4Q.5 .46 .44 .46H-.44Q-.5 .46-.5 .4V.06Q-.5 0-.44 0Z' });
+  el(g, 'circle', { fill: C.pink, cy: 0.075, r: 0.035 });
+  set(word(g, text, C.cream), text.length > 5 ? { y: 0.325, 'font-size': 0.168 } : { y: 0.345, 'font-size': 0.215 });
   return g;
 }

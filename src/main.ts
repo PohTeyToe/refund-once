@@ -1,15 +1,25 @@
 import data from 'virtual:page-data';
-import { heapRoom } from './heaps.ts';
-import { keyRoom, openingRoom } from './story.ts';
+import { heaps } from './heaps.ts';
+import { crashFloor, downFloor, orderFloor, requestFloor } from './story.ts';
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 
-openingRoom($('#drop'));
-keyRoom($('#usual'), 'key');
-keyRoom($('#holds'), 'order');
-heapRoom($('#all'));
-$('#many').textContent = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][data.heaps.length] ?? String(data.heaps.length);
-$('#makers').textContent = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(data.heaps.map((h) => h.framework));
+crashFloor($('#crash'));
+requestFloor($('#request'));
+orderFloor($('#order'));
+downFloor($('#down'));
+heaps($('#all'));
+$('#makers').textContent = new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(data.heaps.map((h) => h.framework));
+
+// What the Tab key reaches brings its whole floor into view, not just itself.
+for (const floor of document.querySelectorAll<HTMLElement>('.room'))
+  floor.addEventListener('focusin', (e) => {
+    if (!(e.target as HTMLElement).matches(':focus-visible')) return;
+    requestAnimationFrame(() => {
+      const [{ top }, ground] = [floor.getBoundingClientRect(), floor.querySelector('.ground')!.getBoundingClientRect()];
+      if (top < 0 || ground.top > innerHeight - 160) floor.scrollIntoView({ block: 'start' });
+    });
+  });
 
 const copy = $('#copy');
 copy.addEventListener('click', async () => {

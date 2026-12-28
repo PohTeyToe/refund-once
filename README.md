@@ -112,21 +112,24 @@ It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
 
 ## The page
 
-One building, cut open. On each floor the visitor pulls something and watches what it does to Ada's refund.
+One building, cut open. Each floor has one thing to do and one thing to see. The page says "number" where this README says key.
 
-1. **Drop the agent.** Where the agent is when the trapdoor opens decides which crash this is, and what that crash did in
-   `data/frameworks/results.json` decides the ending. The movement is drawn, not timed.
-2. **The usual fix**, a key from the tool call, against a crash, a restart from older saved state, a second message and 25 hours.
-3. **The key from the order**, with the payment service asked first, against the same four, and against a payment service that
-   stays down. Nothing is paid then, and the order is left for a person. The 25 hours and the outage are the refund code alone, without an agent
-   (`data/frameworks/cases.json`); the hours pass by moving the mock service's clock.
-4. **Every run that paid twice, as a coin**, per guard, out of all runs that were crashed or asked twice. The guard with a ledger isn't
-   on the page: it ended like the plain key in all of these. A screen reader gets a table per framework.
-5. **The fix in a few lines.** The idea only: `refundOrder` in `bench/src/agent/refund.ts` also keeps a ledger row, compares the
+1. **The crash.** The lever opens the trapdoor right after the refund, with no key.
+2. **The usual fix**, a number per request (the key from the tool call id). It holds when the agent crashes. Then Ada asks again.
+3. **The order number** (the key from the order, asking the payment service first). Ada asks again.
+4. **Payments is down.** Nothing is paid and the order is left for a person. This one is the refund code alone, without an agent
+   (`data/frameworks/cases.json`).
+5. **Every run that paid twice, as a coin**, per guard, out of all runs that were crashed or asked twice. A screen reader gets a table per
+   framework.
+6. **The fix in a few lines.** The idea only: `refundOrder` in `bench/src/agent/refund.ts` also keeps a ledger row, compares the
    amounts and waits out an outage before it leaves the order for a person.
 
-The counts come from `data/frameworks/` when the page is built (`src/page-data.ts`), and `tests/page.test.ts` holds them, and the
-sentences about them, to the data. A framework listed in `CONFIGS` in `src/guards.ts` joins the page once its runs are in `data/frameworks/`.
+Not on the page, but in the tables above: the restart from older saved state, the key that expires after 24 hours, and the guard with a ledger,
+which ended like the plain key wherever agents ran.
+
+The endings and counts come from `data/frameworks/` when the page is built (`src/page-data.ts`), and `tests/page.test.ts` holds them, and the
+sentences about them, to the data. The movement is drawn, not timed. A framework listed in `CONFIGS` in `src/guards.ts` joins the page once its
+runs are in `data/frameworks/`.
 
 The live agent above isn't used by the page. It also refuses a second refund of an order it already paid, for as long as its function
 instance keeps its in-memory store (`bench/src/agent/tools.ts`). The bench's store runs over HTTP and never takes that path. In that agent the
@@ -197,7 +200,7 @@ Both sets were repeated from the published code on GitHub's machines on 2026-12-
 
 | Path | What |
 | --- | --- |
-| `src/`, `index.html`, `public/` | The page: plain TypeScript and SVG, built with Vite. `room.ts` draws a floor, `pull.ts` is the lever and the cords, `story.ts` says what a pull means |
+| `src/`, `index.html`, `public/` | The page: plain TypeScript and SVG, built with Vite. `room.ts` draws a floor, `pull.ts` is what a hand can pull, `story.ts` tells what happens |
 | `data/` | Results, raw run logs, versions, findings for 1.89.0. See `data/SOURCES.md` |
 | `data/1.91.0/` | The same files for the rerun |
 | `data/frameworks/` | The runs on the seven frameworks with four guards, and `cases.json` |
@@ -209,7 +212,7 @@ Both sets were repeated from the published code on GitHub's machines on 2026-12-
 | `bench/src/vercel/` | The same agent with `VercelDeployer` (scripted model, no key, no database) |
 | `bench/payments/` | The mock store and payment service |
 | `bench/harness/` | The harness (`run.ts`), the cases for the refund code alone (`cases.ts`), run attribution (`attribution.ts`), the analysis (`analyze.ts`; `publish.ts` stops it replacing a bigger set), the replay picker (`replays.ts`, Node builtins only: `node bench/harness/replays.ts data`), a local server for the Vercel build |
-| `bench/test/`, `tests/` | Tests: run attribution, the mock store and its key rules (`cd bench && npm test`); this README's tables and the page's numbers against `data/` (`npm test`), and every pull on the page in a real browser (`npm run check:page`) |
+| `bench/test/`, `tests/` | Tests: run attribution, the mock store and its key rules (`cd bench && npm test`); this README's tables and the page's numbers against `data/` (`npm test`), and every story on the page in a real browser (`npm run check:page`) |
 | `bench/releases/1.91.0/` | The package versions of the rerun |
 | `bench/docker-compose.yml`, `bench/scripts/` | Postgres and Redis per stack; `run-all.sh` runs all 20 stacks, `rerun-api-crash.sh` the review-round rerun, `run-frameworks.sh` the seven frameworks |
 

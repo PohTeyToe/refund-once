@@ -16,7 +16,7 @@ test('every framework in data/ is on the page', () => {
   assert.deepEqual(page.heaps.map((h) => h.framework), measured.map((f) => f.label));
 });
 
-test('the replayed runs and the heaps are the measured ones', () => {
+test('the runs behind the endings and the heaps are the measured ones', () => {
   const sum = (cs: any[], k: string) => cs.reduce((n, c) => n + c[k], 0);
   for (const [arm, points] of Object.entries(PLAYED))
     for (const point of points) {
@@ -32,22 +32,14 @@ test('the replayed runs and the heaps are the measured ones', () => {
   }
 });
 
-test('all frameworks did the same, as the page says', () => {
-  for (const { id } of SHOWN) assert.equal(new Set(page.heaps.map((h) => h.arms[id]).filter((t) => t !== null).map((t) => t.twice / t.runs)).size, 1, id);
-});
-
 // The sentences in src/story.ts explain one ending each. If the data ever disagrees, they have to change.
 test('the endings are the ones the sentences explain', () => {
   const most = (key: string, refunds: number) => assert.ok(page.runs[key].filter((r) => r === refunds).length > page.runs[key].length / 2, `${key} mostly isn't ${refunds}`);
-  for (const p of ['KP', 'K2']) most(`unguarded|${p}`, 2);
-  most('unguarded|K1', 1);
+  most('unguarded|K2', 2);
   most('key|K2', 1);
-  for (const p of ['OLD', 'DUP']) most(`key|${p}`, 2);
-  for (const p of PLAYED.order) assert.ok(page.runs[`order|${p}`].every((r) => r === 1), p);
-  const { key, order } = page.cases['expired-key'];
-  assert.deepEqual([key.twice, order.once], [key.orders, order.orders]);
-  const down = page.cases['service-stays-down'].order;
-  assert.deepEqual([down.never, down.forAPerson], [down.orders, down.orders]);
+  most('key|DUP', 2);
+  assert.ok(page.runs['order|DUP'].every((r) => r === 1));
+  assert.deepEqual([page.down.never, page.down.forAPerson], [page.down.orders, page.down.orders]);
 });
 
 test('the page keeps to its words, and says what is made up, by whom and who came first', () => {

@@ -42,7 +42,7 @@ header a { display: block; padding: 11px 0; text-decoration: none; }
 .ground.left { left: 0; width: calc(var(--shaft) - var(--shaft-w) / 2); }
 .ground.right { right: 0; left: calc(var(--shaft) + var(--shaft-w) / 2); }
 
-.wall { position: absolute; left: 54vw; top: max(14svh, 70px); font: 400 min(3.05vw, 58px)/1.1 Dela, Impact, sans-serif; letter-spacing: -0.03em; white-space: nowrap; }
+.wall { position: absolute; left: 54vw; top: max(13svh, 62px); font: 400 min(3.05vw, 58px)/1.1 Dela, Impact, sans-serif; letter-spacing: -0.03em; white-space: nowrap; }
 .wall b { font-size: 1px; }
 .wall .box { display: inline-block; width: 0.84em; height: 0.84em; margin-left: 0.42em; vertical-align: -0.1em; }
 .first .wall { left: var(--pad); top: max(9.5svh, 52px); font-size: min(8.1vw, max(14svh, 62px)); }
@@ -52,19 +52,18 @@ h1, h2 { font: 400 var(--h2)/1.03 Dela, Impact, sans-serif; letter-spacing: -0.0
 h1 { font-size: var(--h1); }
 .line { margin-top: 0.75em; font-size: var(--line); line-height: 1.3; max-width: 26em; text-wrap: pretty; }
 
-.lever, .cord { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-/* The knob. Only this can be dragged; a thumb anywhere else scrolls the page. room.ts draws it. */
-.lever i, .cord i { display: block; width: var(--knob); height: var(--knob); border-radius: 50%; touch-action: none; }
-.lever { position: absolute; z-index: 3; display: flex; align-items: flex-start; border-radius: 48px; }
+/* What can be touched. Of the lever and the plug only the knob can be dragged; a thumb anywhere else scrolls
+   the page. room.ts puts them in place. */
+.lever, .plug, .bubble { position: absolute; z-index: 3; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.lever i, .plug i { display: block; border-radius: 50%; touch-action: none; }
+.lever { display: flex; align-items: flex-start; border-radius: 48px; }
+.lever i { width: var(--knob); height: var(--knob); }
 .lever span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-
-.cords { position: absolute; z-index: 3; top: 0; left: var(--pad); width: 43vw; display: flex; justify-content: space-between; pointer-events: none; }
-/* Focus brings the whole scene along, not just the cord. */
-.cord { --knob: clamp(44px, 7svh, 62px); pointer-events: auto; width: 104px; padding-top: max(11svh, 62px); display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; font-size: clamp(14px, 1.4vw, 20px); line-height: 1.15; text-align: center; border-radius: 0 0 20px 20px; scroll-margin-bottom: 76svh; }
-.cord span { will-change: transform; }
-.night .cord { color: var(--cream); }
-.cord:focus-visible, .lever:focus-visible { outline-offset: -2px; }
-.night :focus-visible { outline-color: var(--cream); }
+.lever:focus-visible { outline-offset: -2px; }
+.plug { display: flex; align-items: center; transform: translate(-26px, -26px); font-weight: 700; font-size: 20px; border-radius: 26px; padding-right: 12px; }
+.plug i { width: 52px; height: 52px; margin-right: clamp(6px, 1.3vw, 26px); }
+.bubble { background: var(--red); color: var(--cream); font: 400 18px/1 Dela, sans-serif; padding: 13px 16px 15px; transform: translate(-50%, -100%); transform-origin: 50% 100%; white-space: nowrap; }
+.bubble::after { content: ''; position: absolute; left: 50%; top: 99%; width: 16px; height: 14px; margin-left: -8px; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
 /* ---- the heaps */
 .heaps { --floor: max(63svh, 390px); min-height: 100svh; padding-top: var(--floor); display: flow-root; }
@@ -73,7 +72,6 @@ h1 { font-size: var(--h1); }
 .guards { position: relative; z-index: 2; list-style: none; padding: 26px var(--pad) 0; display: grid; grid-template-columns: repeat(3, 1fr); color: var(--cream); font-weight: 700; font-size: 22px; line-height: 1.25; text-align: center; }
 .guards li { display: flex; flex-direction: column; justify-content: space-between; }
 .guards span { display: block; font-weight: 500; }
-.heaps .cords { left: auto; right: calc((100vw - 2 * var(--pad)) / 6 + var(--pad) - 52px); width: auto; }
 .heaps .say { width: auto; padding: 30px var(--pad) 40px; }
 .heaps .line { max-width: 38em; }
 
@@ -98,21 +96,18 @@ small { grid-column: 1 / -1; font-size: 17px; line-height: 1.45; max-width: 62em
 
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   :root { --floor: max(50svh, 340px); --shaft: 77vw; --h: min(max(23svh, 152px), 47vw); --pad: 20px; --h1: min(12.6vw, 88px); --h2: min(9vw, 52px); --line: min(4.5vw, 24px); --says: calc(3.09 * var(--h1) + 5.3 * var(--line) + 50px); }
-  .room { --floor: max(59svh, 396px); }
+  .room { --floor: max(54svh, 350px); }
   .room.first { --floor: max(50svh, 336px); }
   header { top: 3px; font-size: 17px; }
-  .wall { left: var(--pad); top: calc(max(16svh, 106px) + 14px); font-size: min(7vw, 46px); }
+  .wall { left: var(--pad); top: max(4.6svh, 28px); font-size: min(7vw, 46px); }
   .first .wall { top: max(7svh, 44px); right: var(--pad); font-size: min(13.8vw, 8.2svh); line-height: 1.06; }
   .first .wall span { display: block; }
   .first .wall span + span { text-align: right; } /* Ada's hands need the left of this line */
   .say { padding-top: calc(var(--floor) + 26px); padding-right: 10px; padding-bottom: 24px; }
   .line { line-height: 1.32; margin-top: 0.6em; }
-  .cords { left: 0; width: 100%; padding: 0 6px; justify-content: space-around; }
-  /* Two short lines each, so that five of them keep apart. */
-  .cord { --knob: clamp(44px, 5.8svh, 54px); width: 62px; padding-top: max(6svh, 40px); font-size: clamp(14px, 3.9vw, 16px); }
-  .cord span { width: min-content; min-height: 2.3em; }
+  .bubble { font-size: 16px; }
+  .plug { font-size: 17px; }
   .guards { font-size: 16px; padding: 20px 10px 0; }
-  .heaps .cords { right: calc((100vw - 20px) / 6 + 10px - 31px); }
   .heaps { --floor: max(58svh, 340px); }
   .heaps .say { padding: 28px var(--pad) 34px; }
   footer { padding-top: 40px; display: block; }

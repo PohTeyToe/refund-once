@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Refund Once: drop the AI agent, watch it pay twice</title>
-    <meta name="description" content="Crash an AI agent just after it refunds a customer, and it comes back and pays again. Try the usual fix, break it, and see the one that held." />
+    <meta name="description" content="Crash an AI agent just after it refunds a customer, and it comes back and pays again. Break the usual fix, then see the one that held." />
     <link rel="canonical" href="https://refund-once.vercel.app/" />
     <meta name="theme-color" content="#ffb4cd" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -28,10 +28,10 @@
   <body>
     <header><a href="https://github.com/PohTeyToe/refund-once">Refund Once</a></header>
     <main>
-      <section class="room first" id="drop">
+      <section class="room first" id="crash">
         <div class="say" aria-live="polite">
           <h1>Drop the AI agent.</h1>
-          <p class="line"></p>
+          <p class="line">It has refunded Ada, but hasn’t ticked the box yet.</p>
         </div>
         <p class="wall"><b class="unseen">On the wall: </b><span>Refund Ada</span> <span>$32<i class="box" role="img" aria-label="not ticked"></i></span></p>
         <button class="lever" type="button"><i></i><span>Pull the lever</span></button>
@@ -40,36 +40,38 @@
         <svg aria-hidden="true" focusable="false"></svg>
       </section>
 
-      <section class="room" id="usual">
+      <section class="room" id="request">
         <div class="say" aria-live="polite">
-          <h2>The usual fix is a key.</h2>
-          <p class="line">Every tool call gets its own, and Payments won’t pay the same key twice. Pull a cord to break it.</p>
+          <h2>The usual fix is a number.</h2>
+          <p class="line">Every request gets one, and Payments pays each number once.</p>
         </div>
         <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
-        <div class="cords">
-          <button class="cord" type="button" data-cause="crash"><i></i><span>Crash</span></button>
-          <button class="cord" type="button" data-cause="save"><i></i><span>Old save</span></button>
-          <button class="cord" type="button" data-cause="again"><i></i><span>Ask again</span></button>
-          <button class="cord" type="button" data-cause="later"><i></i><span>25 hours</span></button>
-        </div>
+        <button class="lever" type="button"><i></i><span>Pull the lever</span></button>
+        <button class="bubble" type="button">Ask again</button>
         <div class="ground left"></div>
         <div class="ground right"></div>
         <svg aria-hidden="true" focusable="false"></svg>
       </section>
 
-      <section class="room" id="holds">
+      <section class="room" id="order">
         <div class="say" aria-live="polite">
-          <h2>Cut the key from the order.</h2>
-          <p class="line">And have the agent ask Payments before it pays.</p>
+          <h2>Use the order number.</h2>
+          <p class="line">Ada can ask as often as she likes.</p>
         </div>
         <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
-        <div class="cords">
-          <button class="cord" type="button" data-cause="crash"><i></i><span>Crash</span></button>
-          <button class="cord" type="button" data-cause="save"><i></i><span>Old save</span></button>
-          <button class="cord" type="button" data-cause="again"><i></i><span>Ask again</span></button>
-          <button class="cord" type="button" data-cause="later"><i></i><span>25 hours</span></button>
-          <button class="cord" type="button" data-cause="down"><i></i><span>Unplug</span></button>
+        <button class="bubble" type="button">Ask again</button>
+        <div class="ground left"></div>
+        <div class="ground right"></div>
+        <svg aria-hidden="true" focusable="false"></svg>
+      </section>
+
+      <section class="room" id="down">
+        <div class="say" aria-live="polite">
+          <h2>What if Payments is down?</h2>
+          <p class="line"></p>
         </div>
+        <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
+        <button class="plug" type="button" aria-label="Unplug Payments"><i></i><span aria-hidden="true">Unplug</span></button>
         <div class="ground left"></div>
         <div class="ground right"></div>
         <svg aria-hidden="true" focusable="false"></svg>
@@ -79,15 +81,14 @@
         <svg aria-hidden="true" focusable="false"></svg>
         <div class="ground"></div>
         <ul class="guards" aria-hidden="true">
-          <li>No key<span></span></li>
-          <li>Key per tool call<span></span></li>
-          <li>Key per order<span></span></li>
+          <li>No number<span></span></li>
+          <li>A number per request<span></span></li>
+          <li>The order number<span></span></li>
         </ul>
         <div class="say">
           <h2>Money Ada shouldn’t have.</h2>
-          <p class="line">Each coin is an agent run that paid twice, after a crash or a second message. All <span id="many">the</span> frameworks did the same.</p>
+          <p class="line">One coin for every agent run that paid twice after a crash or a second message.</p>
         </div>
-        <div class="cords"><button class="cord" type="button"><i></i><span>Pay again</span></button></div>
         <div class="unseen"><table><caption>Agent runs that paid twice after a crash or a second message, by framework and guard</caption></table></div>
       </section>
 
@@ -95,6 +96,7 @@
         <h2 class="unseen">The fix in code</h2>
         <pre tabindex="0"><code>// The idea. The real one retries.
 async function refundOnce(order) {
+  // the number: an idempotency key
   const key = `refund:${order.id}`
   try {
     return await findRefund(order)
@@ -105,7 +107,7 @@ async function refundOnce(order) {
 }</code></pre>
         <button id="copy" type="button">Copy</button>
         <p><a href="https://github.com/PohTeyToe/refund-once/blob/main/bench/src/agent/refund.ts">The real guard</a> <a href="https://github.com/PohTeyToe/refund-once#readme">Data and limits</a></p>
-        <small>Ada, the shop, the money and the model’s answers are made up; the crashes are real. By Abdallah Safi, not affiliated with <span id="makers">any framework</span>. Crash and resume was measured before in <a href="https://arxiv.org/abs/2608.03836">Resume Means Resume</a>.</small>
+        <small>Ada, the shop, the money and the model’s answers are made up; the crashes are real. By Abdallah Safi, tested on and not affiliated with <span id="makers">seven frameworks</span>. Crash and resume was measured before in <a href="https://arxiv.org/abs/2608.03836">Resume Means Resume</a>.</small>
       </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
