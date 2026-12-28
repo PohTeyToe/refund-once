@@ -1,5 +1,5 @@
-// Turns the raw bench logs (runs/<stack>/*.jsonl) into the files the page reads.
-// Every number on the page comes from here or from the raw logs it copies.
+// Turns the raw bench logs (runs/<stack>/*.jsonl) into the results in data/.
+// The page, the README and the write-ups take their numbers from there.
 //   tsx harness/analyze.ts [runs folder] [output folder]
 // The output goes to runs/analysis unless another folder is named. A folder that already holds
 // a bigger set, or another release's, is left alone (harness/publish.ts).
@@ -29,7 +29,7 @@ type Run = Record<string, any>;
 type Logged = Run & Rec;
 const all: Run[] = [];
 // Strict attribution (harness/attribution.ts) over every stack's raw logs. Any run whose
-// counts change under it stops the script: the page's numbers would be wrong.
+// counts change under it stops the script: the published numbers would be wrong.
 const check = { runs: 0, payments: 0, replies: 0, orphans: 0, mislabelled: 0, countChanges: [] as string[] };
 const eventsByStack = new Map<string, Run[]>();
 const paysByStack = new Map<string, Run[]>();
@@ -113,10 +113,10 @@ const median = (xs: number[]) => {
 const round1 = (x: number | null) => (x == null ? null : Number(x.toFixed(1)));
 
 // Capture stacks (dir name contains "-capture") re-run a few guarded K2 runs to save the
-// ledger rows for the timeline. They are kept out of the scoreboard counts.
+// ledger rows for the timeline. They are kept out of the counts.
 const isCapture = (s: string) => s.includes('-capture');
 // Variant stacks (dir name contains "-variant-") change one setting and are reported
-// on their own, never mixed into the scoreboard.
+// on their own, never mixed into the counts.
 const isVariant = (s: string) => s.includes('-variant-');
 const isExtra = (s: string) => isCapture(s) || isVariant(s);
 const key = (r: Run) => `${r.config}|${r.arm}|${r.point}`;
@@ -257,7 +257,7 @@ for (const s of stacks) {
   writeFileSync(join(outDir, 'runs', `${s}.json`), JSON.stringify(runs, null, 2) + '\n');
 }
 
-// The first screen and the K2 timelines are about the split setup. A set without it stops here.
+// headline.json and the K2 timelines are about the split setup. A set without it stops here.
 const hasSplit = cellOut.some((c) => c.config === 'split');
 
 // Headline. First the result the docs don't predict: in the split setup an API crash

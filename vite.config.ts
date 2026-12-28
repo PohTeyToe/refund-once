@@ -10,7 +10,7 @@ export default defineConfig({
       name: 'page-data',
       resolveId: (id) => (id === 'virtual:page-data' ? `\0${id}` : null),
       load: (id) =>
-        id === '\0virtual:page-data' ? `export default ${JSON.stringify(pageData(json('frameworks/results.json'), json('frameworks/cases.json'), json('replayed-runs.json')))}` : null,
+        id === '\0virtual:page-data' ? `export default ${JSON.stringify(pageData(json('frameworks/results.json'), json('frameworks/cases.json')))}` : null,
     },
   ],
 });

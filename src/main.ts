@@ -1,21 +1,15 @@
 import data from 'virtual:page-data';
-import { heapRoom, heapTable } from './heaps.ts';
+import { heapRoom } from './heaps.ts';
 import { keyRoom, openingRoom } from './story.ts';
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
-
-for (const { framework } of data.heaps) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = framework;
-  $('.names').append(b);
-}
-heapTable($('#all table'));
 
 openingRoom($('#drop'));
 keyRoom($('#usual'), 'key');
 keyRoom($('#holds'), 'order');
 heapRoom($('#all'));
+$('#many').textContent = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][data.heaps.length] ?? String(data.heaps.length);
+$('#makers').textContent = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(data.heaps.map((h) => h.framework));
 
 const copy = $('#copy');
 copy.addEventListener('click', async () => {

@@ -29,9 +29,11 @@ async function open(width: number, height: number, still = false) {
   await page.evaluate(() => document.fonts.ready);
   return { page, errors, touch };
 }
-const coins = (page: Page, room: string) => page.locator(`#${room} svg text`, { hasText: '$32' }).count();
+const coins = (page: Page, room: string) => page.locator(`#${room} svg text`, { hasText: /^\$32$/ }).count();
 const ending = async (page: Page, room: string, cause = '') => {
-  await page.waitForFunction(([r, c]) => document.getElementById(r)!.dataset.end?.startsWith(c), [room, cause], { timeout: 15_000 });
+  await page.waitForFunction(([r, c]) => document.getElementById(r)!.dataset.end?.startsWith(c), [room, cause], { timeout: 12_000 }).catch(async () => {
+    throw new Error(`${JSON.stringify(page.viewportSize())} ${room} ${cause}: no ending, it says "${await page.locator(`#${room} .say`).innerText()}"`);
+  });
   return page.locator(`#${room} h1, #${room} h2`).textContent();
 };
 async function done(page: Page, errors: string[], name: string) {
@@ -47,29 +49,34 @@ async function play(width: number, height: number, still = false) {
   const name = `${width}x${height}${still ? ' calm' : ''}`;
   const shot = async (what: string) => void (out && (await page.screenshot({ path: `${out}/${width}-${what}${still ? '-calm' : ''}.png` })));
   const pull = async (sel: string) => {
-    const b = (await page.locator(sel).boundingBox())!;
-    const at: [number, number] = [b.x + b.width / 2, sel.includes('lever') ? b.y + 36 : b.y + b.height - 42];
+    const b = (await page.locator(`${sel} i`).boundingBox())!;
+    const at: [number, number] = [b.x + b.width / 2, b.y + b.height / 2];
     await (touch ? page.touchscreen.tap(...at) : page.mouse.click(...at));
   };
   await page.waitForTimeout(2600);
   await shot('1-first');
+  const floors = () => page.evaluate(() => [...document.querySelectorAll('section')].map((e) => Math.round(e.getBoundingClientRect().height)).join());
+  const heights = await floors();
   await pull('#drop .lever');
   assert.equal(await ending(page, 'drop'), 'Ada got paid twice.', name);
   assert.equal(await coins(page, 'drop'), 2, name);
   await shot('1-twice');
   for (const [room, wants] of [
-    ['usual', { crash: 'Paid once.', rewind: 'Paid twice.', again: 'Paid twice.', later: 'Paid twice.' }],
-    ['holds', { crash: 'Paid once.', rewind: 'Paid once.', again: 'Paid once.', later: 'Paid once.', down: 'Not paid.' }],
+    ['usual', { crash: 'Paid once.', save: 'Paid twice.', again: 'Paid twice.', later: 'Paid twice.' }],
+    ['holds', { crash: 'Paid once.', save: 'Paid once.', again: 'Paid once.', later: 'Paid once.', down: 'Not paid.' }],
   ] as const) {
     await page.locator(`#${room}`).evaluate((e) => e.scrollIntoView({ block: 'start' }));
     for (const [cause, want] of Object.entries(wants)) {
       await pull(`#${room} [data-cause=${cause}]`);
       assert.equal(await ending(page, room, cause), want, `${name} ${room} ${cause}`);
       assert.equal(await coins(page, room), { 'Not paid.': 0, 'Paid once.': 1, 'Paid twice.': 2 }[want], `${name} ${room} ${cause}: coins`);
+      assert.equal(await floors(), heights, `${name} ${room} ${cause}: a floor changed its height`);
       await shot(`${room}-${cause}`);
     }
   }
-  await page.locator('#all .names button').last().click();
+  await page.locator('#all .cord').click();
+  await page.waitForTimeout(700);
+  await shot('heaps-falling');
   await page.waitForTimeout(4200);
   const before = await page.evaluate(() => (window as any).frames_);
   await page.waitForTimeout(700);
@@ -93,8 +100,17 @@ async function impatient() {
   await cords.nth(4).press('Enter');
   assert.equal(await ending(page, 'holds', 'down'), 'Not paid.');
   await cords.nth(1).press('Enter');
-  assert.equal(await ending(page, 'holds', 'rewind'), 'Paid once.');
+  assert.equal(await ending(page, 'holds', 'save'), 'Paid once.');
   assert.equal(await coins(page, 'holds'), 1);
+  // A cord reached by Tab brings its whole floor along.
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('#usual .cord').first().focus();
+  for (const room of ['usual', 'holds']) {
+    const box = () => page.locator(`#${room}`).evaluate((e) => [e.getBoundingClientRect().top, e.querySelector('.ground')!.getBoundingClientRect().top, innerHeight]);
+    const [top, floor, height] = await box();
+    assert.ok(top > -2 && floor < height, `${room}: the scene is out of view (${top}, ${floor})`);
+    for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
+  }
   await done(page, errors, 'keyboard, very fast');
 }
 
@@ -102,20 +118,52 @@ async function impatient() {
 async function drag() {
   const { page, errors } = await open(1440, 900);
   await page.waitForTimeout(2600);
-  const b = (await page.locator('#drop .lever').boundingBox())!;
-  const [x, y] = [b.x + b.width / 2, b.y + 36];
+  const b = (await page.locator('#drop .lever i').boundingBox())!;
+  const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 25, y + 4, { steps: 5 });
   await page.mouse.up();
   await page.waitForTimeout(300);
-  assert.equal(await page.locator('h1').textContent(), 'Drop the agent.');
+  assert.equal(await page.locator('h1').textContent(), 'Drop the AI agent.');
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 70, y + 20, { steps: 6 });
   await page.mouse.up();
   assert.equal(await ending(page, 'drop'), 'Ada got paid twice.');
+  // Let go outside the window: the next key press still counts.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 12, y - 30, { steps: 4 });
+  await page.mouse.move(x, -40, { steps: 4 });
+  await page.mouse.up();
+  await page.evaluate(() => delete document.getElementById('drop')!.dataset.end);
+  await page.locator('#drop .lever').press('Enter');
+  assert.equal(await ending(page, 'drop'), 'Ada got paid twice.');
   await done(page, errors, 'dragged');
+}
+
+/** A thumb on the knob pulls. Anywhere else on the cords or the lever it scrolls the page. */
+async function thumb() {
+  if (engine !== 'chromium') return;
+  const { page, errors } = await open(390, 844);
+  const cdp = await page.context().newCDPSession(page);
+  const swipe = async (x: number, y: number, by: number) => {
+    const at = (y: number) => [{ x, y }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(y) });
+    for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(y + (by * i) / 10) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(250);
+  };
+  for (const [sel, floor] of [['#usual .cord:nth-child(2)', 'usual'], ['#drop .lever', 'drop']]) {
+    const start = await page.evaluate((id) => (document.getElementById(id)!.scrollIntoView(), scrollY), floor);
+    const [box, knob] = [(await page.locator(sel).boundingBox())!, (await page.locator(`${sel} i`).boundingBox())!];
+    await swipe(knob.x + knob.width / 2, knob.y + knob.height / 2, -90);
+    assert.equal(await page.evaluate(() => scrollY), start, `${sel}: the knob scrolls`);
+    await swipe(box.x + box.width / 2, box.y + box.height - 8, -90);
+    assert.ok((await page.evaluate(() => scrollY)) > start + 40, `${sel}: the rest doesn't scroll`);
+  }
+  await done(page, errors, 'thumb');
 }
 
 async function sizes() {
@@ -126,7 +174,11 @@ async function sizes() {
   }
 }
 
-await Promise.all([play(390, 844), play(1440, 900), play(390, 664, true), impatient(), drag(), sizes()]);
+// Three at a time: more would only measure how busy the machine is.
+const work = [() => play(390, 844), () => play(1440, 900), sizes, () => play(1280, 720), () => play(390, 664, true), impatient, drag, thumb];
+await Promise.all([0, 1, 2].map(async () => {
+  for (let next; (next = work.shift()); ) await next();
+}));
 await browser.close();
 await server.close();
 process.exit(0);

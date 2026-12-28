@@ -1,14 +1,9 @@
-BRIEF.md
-_review_screenshots
-.playwright-cli
 bench
 findings
 node_modules
 dist
 data/raw
 data/runs
-PRODUCT.md
-ISSUE_DRAFT.md
 data/1.91.0/raw
 data/1.91.0/runs
 data/frameworks/raw.tar.gz

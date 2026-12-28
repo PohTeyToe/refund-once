@@ -1,22 +1,22 @@
 // What a pull means. Where the agent is, or which cord it was, decides which failure from data/ this is;
-// the logged run for that failure decides whether Ada is paid again.
+// what was measured for that failure decides whether Ada is paid again.
 import data from 'virtual:page-data';
-import type { Run } from './page-data.ts';
-import { createRoom, type Room, Stopped } from './room.ts';
+import { createRoom, Stopped } from './room.ts';
 
 const $ = (sel: string, root: ParentNode = document) => root.querySelector<HTMLElement>(sel)!;
-const played: Record<string, number> = {};
-/** The next logged run that ended the way most did, its number, and how many most were. */
-function nextRun(key: string) {
-  const all = data.runs[key];
-  const often = (refunds: number) => all.filter((r) => r.refunds === refunds);
-  const usual = often(1).length > often(2).length ? often(1) : often(2);
-  const run = usual[(played[key] ??= 0) % usual.length];
-  played[key]++;
-  return { run, number: all.indexOf(run) + 1, of: all.length, same: usual.length };
-}
 
-const share = (n: number, of: number) => `${n}\u00a0of\u00a0${of}`;
+type Ending = { refunds: number; same: number; of: number };
+const played: Record<string, number> = {};
+/** The next agent run that ended the way most did, and how many that is. */
+function nextRun(key: string): Ending {
+  const all = data.runs[key];
+  const often = (refunds: number) => all.filter((r) => r === refunds);
+  const usual = often(1).length > often(2).length ? often(1) : often(2);
+  const refunds = usual[(played[key] ??= 0) % usual.length];
+  played[key]++;
+  return { refunds, same: usual.length, of: all.length };
+}
+const share = (e: Ending) => `${e.same}\u00a0of\u00a0${e.of}`;
 
 function teller(root: HTMLElement) {
   const [head, line] = [$('h1,h2', root), $('.line', root)];
@@ -44,33 +44,31 @@ export function openingRoom(root: HTMLElement) {
     await document.fonts.ready;
     await room.reach();
     point = 'KP';
-    const paying = room.pay();
-    await paying;
+    await room.pay();
     point = 'K2';
-    say('Drop the agent.', 'It has refunded Ada, but hasn’t ticked the box yet.');
+    say('Drop the AI agent.', 'It has refunded Ada, but hasn’t ticked the box yet.');
     await room.back();
     await room.lift();
     room.beckon();
   }
 
   async function drop() {
-    const at = point;
-    const { run, number, of, same } = nextRun(`unguarded|${at}`);
-    if (at === 'K2') await room.ready();
+    const end = nextRun(`unguarded|${point}`);
+    if (point === 'K2') await room.ready();
     point = 'K2'; // every later pull lands in the gap between the money and the tick
     say('Crash.', '');
-    await room.drop();
-    say('It comes back.', `${(run.goneMs! / 1000).toFixed(1)} seconds later, knowing only what’s on the wall.`);
+    await room.drop(() => say('It comes back.', 'All it knows is what’s on the wall.'));
     await room.enter();
     await room.read();
-    if (run.refunds > room.paid()) {
+    if (end.refunds > room.paid()) {
       await room.reach();
       await room.pay();
     }
-    const twice = run.refunds > 1;
-    if (twice) say('Ada got paid twice.', `The same happened in ${share(same, of)} real crashes. This was number ${number}, on ${run.framework}.`);
-    else say('Paid once.', `You were too quick: the money hadn’t moved. Try again now.`);
+    const twice = end.refunds > 1;
+    if (twice) say('Ada got paid twice.', `${share(end)} real crashes with no key ended like this.`);
+    else say('Paid once.', 'You were too quick: the money hadn’t moved. Try again now.');
     root.dataset.end = twice ? 'twice' : 'once';
+    room.setPace(0.7);
     await room.back();
     await room.lift();
     await room.tick();
@@ -82,82 +80,91 @@ export function openingRoom(root: HTMLElement) {
     quiet(drop());
   });
   quiet(begin());
-  return room;
 }
 
 // ---- 2 and 3. The same failures against a key
 
-type Cause = 'crash' | 'rewind' | 'again' | 'later' | 'down';
-const POINT = { crash: 'K2', rewind: 'OLD', again: 'DUP' } as const;
-const PEEK = { crash: 'door', rewind: 'note', again: 'wave', later: 'night', down: 'sleep' } as const;
+type Cause = 'crash' | 'save' | 'again' | 'later' | 'down';
+const POINT = { crash: 'K2', save: 'OLD', again: 'DUP' } as const;
+const PEEK = { crash: 'door', save: 'note', again: 'wave', later: 'night', down: 'sleep' } as const;
 
-const CAPTION: Record<Cause, string> = { crash: 'Crash.', rewind: 'Crash, with old notes.', again: 'Ada asks again.', later: 'Crash, then 25 hours.', down: 'Payments is down.' };
+const CAPTION: Record<Cause, string> = { crash: 'Crash.', save: 'It restarts from an older save.', again: 'Ada asks again.', later: 'Back after 25 hours.', down: 'Payments is down.' };
 const LINES: Record<'key' | 'order', Partial<Record<Cause, string>>> = {
   key: {
     crash: 'It used the same key, so Payments kept its money.',
-    rewind: 'Its notes went back to before the key, so it cut another.',
+    save: 'That save had no key in it yet, so it cut a new one.',
     again: 'A second message is a new tool call, with a new key.',
     later: 'Payments throws keys away after 24 hours.',
   },
   order: {
     crash: 'It asked first, and Payments had already paid.',
-    rewind: 'No notes, but Ada’s order still cuts the same key.',
+    save: 'The save is older, but the order still makes the same key.',
     again: 'Both messages are about one order, so the key is the same.',
     later: 'The key is gone, but Payments still finds the refund.',
-    down: 'Payments never answered, so a person takes over.',
+    down: 'Payments never answered, so the order is left for a person.',
   },
 };
 
-/** How a failure ended, and how many of the real ones ended that way. */
+/** How a failure ended. Two of them were tried on the refund code alone, and the day in between is a moved clock. */
 function outcome(arm: 'key' | 'order', cause: Cause) {
-  if (cause === 'later' || cause === 'down') {
-    const c = data.cases[cause === 'later' ? 'expired-key' : 'service-stays-down'][arm];
-    const refunds = c.twice ? 2 : c.once ? 1 : 0;
-    return { refunds, same: [c.never, c.once, c.twice][refunds], of: c.orders, run: null as Run | null };
+  if (cause !== 'later' && cause !== 'down') {
+    const end = nextRun(`${arm}|${POINT[cause]}`);
+    return { ...end, count: `${share(end)} agent runs.` };
   }
-  const { run, of, same } = nextRun(`${arm}|${POINT[cause]}`);
-  return { refunds: run.refunds, same, of, run };
+  const c = data.cases[cause === 'later' ? 'expired-key' : 'service-stays-down'][arm];
+  const refunds = c.twice ? 2 : c.once ? 1 : 0;
+  const end = { refunds, same: [c.never, c.once, c.twice][refunds], of: c.orders };
+  return { ...end, count: `${share(end)} tries of the refund code alone${cause === 'later' ? ', clock moved ahead' : ''}.` };
 }
 
 export function keyRoom(root: HTMLElement, arm: 'key' | 'order') {
-  const room: Room = createRoom(root, { keys: arm === 'order' ? 'order' : 'call', start: 'paid', pace: 0.85 });
+  const room = createRoom(root, { keys: arm === 'order' ? 'order' : 'call', start: 'paid' });
   const say = teller(root);
+  let pulled = 0;
 
   async function play(cause: Cause) {
     const end = outcome(arm, cause);
     const verdict = (h: string) => {
-      say(h, `${LINES[arm][cause]} ${share(end.same, end.of)} real runs.`);
+      say(h, `${LINES[arm][cause]} ${end.count}`);
       root.dataset.end = `${cause} ${end.refunds}`;
     };
+    // Whoever pulls a second cord knows the way: it comes back in half the time.
+    room.setPace(pulled++ ? 0.45 : 0.8);
     say(CAPTION[cause], '');
-    await room.ready(cause !== 'down');
+    const finished = cause === 'again' && room.finished();
+    if (!finished) await room.ready(cause !== 'down');
     if (cause === 'down') {
+      room.setPace(0.8); // this one is new to everybody
       await room.payDown();
       await room.takeKey();
       await room.reach();
-      await room.knock(3);
+      await room.knock();
       verdict('Not paid.');
-      return room.handOver();
+      return room.leaveOrder();
     }
     if (cause === 'again') {
-      await room.lift();
-      await room.tick();
       await room.adaAsks();
+      if (!finished) {
+        await room.lift();
+        await room.tick();
+      }
+      await room.newJob();
     } else {
-      await room.drop();
-      if (cause === 'rewind') await room.rewind();
+      await room.drop(() => {
+        if (cause === 'crash') say('It comes back.', '');
+      });
+      if (cause === 'save') await room.rewind();
       if (cause === 'later') await room.dayPasses();
       await room.enter();
     }
     await room.read();
-    const hadKey = cause === 'crash' || arm === 'order';
     await room.takeKey();
     await room.reach();
     if (end.refunds > room.paid()) {
       await room.pay();
       verdict('Paid twice.');
     } else {
-      await room.refuse(hadKey && cause !== 'later');
+      await room.refuse(cause !== 'later');
       verdict('Paid once.');
     }
     await room.back();
@@ -173,5 +180,4 @@ export function keyRoom(root: HTMLElement, arm: 'key' | 'order') {
       quiet(play(cause));
     });
   }
-  return room;
 }

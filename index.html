@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://refund-once.vercel.app/share.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A blue AI agent hangs in the air over an open trapdoor. Beside it Ada holds a $32 coin, and on the wall the box after “Refund Ada $32” is still empty." />
+    <meta property="og:image:alt" content="Refund Once. A blue AI agent hangs in the air over an open trapdoor. Beside it Ada holds a $32 coin, and on the wall the box after “Refund Ada $32” is still empty." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Drop the AI agent, watch it pay twice" />
     <meta name="twitter:description" content="Crash it just after a refund and it comes back and pays again. Then try the fixes." />
@@ -29,81 +29,83 @@
     <header><a href="https://github.com/PohTeyToe/refund-once">Refund Once</a></header>
     <main>
       <section class="room first" id="drop">
-        <p class="wall" aria-hidden="true"><span>Refund Ada</span> <span>$32<i class="box"></i></span></p>
+        <div class="say" aria-live="polite">
+          <h1>Drop the AI agent.</h1>
+          <p class="line"></p>
+        </div>
+        <p class="wall"><b class="unseen">On the wall: </b><span>Refund Ada</span> <span>$32<i class="box" role="img" aria-label="not ticked"></i></span></p>
+        <button class="lever" type="button"><i></i><span>Pull the lever</span></button>
         <div class="ground left"></div>
         <div class="ground right"></div>
         <svg aria-hidden="true" focusable="false"></svg>
-        <button class="lever" type="button"><span>Pull the lever</span></button>
-        <div class="say" aria-live="polite">
-          <h1>Drop the agent.</h1>
-          <p class="line">This AI agent is refunding Ada.</p>
-        </div>
       </section>
 
       <section class="room" id="usual">
-        <div class="cords">
-          <button class="cord" type="button" data-cause="crash"><span>Crash</span></button>
-          <button class="cord" type="button" data-cause="rewind"><span>Rewind</span></button>
-          <button class="cord" type="button" data-cause="again"><span>Ask again</span></button>
-          <button class="cord" type="button" data-cause="later"><span>25 hours</span></button>
-        </div>
-        <p class="wall" aria-hidden="true">Refund Ada $32<i class="box"></i></p>
-        <div class="ground left"></div>
-        <div class="ground right"></div>
-        <svg aria-hidden="true" focusable="false"></svg>
         <div class="say" aria-live="polite">
           <h2>The usual fix is a key.</h2>
           <p class="line">Every tool call gets its own, and Payments won’t pay the same key twice. Pull a cord to break it.</p>
         </div>
-      </section>
-
-      <section class="room" id="holds">
+        <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
         <div class="cords">
-          <button class="cord" type="button" data-cause="crash"><span>Crash</span></button>
-          <button class="cord" type="button" data-cause="rewind"><span>Rewind</span></button>
-          <button class="cord" type="button" data-cause="again"><span>Ask again</span></button>
-          <button class="cord" type="button" data-cause="later"><span>25 hours</span></button>
-          <button class="cord" type="button" data-cause="down"><span>Unplug</span></button>
+          <button class="cord" type="button" data-cause="crash"><i></i><span>Crash</span></button>
+          <button class="cord" type="button" data-cause="save"><i></i><span>Old save</span></button>
+          <button class="cord" type="button" data-cause="again"><i></i><span>Ask again</span></button>
+          <button class="cord" type="button" data-cause="later"><i></i><span>25 hours</span></button>
         </div>
-        <p class="wall" aria-hidden="true">Refund Ada $32<i class="box"></i></p>
         <div class="ground left"></div>
         <div class="ground right"></div>
         <svg aria-hidden="true" focusable="false"></svg>
+      </section>
+
+      <section class="room" id="holds">
         <div class="say" aria-live="polite">
           <h2>Cut the key from the order.</h2>
-          <p class="line">And have the agent ask Payments before it pays. Now try to break it.</p>
+          <p class="line">And have the agent ask Payments before it pays.</p>
         </div>
+        <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
+        <div class="cords">
+          <button class="cord" type="button" data-cause="crash"><i></i><span>Crash</span></button>
+          <button class="cord" type="button" data-cause="save"><i></i><span>Old save</span></button>
+          <button class="cord" type="button" data-cause="again"><i></i><span>Ask again</span></button>
+          <button class="cord" type="button" data-cause="later"><i></i><span>25 hours</span></button>
+          <button class="cord" type="button" data-cause="down"><i></i><span>Unplug</span></button>
+        </div>
+        <div class="ground left"></div>
+        <div class="ground right"></div>
+        <svg aria-hidden="true" focusable="false"></svg>
       </section>
 
       <section class="heaps" id="all">
         <svg aria-hidden="true" focusable="false"></svg>
         <div class="ground"></div>
         <ul class="guards" aria-hidden="true">
-          <li>No key</li>
-          <li>Key per tool call</li>
-          <li>With a ledger</li>
-          <li>Key per order</li>
+          <li>No key<span></span></li>
+          <li>Key per tool call<span></span></li>
+          <li>Key per order<span></span></li>
         </ul>
         <div class="say">
           <h2>Money Ada shouldn’t have.</h2>
-          <p class="line">Each coin is an agent run that paid twice.</p>
-          <div class="names"><button type="button" aria-pressed="true">All</button></div>
+          <p class="line">Each coin is an agent run that paid twice, after a crash or a second message. All <span id="many">the</span> frameworks did the same.</p>
         </div>
-        <div class="unseen"><table><caption>Agent runs that paid twice, by framework and guard</caption></table></div>
+        <div class="cords"><button class="cord" type="button"><i></i><span>Pay again</span></button></div>
+        <div class="unseen"><table><caption>Agent runs that paid twice after a crash or a second message, by framework and guard</caption></table></div>
       </section>
 
       <footer id="fix">
         <h2 class="unseen">The fix in code</h2>
-        <pre tabindex="0"><code>async function refundOnce(order) {
-  const done = await payments.find(order.id)
-  if (done) return done
-  return payments.refund(order, {
-    idempotencyKey: `refund:${order.id}`,
-  })
+        <pre tabindex="0"><code>// The idea. The real one retries.
+async function refundOnce(order) {
+  const key = `refund:${order.id}`
+  try {
+    return await findRefund(order)
+      ?? await refund(order, key)
+  } catch {
+    return leaveForAPerson(order)
+  }
 }</code></pre>
         <button id="copy" type="button">Copy</button>
-        <p><a href="https://github.com/PohTeyToe/refund-once#readme">Code, data and limits</a></p>
-        <small>Ada, the shop and the money are made up; the crashes are real. By Abdallah Safi, not affiliated with these frameworks. Crash and resume was measured before in <a href="https://arxiv.org/abs/2608.03836">Resume Means Resume</a>.</small>
+        <p><a href="https://github.com/PohTeyToe/refund-once/blob/main/bench/src/agent/refund.ts">The real guard</a> <a href="https://github.com/PohTeyToe/refund-once#readme">Data and limits</a></p>
+        <small>Ada, the shop, the money and the model’s answers are made up; the crashes are real. By Abdallah Safi, not affiliated with <span id="makers">any framework</span>. Crash and resume was measured before in <a href="https://arxiv.org/abs/2608.03836">Resume Means Resume</a>.</small>
       </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>

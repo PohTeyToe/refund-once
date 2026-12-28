@@ -1,6 +1,6 @@
 # Data sources
 
-Everything the page shows comes from the files in this folder: `frameworks/` and `replayed-runs.json`. The older sets are here for the README and the write-ups. Retrieved or generated on 2026-12-12, on
+Everything the page shows comes from `frameworks/` in this folder. The older sets are here for the README and the write-ups. Retrieved or generated on 2026-12-12, on
 Mastra 1.89.0, except `1.91.0/`: the same files from the same harness, run on 2026-12-26 on core 1.91.0
 and redis-streams 0.11.1 (versions logged by each stack in `stack_ready`, and in `results.json` `meta.packages`).
 That set adds the KM kill point and has no capture or variant stacks.
@@ -28,7 +28,6 @@ and `frameworks/crewai-flow.json` the check of CrewAI's Flows. To recompute `res
 | `results.json` | Scoreboard cells: counts, per-run refunds, recovery median and max, guard paths used, API-crash timings; the variant stack; the attribution check | `bench/harness/analyze.ts` |
 | `headline.json` | Split API crash totals and timings, and the K2 replay totals | `bench/harness/analyze.ts` |
 | `replays.json` | One real run per scoreboard cell (the first with the cell's most common ending), its events from `raw/`, and how many runs in the cell ended that way | `bench/harness/replays.ts` (added 2026-12-13) |
-| `replayed-runs.json` | What the page replays: per framework, guard and failure, how often each run in `frameworks/` paid and how long the agent was gone | `scripts/replayed-runs.ts` over `frameworks/raw.tar.gz` (`npm run runs`, added 2026-12-27); `tests/page.test.ts` checks it against `frameworks/results.json` |
 | `timelines.json` | The K2 timelines: one run of each case, events, payment log, ledger rows | `bench/harness/analyze.ts` |
 
 Stacks named `*-capture` are 6 extra guarded runs (single K2, split K2 worker, split K2 API) run

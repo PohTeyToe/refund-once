@@ -1,6 +1,6 @@
 // Small tools for drawing in SVG.
 export type P = [number, number];
-export const C = { pink: '#ffb4cd', red: '#c3122f', blue: '#1b3bff', yellow: '#ffd21f', ink: '#26060f', cream: '#fff3ea', green: '#0b6148' };
+export const C = { pink: '#ffb4cd', red: '#c3122f', blue: '#1b3bff', yellow: '#ffd21f', ink: '#26060f', cream: '#fff3ea' };
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 export const reduced = () => motion.matches;

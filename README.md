@@ -114,19 +114,19 @@ It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
 
 One building, cut open. On each floor the visitor pulls something and watches what it does to Ada's refund.
 
-1. **Drop the agent.** Where the agent is when the trapdoor opens decides which crash this is. Every pull replays the next logged
-   run of it on another framework (`data/replayed-runs.json`, taken from the raw logs by `npm run runs`): how often that run paid
-   decides the ending, and "seconds later" is how long its process was really gone. The movement in between is drawn, not timed.
-2. **The usual fix**, a key from the tool call, against a crash, a crash with older saved state, a second message and 25 hours.
+1. **Drop the agent.** Where the agent is when the trapdoor opens decides which crash this is, and what that crash did in
+   `data/frameworks/results.json` decides the ending. The movement is drawn, not timed.
+2. **The usual fix**, a key from the tool call, against a crash, a restart from older saved state, a second message and 25 hours.
 3. **The key from the order**, with the payment service asked first, against the same four, and against a payment service that
-   stays down. Nothing is paid then, and a person takes over.
-4. **Every run that paid twice, as a coin**, per guard and framework. A screen reader gets a table instead.
-5. **The fix in a few lines**, shortened from `refundOrder` in `bench/src/agent/refund.ts`. That one also keeps a ledger row, compares the
-   amounts and waits out an outage.
+   stays down. Nothing is paid then, and the order is left for a person. The 25 hours and the outage are the refund code alone, without an agent
+   (`data/frameworks/cases.json`); the hours pass by moving the mock service's clock.
+4. **Every run that paid twice, as a coin**, per guard, out of all runs that were crashed or asked twice. The guard with a ledger isn't
+   on the page: it ended like the plain key in all of these. A screen reader gets a table per framework.
+5. **The fix in a few lines.** The idea only: `refundOrder` in `bench/src/agent/refund.ts` also keeps a ledger row, compares the
+   amounts and waits out an outage before it leaves the order for a person.
 
 The counts come from `data/frameworks/` when the page is built (`src/page-data.ts`), and `tests/page.test.ts` holds them, and the
-sentences about them, to the data. A framework listed in `CONFIGS` in `src/guards.ts` joins the page once its runs are in `data/frameworks/` and
-`npm run runs` has been run.
+sentences about them, to the data. A framework listed in `CONFIGS` in `src/guards.ts` joins the page once its runs are in `data/frameworks/`.
 
 The live agent above isn't used by the page. It also refuses a second refund of an order it already paid, for as long as its function
 instance keeps its in-memory store (`bench/src/agent/tools.ts`). The bench's store runs over HTTP and never takes that path. In that agent the
@@ -197,8 +197,7 @@ Both sets were repeated from the published code on GitHub's machines on 2026-12-
 
 | Path | What |
 | --- | --- |
-| `src/`, `index.html`, `public/` | The page: plain TypeScript and SVG, built with Vite. `room.ts` draws a floor, `story.ts` says what a pull means |
-| `scripts/replayed-runs.ts` | Takes the runs the page replays out of the raw logs: `npm run runs` |
+| `src/`, `index.html`, `public/` | The page: plain TypeScript and SVG, built with Vite. `room.ts` draws a floor, `pull.ts` is the lever and the cords, `story.ts` says what a pull means |
 | `data/` | Results, raw run logs, versions, findings for 1.89.0. See `data/SOURCES.md` |
 | `data/1.91.0/` | The same files for the rerun |
 | `data/frameworks/` | The runs on the seven frameworks with four guards, and `cases.json` |
