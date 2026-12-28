@@ -18,8 +18,8 @@
   --h1: min(6.6vw, 11svh, 116px);
   --h2: min(5.4vw, 9.4svh, 96px);
   --line: clamp(20px, 1.75vw, 30px);
-  /* The most a floor ever has to say: two lines of headline, two of text. */
-  --says: calc(2.06 * var(--h1) + 3.4 * var(--line) + 54px);
+  /* The most a floor ever has to say: two lines of headline, one or two of text, and what comes next. */
+  --says: calc(2.06 * var(--h1) + 2.05 * var(--line) + 98px);
 }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--red); color: var(--ink); -webkit-text-size-adjust: 100%; }
@@ -35,8 +35,9 @@ header h1 { font: 700 clamp(18px, 1.8vw, 34px)/1.25 Schibsted, sans-serif; lette
 
 /* ---- the rooms */
 .room, .heaps { position: relative; background: var(--pink); user-select: none; -webkit-user-select: none; }
-/* Always as high as the longest thing it says, so nothing below it moves while somebody plays. */
-.room { min-height: max(100svh, calc(var(--floor) + var(--says))); display: flex; }
+/* Always as high as the longest thing it says, so nothing below it moves while somebody plays. A little less
+   than the window, so that the next floor shows. */
+.room { min-height: max(93svh, calc(var(--floor) + var(--says))); display: flex; }
 .room > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
 .room + .room::before, .heaps::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 8px; background: var(--ink); }
 .ground { position: absolute; top: var(--floor); bottom: 0; background: var(--red); }
@@ -52,16 +53,21 @@ header h1 { font: 700 clamp(18px, 1.8vw, 34px)/1.25 Schibsted, sans-serif; lette
 .wall.two { transform: translateY(1.35em); visibility: hidden; }
 .wall .box { display: inline-block; width: 0.84em; height: 0.84em; margin-left: 0.42em; vertical-align: -0.1em; }
 /* As big as the room between the first sentence and the heads. */
-.first .wall { --top: max(10.5svh, 74px); left: var(--pad); top: var(--top); font-size: min(7.2vw, calc((var(--floor) - 1.08 * var(--h) - var(--top)) / 1.1)); }
+.room.first { --top: max(10.5svh, 74px); }
+.first .wall { left: var(--pad); top: var(--top); font-size: min(7.2vw, calc((var(--floor) - 1.08 * var(--h) - var(--top)) / 1.1)); }
 
 .say { position: relative; z-index: 2; color: var(--cream); padding: calc(var(--floor) + 34px) 24px 8px var(--pad); width: calc(var(--shaft) - var(--shaft-w) / 2); }
 h2 { font: 400 var(--h2)/1.03 Dela, Impact, sans-serif; letter-spacing: -0.035em; text-wrap: balance; }
 .first h2 { font-size: var(--h1); }
 .line { margin-top: 0.75em; font-size: var(--line); line-height: 1.3; max-width: 26em; text-wrap: pretty; }
 
-/* Pause, go on, play again: always in the same place, beside the shaft, where the words never come. */
-.controls { position: absolute; z-index: 3; left: calc(var(--shaft) + var(--shaft-w) / 2 + 28px); top: calc(var(--floor) + 24px); display: flex; gap: 26px; }
-.controls button { padding: 11px 0; min-width: 44px; color: var(--cream); font-size: 17px; text-align: left; text-decoration: underline; text-underline-offset: 0.25em; }
+/* Pause, go on, play again: always in the same place, below the headlines and right of all the words. */
+.controls { position: absolute; z-index: 3; left: calc(100vw - var(--pad) - 190px); top: calc(var(--floor) + 42px + 1.03 * var(--h2)); display: flex; gap: 26px; }
+/* Where it goes on, at the lower edge, once a story is over. */
+.next { position: absolute; z-index: 3; left: var(--pad); top: calc(var(--floor) + var(--says) - 56px); padding: 11px 0; color: var(--cream); font-weight: 700; font-size: clamp(19px, 1.5vw, 28px); visibility: hidden; }
+.next.there { visibility: visible; }
+section:focus { outline: none; } /* only a place for the keyboard to go on from */
+.controls button { padding: 11px 0; min-width: 44px; color: var(--cream); font-size: clamp(17px, 1.2vw, 22px); text-align: left; text-decoration: underline; text-underline-offset: 0.25em; }
 [hidden] { display: none; }
 button:disabled { cursor: default; }
 
@@ -104,7 +110,11 @@ pre { font: 500 clamp(12px, 4vw, 24px)/1.45 ui-monospace, 'SF Mono', Menlo, Cons
 .links { font-weight: 700; }
 .links a { display: inline-block; padding: 12px 0; margin-right: 26px; }
 
-.controls :focus-visible, footer :focus-visible { outline-color: var(--cream); }
+.controls :focus-visible, .next:focus-visible, footer :focus-visible { outline-color: var(--cream); }
+/* A phone on its side: beside the headline, or it would be out of sight. */
+@media (max-height: 480px) {
+  .controls { top: calc(var(--floor) + 10px); }
+}
 /* High contrast: the drawing keeps its colours, as a picture would; the words around it follow the reader's. */
 @media (forced-colors: active) {
   .room, .heaps, footer { forced-color-adjust: none; }
@@ -112,33 +122,32 @@ pre { font: 500 clamp(12px, 4vw, 24px)/1.45 ui-monospace, 'SF Mono', Menlo, Cons
 }
 
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  :root { --floor: max(50svh, 340px); --shaft: 77vw; --h: min(max(23svh, 152px), 47vw); --pad: 20px; --h1: min(12.6vw, 5.8svh, 88px); --h2: min(9vw, 52px); --line: min(4.5vw, 24px);
-    /* Three lines and two, or three and three, and the button below them. */
-    --says: calc(max(3.09 * var(--h1) + 2.64 * var(--line), 3.09 * var(--h2) + 3.96 * var(--line)) + 0.6 * var(--line) + 80px); }
-  .controls { left: var(--pad); top: calc(var(--floor) + var(--says) - 62px); }
-  .room.first { --says: calc(3.09 * var(--h1) + 3.24 * var(--line) + 72px + clamp(0px, 10svh - 64px, 16px)); }
+  :root { --floor: max(50svh, 340px); --shaft: 79vw; --h: min(max(23svh, 152px), 47vw); --pad: 20px; --h1: min(12.6vw, 5.4svh, 88px); --h2: min(9vw, 52px); --line: min(4.5vw, 24px);
+    /* Three lines and three, the buttons, and what comes next. */
+    --says: calc(3.09 * var(--h2) + 4.56 * var(--line) + 134px); }
+  .controls { left: var(--pad); top: calc(var(--floor) + var(--says) - 104px); }
+  .next { top: calc(var(--floor) + var(--says) - 58px); font-size: 17.5px; }
+  .room.first { --says: calc(3.09 * var(--h1) + 3.24 * var(--line) + 116px + clamp(0px, 10svh - 64px, 16px)); }
   .first .say { padding-top: calc(var(--floor) + 18px); }
   .room { --floor: max(54svh, 350px); }
   header { top: 3px; display: block; }
   header a { display: block; font-size: 17px; }
   header h1 { font-size: 17px; line-height: 1.3; }
   .wall { left: var(--pad); top: max(4.6svh, 28px); font-size: min(7vw, 46px); }
-  /* Room for the first sentence. */
-  .room.first { --floor: max(54svh, 418px); }
-  .first .wall { top: 104px; font-size: min(8.3vw, 60px); }
+  /* Room for the first sentence, the wall and Payments below it. */
+  .room.first { --top: 104px; --letters: min(8.3vw, 60px); --floor: max(50svh, calc(var(--top) + 1.1 * var(--letters) + 14px + 1.56 * var(--h))); }
+  .first .wall { top: var(--top); font-size: var(--letters); }
   .say { padding-top: calc(var(--floor) + 26px); padding-right: 10px; }
   .line { line-height: 1.32; margin-top: 0.6em; }
   .bubble { font-size: clamp(13px, 4.1vw, 16px); padding: 0.8em 0.9em 0.9em; }
   .plug { font-size: 17px; }
   .guards { font-size: 16px; padding: 18px 8px 0; }
   .guards b { font-size: min(1.2em, 4.9vw); }
+  .guards { font-size: 15px; }
   .heaps { --floor: max(58svh, 340px); }
   .heaps .say { padding: 28px var(--pad) 34px; }
 }
-/* The first sentence in three lines, or in one. */
-@media (max-width: 385px) {
-  .first .wall { top: 118px; }
-}
+/* The first sentence in one line. */
 @media (min-width: 640px) and (max-width: 760px), (min-width: 640px) and (max-aspect-ratio: 1/1) {
-  .first .wall { top: 82px; }
+  .room.first { --top: 82px; }
 }

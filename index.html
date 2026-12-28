@@ -28,7 +28,7 @@
   <body>
     <header>
       <a href="https://github.com/PohTeyToe/refund-once">Refund Once</a>
-      <h1>A program pays a refund, crashes, restarts and pays again. See what stops it.</h1>
+      <h1>A program crashes and pays a refund twice. See what stops it.</h1>
     </header>
     <p class="unseen" id="result" role="status"></p>
     <main>
@@ -38,6 +38,7 @@
           <p class="line">Then it ticks the box.</p>
         </div>
         <div class="controls"><button class="toggle" type="button" hidden>Play</button><button class="over" type="button" hidden>Start over</button></div>
+        <a class="next" href="#request">Next</a>
         <p class="wall"><b class="unseen">On the wall: </b><span>Refund Ada</span> <span>$32<i class="box" role="img" aria-label="not ticked"></i></span></p>
         <button class="lever" type="button"><i></i><span>Pull the lever</span></button>
         <div class="ground left"></div>
@@ -48,9 +49,10 @@
       <section class="room" id="request">
         <div class="say">
           <h2>The usual fix is a number.</h2>
-          <p class="line">Every request gets one, and Payments pays each number once.</p>
+          <p class="line">Payments pays each number only once.</p>
         </div>
         <div class="controls"><button class="toggle" type="button" hidden>Play</button><button class="over" type="button" hidden>Start over</button></div>
+        <a class="next" href="#again">What if she asks again?</a>
         <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
         <button class="lever" type="button"><i></i><span>Pull the lever</span></button>
         <div class="ground left"></div>
@@ -60,10 +62,11 @@
 
       <section class="room solid" id="again">
         <div class="say">
-          <h2>What if Ada asks again?</h2>
+          <h2>Ada can ask again.</h2>
           <p class="line"></p>
         </div>
         <div class="controls"><button class="toggle" type="button" hidden>Play</button><button class="over" type="button" hidden>Start over</button></div>
+        <a class="next" href="#order">Next</a>
         <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="ticked"></i></p>
         <p class="wall two">Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
         <button class="bubble" type="button">Ask again</button>
@@ -75,9 +78,10 @@
       <section class="room solid" id="order">
         <div class="say">
           <h2>Use the order number.</h2>
-          <p class="line">Ada can ask as often as she likes.</p>
+          <p class="line">Ada’s order is A-2000.</p>
         </div>
         <div class="controls"><button class="toggle" type="button" hidden>Play</button><button class="over" type="button" hidden>Start over</button></div>
+        <a class="next" href="#down">What if Payments is down?</a>
         <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="ticked"></i></p>
         <p class="wall two">Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
         <button class="bubble" type="button">Ask again</button>
@@ -88,10 +92,11 @@
 
       <section class="room solid" id="down">
         <div class="say">
-          <h2>What if Payments is down?</h2>
-          <p class="line"></p>
+          <h2>Payments can be down.</h2>
+          <p class="line">A new order, not paid yet.</p>
         </div>
         <div class="controls"><button class="toggle" type="button" hidden>Play</button><button class="over" type="button" hidden>Start over</button></div>
+        <a class="next" href="#all">Next</a>
         <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
         <button class="plug" type="button" aria-label="Unplug Payments"><i></i><span aria-hidden="true">Unplug</span></button>
         <div class="ground left"></div>
@@ -103,19 +108,19 @@
         <svg aria-hidden="true" focusable="false"></svg>
         <div class="ground"></div>
         <ul class="guards" aria-hidden="true">
-          <li><b></b>No number</li>
-          <li><b></b>A number per request</li>
-          <li><b></b>The order number</li>
+          <li><b></b>tests paid twice with no number</li>
+          <li><b></b>with a number per request</li>
+          <li><b></b>with the order number</li>
         </ul>
         <div class="say">
           <h2>Money Ada shouldn’t have.</h2>
-          <p class="line">How many of 100 tests paid her twice, after a crash or a second message.</p>
+          <p class="line">We crashed <span id="many">seven</span> AI tools and asked them twice.</p>
         </div>
         <div class="unseen"><table><caption>Agent runs that paid twice after a crash or a second message, by framework and guard</caption></table></div>
       </section>
 
       <footer>
-        <small>Ada, the shop, the money and the AI’s answers are made up; the crashes are real. By Abdallah Safi.</small>
+        <small>Ada, the shop, the money and the AI’s answers are invented. The programs that crashed are real. By Abdallah Safi.</small>
         <details id="programmers">
           <summary>For programmers</summary>
           <pre tabindex="0"><code>// The idea. The real one retries.

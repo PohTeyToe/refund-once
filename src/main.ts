@@ -29,6 +29,8 @@ $('#scenes').textContent =
   `The plug was tried on the refund code by itself: ${data.down.forAPerson} of ${data.down.orders} orders were left for a person.`;
 $('#old').textContent = `After a restart from an older save: ${of(oldKey)} with a key per request, ${of(oldOrder)} with the order’s.`;
 $('#instant').textContent = `When the model and the payment service answer at once, the key per request also paid twice after a plain crash: ${list(data.instant.map((v) => `in ${v.twice} of ${v.runs} runs on ${name(v.framework)}`))}.`;
+const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+$('#many').textContent = COUNT[data.heaps.length] ?? String(data.heaps.length);
 $('#makers').textContent = list(data.heaps.map((h) => name(h.framework)));
 const fold = $<HTMLDetailsElement>('#programmers');
 const unfold = () => {

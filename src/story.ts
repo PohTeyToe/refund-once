@@ -12,6 +12,7 @@ const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => r
 type Story = {
   id: string;
   numbers?: 'request' | 'order';
+  order?: string;
   /** Where it begins, and where it waits for the press. */
   start: Start;
   ready?: Start;
@@ -21,6 +22,8 @@ type Story = {
   rest: number;
   /** What the words say as soon as it is pressed. They change next while nothing moves. */
   answer: string;
+  /** The first line may still be needed after the press. */
+  keep?: boolean;
   play: (room: Room, say: Say) => Promise<unknown>;
 };
 
@@ -33,11 +36,12 @@ let quiet = false; // the visitor pressed Pause: nothing starts by itself until 
 
 function createScene(story: Story) {
   const root = $(`#${story.id}`), button = $<HTMLButtonElement>(`.${story.press}`, root);
-  const [toggle, over] = [$<HTMLButtonElement>('.toggle', root), $<HTMLButtonElement>('.over', root)];
+  const [toggle, over, onward] = [$<HTMLButtonElement>('.toggle', root), $<HTMLButtonElement>('.over', root), $<HTMLAnchorElement>('.next', root)];
   const [head, line] = [$('h2', root), $('.line', root)], first = [head.textContent!, line.textContent!] as const;
   const room = createRoom(root, story);
   let state: State = 'fresh', byHand = false, pressed = false, rested = false;
 
+  const answer = () => say(story.answer, story.keep ? first[1] : '');
   const say: Say = (h, l = '') => {
     if (head.textContent !== h) head.textContent = h;
     line.textContent = l;
@@ -51,7 +55,9 @@ function createScene(story: Story) {
     rested = state === 'done' && away;
     toggle.textContent = { fresh: 'Play', ready: 'Play', running: 'Pause', stopped: 'Go on', done: 'Play again' }[state];
     toggle.hidden = state === 'fresh' && !quiet;
-    over.hidden = !(state === 'stopped' && pressed);
+    over.textContent = state === 'done' ? 'Try it' : 'Start over';
+    over.hidden = !(state === 'done' || (state === 'stopped' && pressed));
+    onward.classList.toggle('there', state === 'done');
     const usable = !pressed && !byHand;
     if (!usable && document.activeElement === button) toggle.focus({ preventScroll: true });
     if (button.disabled === usable) {
@@ -68,7 +74,7 @@ function createScene(story: Story) {
     byHand = hand;
     pressed = false;
     delete root.dataset.end;
-    if (hand) say(story.answer);
+    if (hand) answer();
     else say(...first);
     room.hurry(hand);
     show('running');
@@ -77,7 +83,7 @@ function createScene(story: Story) {
     if (!byHand) await room.pressItself();
     pressed = true;
     room.hurry(false);
-    say(story.answer);
+    answer();
     show();
     await story.play(room, say);
     end();
@@ -113,7 +119,7 @@ function createScene(story: Story) {
     if (state === 'fresh' || state === 'ready') return void run(true, state === 'fresh');
     // It was still getting there by itself. Now it's the visitor's.
     byHand = true;
-    say(story.answer);
+    answer();
     room.hurry(true);
     show('running');
   }
@@ -151,7 +157,15 @@ function createScene(story: Story) {
     await room.reset(story.ready ?? story.start);
     pressed = byHand = false;
     show('ready');
+    void room.nudge();
     if (byKey) button.focus({ preventScroll: true });
+  });
+  onward.addEventListener('click', (e) => {
+    const to = root.nextElementSibling as HTMLElement;
+    e.preventDefault();
+    to.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' });
+    to.tabIndex = -1;
+    to.focus({ preventScroll: true });
   });
   return me;
 }
@@ -228,38 +242,39 @@ const crash = (paid: number, back: string, verdict: [string, string]) => async (
   await room.pause(300);
   await room.enter();
   say('It’s back.', back);
-  await room.pause(1000);
-  await room.read();
-  await room.ask();
-  await (paid > 1 ? room.pay() : room.refuse());
-  say(...verdict);
+  await room.read(1900);
+  await settle(room, paid, () => say(...verdict));
 };
 const again = (paid: number, verdict: [string, string]) => async (room: Room, say: Say) => {
   await room.adaAsks();
   await room.read();
+  await settle(room, paid, () => say(...verdict));
+};
+async function settle(room: Room, paid: number, verdict: () => void) {
   await room.ask();
   await (paid > 1 ? room.pay() : room.refuse());
-  say(...verdict);
-};
+  verdict();
+  await room.tick();
+}
 
 const { runs } = data;
-const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const STORIES: Story[] = [
   {
     id: 'crash', start: 'before', ready: 'paid', press: 'lever', rest: 350, answer: 'Crash.',
     async lead(room) {
-      await room.pause(250);
+      await room.pause(1500); // the first words want to be read before anything moves
       await room.ask();
       await room.pay();
       await room.lift();
     },
-    play: crash(refunds(runs['unguarded|K2']), 'All it knows is what’s on the wall.', ['Ada got paid twice.', `The same happened with all ${COUNT[data.heaps.length] ?? data.heaps.length} tools we tested.`]),
+    play: crash(refunds(runs['unguarded|K2']), 'The box is empty, so it pays again.', ['Ada got paid twice.', 'Nothing told it that she already had her money.']),
   },
-  { id: 'request', numbers: 'request', start: 'paid', press: 'lever', rest: 2300, answer: 'Crash.', play: crash(refunds(runs['key|K2']), 'The number is still on the wall.', ['Paid once.', 'Payments had already paid No. 1.']) },
+  { id: 'request', numbers: 'request', start: 'paid', press: 'lever', rest: 2300, answer: 'Crash.', play: crash(refunds(runs['key|K2']), 'But it still has No. 1.', ['Paid once.', 'Payments had already paid No. 1.']) },
   { id: 'again', numbers: 'request', start: 'done', press: 'bubble', rest: 1200, answer: 'Ada asks again.', play: again(refunds(runs['key|DUP']), ['Paid twice.', 'Her new message got a new number.']) },
-  { id: 'order', numbers: 'order', start: 'done', press: 'bubble', rest: 1800, answer: 'Ada asks again.', play: again(refunds(runs['order|DUP']), ['Paid once.', 'Same order, same number.']) },
+  { id: 'order', numbers: 'order', start: 'done', press: 'bubble', rest: 2600, answer: 'Ada asks again.', keep: true, play: again(refunds(runs['order|DUP']), ['Paid once.', 'Same order, same number.']) },
   {
-    id: 'down', numbers: 'order', start: 'before', press: 'plug', rest: 1200, answer: 'Payments is down.',
+    // Another order of hers. In the bench every sixth order from A-2000 is Ada's for $32.
+    id: 'down', numbers: 'order', order: 'A-2006', start: 'before', press: 'plug', rest: 2300, answer: 'Payments is down.',
     async play(room, say) {
       await room.payDown();
       await room.read();

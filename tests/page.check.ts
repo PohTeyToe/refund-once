@@ -75,7 +75,11 @@ async function ended(page: Page, s: Scene, name: string) {
   await until(page, s.id, 'done');
   assert.equal(await page.locator(`#${s.id} h2`).textContent(), s.says, name);
   assert.equal(await page.locator(`#${s.id} svg text`, { hasText: /^\$32$/ }).count(), s.paid, `${name}: coins`);
-  assert.equal((await page.locator(`#${s.id} button:enabled:visible`).allTextContents()).join(), 'Play again', name);
+  assert.equal((await page.locator(`#${s.id} button:enabled:visible`).allTextContents()).join(), 'Play again,Try it', name);
+  assert.ok(await page.locator(`#${s.id} .next`).isVisible(), `${name}: nothing shows that it goes on`);
+  // Settled means ticked. Only an order that waits for a person keeps its box empty.
+  const boxes = await page.locator(`#${s.id} .wall:visible .box`).evaluateAll((all) => all.map((b) => b.getAttribute('aria-label')).join());
+  assert.equal(boxes, { crash: 'ticked', request: 'ticked', again: 'ticked,ticked', order: 'ticked,ticked', down: 'not ticked' }[s.id], `${name}: boxes`);
 }
 const middle = async (page: Page, id: string, what: string): Promise<[number, number]> => {
   const b = (await page.locator(`#${id} .${what}${what === 'bubble' ? '' : ' i'}`).boundingBox())!;
@@ -90,6 +94,20 @@ async function done(page: Page, errors: string[], name: string) {
   console.log(`${engine} ${name}: fine`);
 }
 
+/** The buttons and what comes next never lie on the words, whatever they say, nor over the pit. */
+const crossing = (page: Page, id: string) =>
+  page.locator(`#${id}`).evaluate((root) => {
+    const boxes = (sel: string) => [...root.querySelectorAll<HTMLElement>(sel)].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => {
+      const range = document.createRange();
+      range.selectNodeContents(e);
+      return { text: e.textContent!, r: range.getBoundingClientRect() };
+    }).filter((b) => b.r.width);
+    const all = [...boxes('h2'), ...boxes('.line'), ...boxes('.controls button'), ...boxes('.next')];
+    const hit = all.flatMap((a, i) => all.slice(i + 1).filter((b) => a.r.left < b.r.right && b.r.left < a.r.right && a.r.top < b.r.bottom - 3 && b.r.top < a.r.bottom - 3).map((b) => `"${a.text}" and "${b.text}"`));
+    const pit = root.classList.contains('solid') ? null : [root.querySelector('.ground.left')!.getBoundingClientRect().right, root.querySelector('.ground.right')!.getBoundingClientRect().left];
+    return hit.concat(pit ? all.filter((a) => a.r.right > pit[0] + 1 && a.r.left < pit[1] - 1).map((a) => `"${a.text}" and the pit`) : []);
+  });
+
 /** Nobody touches anything but the scroll wheel: every scene plays once, ends right and stays so. */
 async function watch(width: number, height: number) {
   const { page, errors } = await open(width, height);
@@ -101,6 +119,7 @@ async function watch(width: number, height: number) {
     await until(page, s.id, 'running', 3000);
     assert.equal(await page.locator(`#${s.id} .toggle`).textContent(), 'Pause', name);
     await ended(page, s, `${name} ${s.id}`);
+    assert.deepEqual(await crossing(page, s.id), [], `${name} ${s.id}`);
     if (s.id === 'crash') console.log(`${engine} ${name}: the first story took ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     if (out) await page.screenshot({ path: `${out}/${width}-${s.id}.png` });
   }
@@ -147,6 +166,11 @@ async function stopAt(width: number, height: number, s: Scene, moments: number[]
   }
   await page.locator(`#${s.id} .toggle`).click();
   await ended(page, s, `${name} and played again`);
+  await page.locator(`#${s.id} .over`).click();
+  await until(page, s.id, 'ready', 3000);
+  await page.waitForTimeout(900);
+  await press(page, touch, await middle(page, s.id, s.what));
+  await ended(page, s, `${name} and tried by hand`);
   await done(page, errors, `${name} ${moments}`);
 }
 
@@ -351,6 +375,17 @@ async function sizes() {
   for (const [w, h] of [[320, 568], [360, 640], [844, 390], [768, 1024], [1024, 768], [1024, 600], [1920, 1080]]) {
     const { page, errors } = await open(w, h);
     if (out) await page.screenshot({ path: `${out}/${w}x${h}-all.png`, fullPage: true });
+    for (const { id } of SCENES) {
+      // At its beginning, and then with everything visible that there can be.
+      assert.deepEqual(await crossing(page, id), [], `${w}x${h} ${id}`);
+      await page.locator(`#${id}`).evaluate((e) => {
+        for (const b of e.querySelectorAll<HTMLElement>('.controls button')) b.hidden = false;
+        e.querySelector('.toggle')!.textContent = 'Play again';
+        e.querySelector('.over')!.textContent = 'Try it';
+        e.querySelector('.next')!.classList.add('there');
+      });
+      assert.deepEqual(await crossing(page, id), [], `${w}x${h} ${id}, all there`);
+    }
     await done(page, errors, `${w}x${h}`);
   }
 }
@@ -360,13 +395,13 @@ const [crash, request, again, order, down] = SCENES;
 const work = [
   () => watch(1440, 900),
   () => watch(390, 844),
-  () => stopAt(390, 844, crash, [300, 1500, 2300, 3300]),
-  () => stopAt(1440, 900, crash, [4000, 4700, 5600, 7000, 9000]),
+  () => stopAt(390, 844, crash, [300, 2300, 3300, 4300]),
+  () => stopAt(1440, 900, crash, [5300, 6200, 7500, 9500, 12800]),
   scrolling,
-  () => stopAt(390, 844, request, [1000, 4200, 7800]),
-  () => stopAt(1280, 720, again, [1500, 2700, 4200, 5000]),
-  () => stopAt(390, 844, order, [3600, 4600]),
-  () => stopAt(1440, 900, down, [1500, 3000, 5200, 6100]),
+  () => stopAt(390, 844, request, [1000, 4200, 8300, 11500]),
+  () => stopAt(1280, 720, again, [1500, 2700, 4200, 5000, 7900]),
+  () => stopAt(390, 844, order, [2600, 5600]),
+  () => stopAt(1440, 900, down, [1500, 3600, 5800, 7600]),
   hidden,
   slow,
   pullEarly,

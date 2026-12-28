@@ -14,9 +14,9 @@ export type Start =
 /** 'before' in the opening scene: nobody has paid Ada and nothing has a number. */
 
 /** Every request gets its own number, or the number of the order. */
-const NUMBER = { request: (n: number) => `No. ${n}`, order: () => 'A-2000' };
+const NUMBER = { request: (n: number) => `No. ${n}`, order: (_: number, order = 'A-2000') => order };
 
-export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'order'; start: Start }) {
+export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'order'; order?: string; start: Start }) {
   const svg = root.querySelector('svg')!;
   const lines = [...root.querySelectorAll<HTMLElement>('.wall')]; // the second one is there once Ada has asked again
   const q = (s: string) => root.querySelector(s)!.getBoundingClientRect();
@@ -29,7 +29,8 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
   const uid = root.id;
   const clipRect = el(el(el(svg, 'defs'), 'clipPath', { id: `${uid}-open` }), 'path');
   const boxes = lines.map(() => el(svg, 'path', { fill: 'none', stroke: C.ink, 'stroke-linejoin': 'round' }));
-  const mark = el(svg, 'path', { fill: 'none', stroke: C.blue, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', visibility: opts.start === 'done' ? 'visible' : 'hidden' });
+  const marks = lines.map(() => el(svg, 'path', { fill: 'none', stroke: C.blue, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1, 'stroke-dasharray': '1 2' }));
+  const ticks = lines.map((_, i): number => (!i && opts.start === 'done' ? 1 : 0)); // how much of each tick is there
   const heapG = el(svg, 'g');
   const ropeG = el(svg, 'g');
   const payG = el(svg, 'g');
@@ -121,15 +122,17 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
     L.half = (gr.left - gl.right) / 2;
     L.H = L.half / 0.3;
     L.small = L.H > L.w * 0.25;
-    L.ada = L.small ? L.H * 0.44 : L.w * 0.137;
+    L.ada = L.small ? L.H * 0.52 : L.w * 0.137;
     L.boxes = lines.map((l) => ((b) => ({ x: b.left - r.left, y: b.top - r.top, s: b.width }))(l.querySelector('.box')!.getBoundingClientRect()));
     // On a phone Payments hangs above the other two, so that nothing has to cross a face or a name.
     const between = (a: number, b: number) => (L.ada + L.H * a + L.x - L.H * b) / 2;
     // It has to stay below a second line on the wall, and leave room for the numbers above it.
     const wallEnds = lines.length > 1 && lines[1].offsetLeft < L.w * 0.3 ? L.boxes[1].y + L.boxes[1].s : 0;
-    L.pay = L.small ? [Math.max(between(0.31, 0.2), L.ada + L.H * 0.68), Math.max(L.floor - L.H * 1.36, wallEnds + L.H * 0.5)] : [L.w * 0.335, L.floor - L.H * 0.72];
-    L.lever = L.small ? between(0.39, 0.3) : L.w * 0.462;
-    L.knob = L.small ? Math.max(28, L.H * 0.165) : L.H * 0.17;
+    // Where the tray comes down, it needs its place beside Payments.
+    const beside = plugButton ? L.boxes[0].x + L.boxes[0].s * 1.175 - L.H * 0.55 : Infinity;
+    L.pay = L.small ? [Math.min(beside, Math.max(between(0.31, 0.2), L.ada + L.H * 0.68)), Math.max(L.floor - L.H * 1.3, wallEnds + L.H * 0.5)] : [L.w * 0.335, L.floor - L.H * 0.72];
+    L.lever = L.small ? between(0.42, 0.33) : L.w * 0.462;
+    L.knob = L.small ? Math.max(26, L.H * 0.14) : L.H * 0.17;
     if (!busy) {
       A.x = L.x;
       if (A.grip) A.grip = boxHand();
@@ -147,16 +150,16 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
       Object.assign(lever.style, { left: `${L.lever - L.knob}px`, top: `${L.floor - leverLength() - L.knob}px`, width: `${L.knob * 2}px`, height: `${leverLength() + L.knob}px` });
       lever.style.setProperty('--knob', `${L.knob * 2}px`);
     }
-    if (bubble) Object.assign(bubble.style, { left: `${L.ada}px`, top: `${L.floor - L.H * (L.small ? 1.5 : 1.13)}px` });
+    if (bubble) Object.assign(bubble.style, { left: `${L.ada}px`, top: `${L.floor - L.H * 1.13}px` });
     if (plugButton) Object.assign(plugButton.style, { left: `${socketAt()[0]}px`, top: `${socketAt()[1]}px` });
     settle(0);
     draw();
   }
   const leverLength = () => L.H * (L.small ? 0.46 : 0.58);
-  const coinR = () => L.H * (L.small ? 0.168 : 0.185);
+  const coinR = () => L.H * (L.small ? 0.16 : 0.185);
   const palm = (i: number): P => {
     const u = L.H, up = clamp(Ada.lift[i]), dir = i ? 1 : -1;
-    return [L.ada + dir * u * mix(L.small ? 0.37 : 0.42, L.small ? 0.185 : 0.4, up), L.floor - u * mix(0.3, L.small ? 1.08 : 0.74, up) + dip[i].x * u];
+    return [L.ada + dir * u * mix(L.small ? 0.35 : 0.42, L.small ? 0.355 : 0.4, up), L.floor - u * mix(0.3, 0.74, up) + dip[i].x * u];
   };
   const inPalm = (i: number): P => ((p) => [p[0], p[1] - coinR() * 0.75] as P)(palm(i));
   const mouthAt = (): P => [L.pay[0], L.pay[1] + L.H * 0.05];
@@ -166,7 +169,10 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
   const boardAt = (i: number): P => [L.pay[0] + (pair ? (i * 0.4 - (L.small ? 0.05 : 0.12)) * L.H : 0), L.pay[1] - L.H * 0.45];
   const socketAt = (): P => [L.pay[0] - L.H * 0.2, L.pay[1] - L.H * 0.42];
   const payDoorstep = (): P => [L.pay[0] + L.H * (L.small ? 0.24 : 0.33), L.pay[1] + L.H * (L.small ? 0.29 : 0.06)];
-  const boxHand = (): P => ((b) => [b.x + b.s * 0.2 + L.H * 0.07, b.y + b.s * 0.5 + L.H * 0.1] as P)(L.boxes[0]);
+  const tickPath = (i: number): P[] => ((b) => [[b.x + b.s * 0.2, b.y + b.s * 0.5], [b.x + b.s * 0.45, b.y + b.s * 0.78], [b.x + b.s * 1.12, b.y - b.s * 0.16]] as P[])(L.boxes[i]);
+  /** The hand below the tip of its brush, which starts where the tick does. */
+  const holdBrush = ([x, y]: P): P => [x + L.H * 0.07, y + L.H * 0.1];
+  const boxHand = (i = 0) => holdBrush(tickPath(i)[0]);
   const noteAt = (i: number): P => ((b) => [b.x + b.s * 1.35 + noteSize() / 2, b.y + b.s * 0.5 - noteSize() * 0.23] as P)(L.boxes[i]);
   const noteSize = () => ((b) => Math.min(b.s * 2.6, L.w - 6 - (b.x + b.s * 1.35)))(L.boxes[0]);
   // Between Payments and the agent. On a phone over the agent's head, its string between the box and the number.
@@ -236,7 +242,7 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
       const bw = b.s * 0.11, on = !i || second ? 'visible' : 'hidden';
       lines[i].style.visibility = on;
       set(boxes[i], { d: `M${b.x + bw / 2} ${b.y + bw / 2}h${b.s - bw}v${b.s - bw}h${bw - b.s}z`, 'stroke-width': bw, visibility: on });
-      if (!i) set(mark, { d: `M${b.x + b.s * 0.2} ${b.y + b.s * 0.5}L${b.x + b.s * 0.45} ${b.y + b.s * 0.78}L${b.x + b.s * 1.12} ${b.y - b.s * 0.16}`, 'stroke-width': bw * 1.7 });
+      set(marks[i], { d: `M${tickPath(i).join('L')}`, 'stroke-width': bw * 1.7, 'stroke-dashoffset': 1 - ticks[i], visibility: ticks[i] ? on : 'hidden' });
     });
     notes.forEach((n, i) => set(n.g, { transform: `translate(${noteAt(i)}) scale(${noteSize()})` }));
 
@@ -310,7 +316,7 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
     const u = L.H, x = L.ada, y = L.floor, w = u * 0.3, r = w * 0.7, sink = (dip[0].x + dip[1].x) * u * 0.3, top = y - u * 0.93 + sink;
     [0, 1].forEach((i) => {
       const dir = i ? 1 : -1, lift = clamp(Ada.lift[i]);
-      set(adaArms[i], { d: limb([x + dir * w * 0.72, y - u * 0.5 + sink], palm(i), u * (L.small ? mix(0.36, 0.68, lift) : mix(0.6, 0.46, lift)), -dir * mix(1, L.small ? 1 : -1, lift)), 'stroke-width': u * 0.085 });
+      set(adaArms[i], { d: limb([x + dir * w * 0.72, y - u * 0.5 + sink], palm(i), u * mix(L.small ? 0.36 : 0.6, L.small ? 0.4 : 0.46, lift), -dir * mix(1, -1, lift)), 'stroke-width': u * 0.085 });
     });
     set(adaBun, { cx: x - u * 0.02, cy: top - u * 0.05, r: u * 0.085 });
     set(adaBody, { d: `M${x - w} ${y}C${x - w} ${y - u * 0.35} ${x - r} ${y - u * 0.4} ${x - r} ${top + w * 0.72}A${r} ${w * 0.72} 0 0 1 ${x + r} ${top + w * 0.72}C${x + r} ${y - u * 0.4} ${x + w} ${y - u * 0.35} ${x + w} ${y}Z` });
@@ -357,7 +363,7 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
     const far = (a: P, h: P, hold: P | null, slack: number) => Math.max(u * 0.42, hold ? Math.hypot(h[0] - a[0], h[1] - a[1]) * slack : 0);
     set(limbs[0], { d: limb(sl, hl, far(sl, hl, A.touch, lever && !L.small ? mix(1.5, 1.1, S.sunk) : 1.1), L.small ? -1 : mix(-1, 1, up(sl, hl))), 'stroke-width': u * 0.075 });
     const left = (sr[0] - hr[0]) / (u * 0.4);
-    const elbow = bend(sr, hr, far(sr, hr, A.grip, left > 0 ? mix(1.04, 1.17, clamp(left)) : A.brush ? 1.1 : 1.04), mix(1, clamp(left, -1, 1), up(sr, hr)));
+    const elbow = bend(sr, hr, far(sr, hr, A.grip, left > 0 ? mix(1.04, 1.17, clamp(left)) : A.brush && notes.length < 2 ? 1.1 : 1.04), mix(1, clamp(left, -1, 1), up(sr, hr)));
     let [c1, c2] = [mixP(sr, elbow, 2 / 3), mixP(hr, elbow, 2 / 3)];
     if (L.small && A.grip) {
       // On a phone the wall is right above, so it goes round the side of the head first.
@@ -451,13 +457,14 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
   };
   const drop = (t: Tag | null) => t?.g.remove();
   const newTag = (parent: Element, text: string): Tag => ({ text, g: drawTag(parent, text, text.startsWith('No') ? C.blue : C.red) });
-  const request = (n: number) => notes.push(newTag(noteG, NUMBER[opts.numbers!](n)));
+  const request = (n: number) => notes.push(newTag(noteG, NUMBER[opts.numbers!](n, opts.order)));
   const send = (text: string, from: P, to: number, t: number) => {
     const sent: Sent = { ...newTag(boardG, text), from, to, t, held: false };
     board.push(sent);
     return sent;
   };
 
+  const label = () => lines.forEach((l, i) => l.querySelector('.box')!.setAttribute('aria-label', ticks[i] ? 'ticked' : 'not ticked'));
   const room = {
     wake,
     pause,
@@ -502,12 +509,13 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
       if (!A.on || A.y > 1) Object.assign(A, { on: true, y: 0, x: L.w + L.H * 0.3, ...REST, touch: null, grip: null, sx: 1, sy: 1, wide: 1, mouth: 0.4, rot: 0 }), (handsLoose = false);
       const walks = Math.abs(A.x - L.x) > 2, writes = start === 'paid';
       letGo();
-      const [s, a, p, ada] = [{ ...S }, { ...A }, { ...pay }, { ...Ada, lift: [...Ada.lift] }];
+      const [s, a, p, ada, drawn] = [{ ...S }, { ...A }, { ...pay }, { ...Ada, lift: [...Ada.lift] }, [...ticks]];
       Object.assign(A, { brush: writes ? 1 : 0 });
       const hand = toPage(a.right);
       await tween(walks ? 520 : 340, (t) => {
         Object.assign(S, { door: s.door * (1 - t), heapHop: 0, tile: s.tile * (1 - t), tray: s.tray * (1 - t), sunk: s.sunk * (1 - t), bubble: mix(s.bubble, 1, t) });
         Object.assign(A, { x: mix(a.x, L.x, t), step: walks ? t * 4 : 0, rot: mix(a.rot, writes ? 3 : 0, t), sx: mix(a.sx, 1, t), sy: mix(a.sy, 1, t), wide: mix(a.wide, 1, t), mouth: mix(a.mouth, 0.4, t), left: mixP(a.left, REST.left, t), look: mixP(a.look, writes ? [0.9, -1] : [0, 0], t) });
+        drawn.forEach((v, i) => (ticks[i] = mix(v, !i && start === 'done' ? 1 : 0, t)));
         if (writes) A.grip = mixP(hand, boxHand(), t);
         else A.right = mixP(a.right, REST.right, t);
         Object.assign(pay, { mouth: p.mouth * (1 - t), asleep: p.asleep * (1 - t) });
@@ -520,6 +528,7 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
       for (const { c, stays } of all) if (stays) land(c, 0);
         else c.g.remove();
       coins.splice(kept);
+      label();
       Object.assign(S, { tiled: 0 });
       A.step = 0;
       if (!writes) A.right = REST.right;
@@ -528,6 +537,12 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
       wake();
     },
 
+    /** The one thing to press here moves once, to show that it is the visitor's now. */
+    async nudge() {
+      if (pull) pull.p.v = lever ? 6 : 9;
+      else await tween(420, (t) => (S.bubble = 1 + Math.sin(t * Math.PI) * 0.15), linear);
+      wake();
+    },
     /** The lever or the plug goes by itself, as if somebody pulled it. */
     async pressItself() {
       if (!pull) return;
@@ -536,15 +551,29 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
       p.target = 0;
     },
     /** Brush up at the empty box. */
-    async lift() {
+    async lift(i = 0) {
       A.grip = shoulder(1);
       A.brush = 1;
-      await pose(420, { grip: boxHand(), look: [0.9, -1], rot: 3 });
+      await pose(420, { grip: boxHand(i), look: [0.9, -1], rot: 3 });
     },
-    /** Looks up at its note. */
-    async read() {
+    /** Payments has settled it, so the agent ticks the box of this request. */
+    async tick() {
+      const i = notes.length > 1 ? 1 : 0, [a, b, c] = tickPath(i);
+      await pause(700);
+      await room.lift(i);
+      await tween(320, (t) => {
+        ticks[i] = t;
+        A.grip = holdBrush(t < 0.25 ? mixP(a, b, t / 0.25) : mixP(b, c, (t - 0.25) / 0.75));
+      });
+      label();
+      await pause(160);
+      await pose(360, { grip: shoulder(1), look: [0, 0], rot: 0 });
+      Object.assign(A, { grip: null, brush: 0, right: REST.right });
+    },
+    /** Looks up at the wall, long enough for somebody else to look there too. */
+    async read(ms = 320) {
       await pose(200, { look: [0.75, -0.9] });
-      await pause(320);
+      await pause(ms);
     },
     async reach() {
       A.touch = shoulder(-1);

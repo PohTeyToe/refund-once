@@ -130,7 +130,7 @@ ended. Nothing plays in a hidden tab. The page says "number" where this README s
 2. **The usual fix**, a number per request (the key from the tool call id). It holds when the agent crashes.
 3. **Ada asks again**, still with a number per request, and is paid twice.
 4. **The order number** (the key from the order, asking the payment service first). Ada asks again.
-5. **Payments is down.** Nothing is paid and the order is left for a person. This one is the refund code alone, without an agent
+5. **Payments is down.** Another order of Ada's. Nothing is paid and the order is left for a person. This one is the refund code alone, without an agent
    (`data/frameworks/cases.json`).
 6. **Money Ada shouldn't have.** One coin for each of 100 runs that did, rounded, per guard, over all runs in the first table above. A screen
    reader gets a table per framework.
