@@ -12,7 +12,7 @@ same tool call and nothing else. These get past it, and past the ledger, whose r
   new tool call id, so a new key.
 - **The customer asks twice.** Two messages are two runs with two tool call ids.
 - **The key is older than 24 hours.** Stripe can drop it by then and treats the request as new.
-- **On LangGraph, a crash before the last step is stored**, when the refund answers faster than the save.
+- **On LangGraph and the Vercel AI SDK, a crash before the model's answer is stored**, when the refund answers faster than the save.
 
 A key made from the order covers all four, if the refund code also asks the payment service about the
 order before it pays. That is the `order` guard in `bench/src/agent/refund.ts`.

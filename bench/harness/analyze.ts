@@ -219,6 +219,16 @@ for (const e of ready)
   for (const [name, version] of Object.entries(e!.packages as Record<string, string>))
     packages[(packages[name] ?? version) === version ? name : `${name} (${e!.config})`] = version;
 
+// How long a run got to finish, and how long the harness then waited for a late duplicate. Logged with every
+// stack since 2026-12-27. Before that run-all.sh and run-frameworks.sh set them, to these values.
+const hasSplit = cellOut.some((c) => c.config === 'split');
+const limits: Record<string, { deadlineSec: number; settleSec: number }> = {};
+for (const e of ready)
+  limits[e!.config] = {
+    deadlineSec: e!.deadlineSec ?? (e!.config === 'ai-sdk' ? 120 : 45),
+    settleSec: e!.settleSec ?? (e!.config === 'split' ? 10 : 5),
+  };
+
 const meta = {
   core: cores[0] ?? null,
   packages,
@@ -231,8 +241,8 @@ const meta = {
   captureRuns: all.filter((r) => isCapture(r.stack)).length,
   variantRuns: all.filter((r) => isVariant(r.stack)).length,
   attributionCheck: { ...check, countChanges: check.countChanges.length },
-  deadlineSec: 45,
-  settleSec: { single: 5, split: 10 },
+  // The two Mastra sets keep the first form. A set with other frameworks has one entry per framework instead.
+  ...(hasSplit || !ready.length ? { deadlineSec: 45, settleSec: { single: 5, split: 10 } } : { limits }),
 };
 
 const variants = stacks.filter(isVariant).map((s) => ({ stack: s, ...summarize(all.filter((r) => r.stack === s)) }));
@@ -258,8 +268,6 @@ for (const s of stacks) {
 }
 
 // headline.json and the K2 timelines are about the split setup. A set without it stops here.
-const hasSplit = cellOut.some((c) => c.config === 'split');
-
 // Headline. First the result the docs don't predict: in the split setup an API crash
 // mid-step fails the run (K1, K2, K3, both arms). Then the cost of the documented
 // at-least-once replay at K2, without and with the documented idempotency key.

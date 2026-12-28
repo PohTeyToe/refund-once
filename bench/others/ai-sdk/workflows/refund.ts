@@ -1,6 +1,6 @@
 // The refund agent on the Vercel AI SDK 7.1.21 with WorkflowAgent, its durable agent, set up as in
 // https://ai-sdk.dev/docs/agents/workflow-agent: the agent runs in a 'use workflow' function and every
-// tool in a 'use step' function. State is in Postgres (https://useworkflow.dev/worlds/postgres) with
+// tool in a 'use step' function. State is in Postgres (https://workflow-sdk.dev/worlds/postgres) with
 // WORKFLOW_POSTGRES_JOB_LOCK_STALE_SECONDS=30, as its production page advises. All read 2026-12-27.
 //
 // The AI SDK's docs name both keys: toolCallId "deduplicates replays of the same tool call after a

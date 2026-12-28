@@ -554,7 +554,7 @@ const MASTRA = ['@mastra/core', '@mastra/pg', '@mastra/redis-streams', '@mastra/
 const installed = (name: string) => JSON.parse(readFileSync(`node_modules/${name}/package.json`, 'utf8')).version as string;
 const packages = other ? other.versions() : Object.fromEntries(MASTRA.map((p) => [p, installed(p)]));
 const machine = `${process.env.GITHUB_ACTIONS ? 'GitHub Actions, ' : ''}${cpus()[0].model.trim()}, ${cpus().length} threads`;
-hlog('stack_ready', { config, arm, latencyMs: Number(a.latency), ports, machine, packages, node: process.version, timings: { reclaimIdleMs: process.env.BENCH_RECLAIM_IDLE_MS ?? 8000 } });
+hlog('stack_ready', { config, arm, latencyMs: Number(a.latency), deadlineSec: DEADLINE_MS / 1000, settleSec: SETTLE_MS / 1000, ports, machine, packages, node: process.version, timings: { reclaimIdleMs: process.env.BENCH_RECLAIM_IDLE_MS ?? 8000 } });
 
 const points = a.points!.split(',');
 const n = Number(a.n);

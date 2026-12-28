@@ -22,6 +22,7 @@ $('#counts').textContent =
   `Paid twice: ${count(none.twice)} of ${count(none.runs)} agent runs with no key, ${count(key.twice)} of ${count(key.runs)} with a key per request, ${count(order.twice)} of ${count(order.runs)} with a key from the order.` +
   (lack.length ? ` The key per request can’t be built in ${list(lack)}.` : '');
 $('#old').textContent = `After a restart from an older save, the key per request paid twice in ${twice(oldKey)} of ${oldKey.length} runs, the order’s key in ${twice(oldOrder)} of ${oldOrder.length}.`;
+$('#instant').textContent = `When the model and the payment service answer at once, the key per request also paid twice after a plain crash: ${list(data.instant.map((v) => `in ${v.twice} of ${v.runs} runs on ${v.framework}`))}.`;
 $('#makers').textContent = list(data.heaps.map((h) => h.framework));
 const fold = $<HTMLDetailsElement>('#programmers');
 const unfold = () => {

@@ -17,7 +17,7 @@ if len(sys.argv) < 4:
     runs = int(sys.argv[1]) if len(sys.argv) > 1 else 20
     out = {"crewai": importlib.metadata.version("crewai"), "runs": runs}
     for mode in ("checkpoint", "persist"):
-        counts = []
+        counts, replies = [], 0
         for _ in range(runs):
             with tempfile.TemporaryDirectory() as folder:
                 env = {**os.environ, "CREWAI_DISABLE_TELEMETRY": "true", "OTEL_SDK_DISABLED": "true", "CREWAI_STORAGE_DIR": folder}
@@ -27,8 +27,10 @@ if len(sys.argv) < 4:
                 ]
                 if codes[0].returncode != -signal.SIGKILL or codes[1].returncode != 0:
                     sys.exit(f"{mode}: {codes[0].returncode}, {codes[1].returncode}\n{codes[0].stderr}\n{codes[1].stderr}")
-                counts.append(Path(folder, "effects").read_text().split().count("refund"))
-        out[mode] = {"refunded once": counts.count(1), "refunded twice": counts.count(2), "replied": runs}
+                effects = Path(folder, "effects").read_text().split()
+                counts.append(effects.count("refund"))
+                replies += effects.count("reply")
+        out[mode] = {"refunded once": counts.count(1), "refunded twice": counts.count(2), "replies": replies}
     print(json.dumps(out))
     sys.exit()
 

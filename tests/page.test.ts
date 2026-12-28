@@ -2,12 +2,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { CONFIGS } from '../src/guards.ts';
+import { CONFIGS, crashCount, CRASHES } from '../src/guards.ts';
 import { inHundred, pageData, PLAYED, SHOWN, total } from '../src/page-data.ts';
 
 const text = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const json = (f: string) => JSON.parse(text(`data/${f}`));
 const results = json('frameworks/results.json');
+// The rows the README's tables add up: a crash that only repeats another one is left out.
+const counted = results.cells.filter((c: any) => !CONFIGS.find((f) => f.id === c.config)?.repeats?.includes(c.point));
 const page = pageData(results, json('frameworks/cases.json'));
 const measured = CONFIGS.filter((f) => results.cells.some((c: any) => c.config === f.id));
 
@@ -20,20 +22,27 @@ test('the runs behind the endings and the heaps are the measured ones', () => {
   const sum = (cs: any[], k: string) => cs.reduce((n, c) => n + c[k], 0);
   for (const [arm, points] of Object.entries(PLAYED))
     for (const point of points) {
-      const cells = results.cells.filter((c: any) => c.arm === arm && c.point === point);
+      const cells = counted.filter((c: any) => c.arm === arm && c.point === point);
       const runs = page.runs[`${arm}|${point}`];
       assert.deepEqual([runs.length, runs.filter((n) => n === 2).length], [sum(cells, 'runs'), sum(cells, 'paidTwice')], `${arm} ${point}`);
     }
   for (const { id } of SHOWN) {
-    const cells = results.cells.filter((c: any) => c.arm === id && c.point !== 'K0');
+    const cells = counted.filter((c: any) => c.arm === id && c.point !== 'K0');
     const all = total(page.heaps, id);
     assert.deepEqual([all.runs, all.twice], [sum(cells, 'runs'), sum(cells, 'paidTwice')], id);
     if (id === 'order') assert.equal(all.twice, 0);
+    const rows = Object.keys(CRASHES).map((point) => crashCount(results.cells, point, id));
+    assert.deepEqual([all.runs, all.twice], [sum(rows, 'runs'), sum(rows, 'twice')], `${id}: not what the README's table adds up to`);
   }
 });
 
+test('a plain crash with instant answers is told as measured', () => {
+  assert.ok(page.instant.length > 0);
+  for (const v of page.instant) assert.ok(v.twice > 0 && v.twice <= v.runs, v.framework);
+});
+
 test('out of 100 is rounded, and only 0 when it never happened', () => {
-  assert.deepEqual([[560, 1120], [240, 960], [1, 1000], [0, 1120]].map(([twice, runs]) => inHundred({ twice, runs })), [50, 25, 1, 0]);
+  assert.deepEqual([[540, 1100], [240, 960], [1, 1000], [0, 1100]].map(([twice, runs]) => inHundred({ twice, runs })), [49, 25, 1, 0]);
 });
 
 // The sentences in src/story.ts explain one ending each. If the data ever disagrees, they have to change.

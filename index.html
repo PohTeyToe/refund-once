@@ -89,7 +89,7 @@
         </ul>
         <div class="say">
           <h2>Money Ada shouldn’t have.</h2>
-          <p class="line">Out of 100 tests with a crash or a second message.</p>
+          <p class="line">How many of 100 tests paid twice, after a crash or a second message.</p>
         </div>
         <div class="unseen"><table><caption>Agent runs that paid twice after a crash or a second message, by framework and guard</caption></table></div>
       </section>
@@ -112,6 +112,8 @@ async function refundOnce(order) {
           <button id="copy" type="button">Copy</button>
           <p id="counts"></p>
           <p id="old"></p>
+          <p id="instant"></p>
+          <p>The scripted model always asks for the refund again when it is asked again. A real one might not.</p>
           <p>Tested on, and not affiliated with, <span id="makers"></span>. Crash and resume was measured before in <a href="https://arxiv.org/abs/2608.03836">Resume Means Resume</a>.</p>
           <p class="links"><a href="https://github.com/PohTeyToe/refund-once/blob/main/bench/src/agent/refund.ts">The real guard</a> <a href="https://github.com/PohTeyToe/refund-once#readme">Data and limits</a></p>
         </details>

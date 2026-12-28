@@ -12,8 +12,8 @@ type ChatMessage = { role: string; content?: string | { text?: string }[] | null
 
 const text = (c: ChatMessage['content']) => (typeof c === 'string' ? c : (c ?? []).map((p) => p.text ?? '').join(' '));
 
-/** Chat messages to the prompt shape decide() reads. A tool message that isn't JSON is no result: CrewAI
- *  sends one after a crash that says the call was interrupted and to call the tool again if needed. */
+/** Chat messages to the prompt shape decide() reads. The bench's tools answer in JSON. A tool message that
+ *  isn't JSON is a framework's own words about a call that failed, so the model asks again. */
 export function toPrompt(messages: ChatMessage[]): Msg[] {
   const names = new Map(messages.flatMap((m) => m.tool_calls ?? []).map((c) => [c.id, c.function.name]));
   return messages.flatMap((m): Msg[] => {
