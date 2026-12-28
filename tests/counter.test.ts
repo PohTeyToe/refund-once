@@ -82,12 +82,11 @@ test('more crashes than were measured are never left standing without saying so'
   for (let first = 1; first < 4; first += 0.1) {
     const film = new Film(WIDE);
     let crashes = 0;
-    while (film.t < 30 && !film.last) {
+    while (film.t < 30 && film.order === 1045) {
       film.lastHand = film.t;
       if (film.plug.in && film.t > first + crashes * 1.7 && crashes < 4) film.cut('hand'), crashes++;
       film.step(DT);
-      if (!film.leaving) assert.equal(film.beyond, film.events > 1);
-      if (film.pile > 2) assert.ok(film.beyond);
+      if (film.pile > 2) assert.ok(film.beyond, `${film.pile} banknotes and no word about it${film.leaving ? ', on the way out' : ''}`);
     }
   }
 });

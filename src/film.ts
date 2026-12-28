@@ -68,7 +68,7 @@ export class Film extends Counter {
   }
   /** More crashes in one round than the real runs had. */
   get beyond() {
-    return this.events > 1 && !this.leaving;
+    return this.events > 1;
   }
   /** All but one: whoever checks first pays once, and the cat sits on what the headline says. */
   private sweep() {

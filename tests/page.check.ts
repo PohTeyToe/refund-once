@@ -27,14 +27,22 @@ async function open(width: number, height: number, still = false, hash = ''): Pr
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.addInitScript(() => {
+  await page.addInitScript((still) => {
     const raf = requestAnimationFrame;
     (window as any).frames_ = 0;
     window.requestAnimationFrame = (f) => ((window as any).frames_++, raf(f));
+    // The smallest words drawn inside a picture, in pixels on the screen. The dollar sign is a drawing.
+    const small = ((window as any).drawn = {} as Record<string, number>), write = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text: string, ...at: [number, number]) {
+      const { b, d } = this.getTransform(), px = (parseFloat(this.font.match(/([\d.]+)px/)![1]) * Math.hypot(b, d)) / (this.canvas.width / (this.canvas.clientWidth || Infinity));
+      // In a still picture the last drawing counts: WebKit draws a few times while its window finds its size.
+      if (text !== '$' && this.canvas.clientWidth) small[text] = still ? px : Math.min(small[text] ?? Infinity, px);
+      return write.call(this, text, ...at);
+    };
     // Every round the visitor is told about, in order.
     (window as any).said = [];
     addEventListener('DOMContentLoaded', () => new MutationObserver(() => (window as any).said.push(document.querySelector('#heard')!.textContent)).observe(document.querySelector('#heard')!, { childList: true }));
-  });
+  }, still);
   await page.goto(url + hash);
   await page.waitForFunction(() => document.querySelector<HTMLElement>('#film .plug')!.style.left && (document.body.classList.contains('calm') || document.querySelector<HTMLElement>('#film')!.dataset.phase));
   const press = async (sel: string) => {
@@ -143,8 +151,8 @@ async function seven(width: number, height: number) {
       sums.forEach((e, i) => assert.ok(up[i] > (e?.[0] ?? 0) - 0.6 && up[i] < (e?.[0] ?? 0) + 6, `${robots[i].name}: ${up[i]} banknotes high instead of ${e?.[0] ?? 0}`));
     }
     assert.equal(await tall(), high, 'the page changes its height');
-    // Whoever can't ask is closed for this question, and only for this one.
-    assert.deepEqual(await page.locator('#tools b.none').evaluateAll((all) => all.filter((e) => e.checkVisibility()).map((e) => e.textContent)), ask === 1 ? ['can’t ask this'] : []);
+    // Whoever wasn't tested is closed for this question, and only for this one.
+    assert.deepEqual(await page.locator('#tools b.none').evaluateAll((all) => all.filter((e) => e.checkVisibility()).map((e) => e.textContent)), ask === 1 ? ['not tested'] : []);
     const seen = await page.locator('#real').evaluate((e) => [e.querySelector('#question')!, e.querySelector('#events')!].map((q) => q.getBoundingClientRect()).every((q) => q.top >= 0 && q.bottom <= innerHeight));
     assert.ok(seen, `${width}x${height}: the question and the answer don't fit on one screen`);
     if (ask === 1) await shot(o, 'seven-visit');
@@ -165,6 +173,8 @@ async function changes() {
       const look = (when: string) => {
         const text = [...document.querySelectorAll('#events p, #tools small')].map((e) => e.textContent!.trim()).join('');
         const low = [...document.querySelectorAll<HTMLElement>('.money')].every((c) => new DOMMatrix(getComputedStyle(c).transform).m42 > 40 * 4 * parseFloat(getComputedStyle(c).getPropertyValue('--k')));
+        const dark = document.querySelectorAll('#tools .off').length;
+        if (dark && when === 'at once') wrong.push(`choice ${i}: still dark over ${dark}`);
         if (text || !low) wrong.push(`choice ${i}, ${when}: "${text}"${low ? '' : ', old money'}`);
       };
       look('at once');
@@ -194,11 +204,37 @@ async function legible() {
     assert.deepEqual(small, [], `${o.name}: too small to read`);
     await done(o, 'legible');
   }
+  for (const less of [true, false])
+    for (const [w, h] of [[320, 568], [360, 640], [390, 844], [844, 390], [768, 1024], [1024, 600], [1440, 900]]) {
+      const o = await open(w, h, less);
+      await o.page.waitForTimeout(300);
+      if (!less) {
+        await o.page.evaluate(() => Object.keys((window as any).drawn).forEach((k) => delete (window as any).drawn[k]));
+        await moment(o.page, '#film', 'danger', 2);
+      }
+      const small = await o.page.evaluate(() => Object.entries((window as any).drawn as Record<string, number>).filter(([, px]) => px < 12.95));
+      assert.ok(await o.page.evaluate(() => 'Paid twice' in (window as any).drawn));
+      assert.deepEqual(small, [], `${o.name}: words in the picture are too small to read`);
+      if (less) await shot(o, 'still');
+      await done(o, 'legible pictures');
+    }
   const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
   const colour = (name: string) => css.match(new RegExp(`--${name}: (#\\w{6})`))![1];
   const light = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((n, x, i) => n + x * [0.2126, 0.7152, 0.0722][i], 0);
   const contrast = (a: string, b: string) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  assert.ok(contrast('#ffffff', colour('floor')) >= 4.5 && contrast(colour('yellow'), colour('floor')) >= 3 && contrast(colour('ink'), colour('yellow')) >= 4.5 && contrast(colour('ink'), colour('wall')) >= 4.5);
+  assert.ok(contrast('#ffffff', colour('floor')) >= 4.5 && contrast(colour('yellow'), colour('floor')) >= 3 && contrast(colour('ink'), colour('yellow')) >= 4.5 && contrast(colour('ink'), colour('wall')) >= 4.5 && contrast(colour('ink'), colour('dim')) >= 4.5 && contrast(colour('ink'), colour('white')) >= 4.5);
+}
+
+/** Scrolled halfway past, the switch still plays out: the money goes, and the headline follows. */
+async function halfway() {
+  const o = await open(1280, 800), { page } = o;
+  await page.waitForFunction(() => document.querySelector<HTMLElement>('#film')!.dataset.paid === '2', null, { timeout: 15_000 });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => scrollTo(0, innerHeight * 0.45));
+  await page.waitForTimeout(200);
+  await page.locator('#check').click();
+  await page.waitForFunction(() => /pays you once\.$/.test(document.querySelector('h1')!.innerText.trim()), null, { timeout: 2000 });
+  await done(o, 'the switch, scrolled halfway past');
 }
 
 /** Nothing moves that isn't in view, and a plug held in the hand comes back when it is let go. */
@@ -337,7 +373,7 @@ async function sizes() {
 }
 
 // Three at a time: more would only measure how busy the machine is.
-const work = [() => film(390, 844), () => film(1440, 900), () => seven(1440, 900), () => seven(390, 844), () => seven(360, 640), () => seven(1280, 600), () => seven(1280, 800), quiet, sizes, changes, keyboard, legible, () => calm(390, 664), () => calm(1280, 720), thumb, programmers];
+const work = [() => film(390, 844), () => film(1440, 900), () => seven(1440, 900), () => seven(390, 844), () => seven(360, 640), () => seven(1280, 600), () => seven(1280, 800), quiet, sizes, changes, halfway, keyboard, legible, () => calm(390, 664), () => calm(1280, 720), thumb, programmers];
 await Promise.all([0, 1, 2].map(async () => {
   for (let next; (next = work.shift()); ) await next();
 }));

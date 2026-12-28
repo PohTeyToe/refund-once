@@ -28,14 +28,15 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
 .stage:not(.tall) .plug { background: none; }
 #check { display: flex; align-items: center; gap: 0.55em; font-size: max(13px, calc(25 * var(--u))); line-height: 1.08; text-align: left; }
 .tall #check { font-size: max(13px, calc(26 * var(--u))); }
-#limit { position: absolute; font-weight: 600; font-size: max(13px, calc(29 * var(--u))); line-height: 1.1; text-align: center; text-wrap: balance; pointer-events: none; will-change: opacity; }
+#limit { position: absolute; font-weight: 600; font-size: max(13px, calc(29 * var(--u))); line-height: 1.1; text-align: center; text-wrap: balance; pointer-events: none; will-change: opacity; padding: 0.35em 0.5em 0.4em; border-radius: 0.35em; background: var(--white); }
 /* Never taken out of the page: the browser would rebuild its layers, and other words would be gone for a frame. */
 #limit[aria-hidden='true'] { opacity: 0; }
 #check i { position: relative; flex: none; width: 3.2em; height: 1.9em; border-radius: 1em; background: var(--ink); }
 #check i::after { content: ''; position: absolute; left: 0.22em; top: 0.22em; width: 1.46em; height: 1.46em; border-radius: 50%; background: var(--white); transition: transform 0.09s; }
 #check[aria-checked='true'] i { background: var(--note); }
 #check[aria-checked='true'] i::after { transform: translateX(1.3em); }
-[data-light='dark'] :is(#check, #limit) { color: var(--white); }
+[data-light='dark'] #check { color: var(--white); }
+[data-light='dark'] #limit { background: var(--dim); }
 .words { position: absolute; inset: auto 0 0; display: flex; align-items: end; gap: 10px 26px; padding: 12px 40px 22px; color: #fff; }
 .words p { padding-bottom: 6px; }
 .words p a { display: inline-block; padding: 10px 0; margin: -10px 0; }
@@ -69,7 +70,7 @@ h2 { font-size: clamp(26px, 3vw, 46px); }
 #tools li:last-child::after { right: -100vw; }
 #tools li.off .money { opacity: 0.5; }
 /* The number of the visit, on the robot's apron. */
-#tools b { display: none; position: absolute; top: calc((360 - var(--top)) * var(--k)); left: calc(50% + 8 * var(--k)); width: calc(118 * var(--k)); height: calc(96 * var(--k)); background: #ffd338; color: #1b1830; font-size: calc(84 * var(--k)); line-height: calc(96 * var(--k)); }
+#tools b { display: none; position: absolute; top: calc((360 - var(--top)) * var(--k)); left: calc(50% + 8 * var(--k)); width: calc(118 * var(--k)); height: calc(96 * var(--k)); background: #ffd338; color: #1b1830; font-size: max(13px, calc(84 * var(--k))); line-height: calc(96 * var(--k)); }
 #real[data-asks='key'] #tools b { display: block; }
 /* Closed for this question, and the sign says so. */
 #tools b.none { translate: -50% -100%; top: calc((286 - var(--top)) * var(--k)); left: calc(50% + 54 * var(--k)); width: min-content; min-width: 4.5em; height: auto; padding: 0.2em 0.4em; border: max(2px, calc(5 * var(--k))) solid #1b1830; border-radius: 0.3em; background: #fff; font-size: max(13px, calc(38 * var(--k))); line-height: 1.05; }
@@ -97,6 +98,8 @@ pre { overflow-x: auto; max-width: 760px; margin: 10px 0; padding: 18px 20px; bo
 #copy { min-height: 44px; padding: 0 18px; border: 2px solid var(--white); border-radius: 10px; }
 .links a { margin-right: 18px; }
 
+/* Three pictures, one below the other, each high enough for its words to be read. */
+.calm #film.tall { min-height: 830px; }
 .calm #film .plug, .calm #film .grip, .calm #check { display: none; }
 .calm .tall .words .pause { position: static; margin-left: auto; }
 

@@ -35,7 +35,7 @@ film.onDraw = (show) => {
 };
 check.addEventListener('click', () => {
   film.show.setCheck(!film.show.check, 'hand');
-  touched();
+  film.onHand(); // it plays on, also when the page is scrolled halfway past it
   film.draw();
 });
 
@@ -87,7 +87,7 @@ const sentences = ACCIDENTS.map((a) => ASKS.map((ask) => sentence(ask, a)));
 $('#all').append(
   ...[['Tool', ...SHOWN.flatMap((a) => [`${a.label}: crash right after paying`, `${a.label}: asked twice`])], ...robots.map((r) => [r.name, ...ASKS.flatMap((ask) => ACCIDENTS.map((accident) => {
     const its = ending(r, ask, accident);
-    return its ? `${its[0]} of ${its[2]}` : 'not possible';
+    return its ? `${its[0]} of ${its[2]}` : 'not tested';
   }))])].map((cells, line) => {
     const tr = document.createElement('tr');
     tr.append(...cells.map((text, i) => Object.assign(document.createElement(line && i ? 'td' : 'th'), { textContent: text, scope: line ? 'row' : 'col' })));
@@ -166,7 +166,7 @@ function layout() {
   film.put(limit, lx, ly, lw);
   film.put(check, x, y, L.tall ? L.W - x - 6 : 420, L.floor - y);
   for (const e of all<HTMLCanvasElement>('#events canvas')) icon(e);
-  row.layout(film.root.clientHeight, sentences);
+  row.layout(Math.min(film.root.clientHeight, innerHeight), sentences);
 }
 document.fonts.load('600 40px Jost').then(() => {
   setCalm(calm);

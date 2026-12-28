@@ -261,7 +261,7 @@ export function sign(L: Layout, s: Counter) {
     }
   g.transform(face, 0.16 * depth * face, 0, 1, 0, 0);
   rr(-112, -36, 224, 72, 12, bad ? U.floor : ok ? U.white : U.sky);
-  if (t) text(t, 0, 2, t.length > 11 ? 36 : 40, ok ? U.ink : U.white);
+  if (t) text(t, 0, 2, t.length > 11 ? 37 : 40, ok ? U.ink : U.white);
   g.restore();
 }
 export function note(x: number, y: number, rot: number, s = 1) {
@@ -380,8 +380,8 @@ export function toy(x: number, y: number, rot: number, n: number, s = 1) {
   g.save();
   g.translate(-22, 36);
   g.rotate(-rot * 0.8 - 0.06);
-  rr(-38, -18, 76, 37, 6, P.white);
-  text(`${n}`, 0, 2, 29, P.ink);
+  rr(-41, -19, 82, 39, 6, P.white);
+  text(`${n}`, 0, 2, 33, P.ink);
   g.restore();
   g.restore();
 }

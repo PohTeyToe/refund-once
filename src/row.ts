@@ -78,7 +78,7 @@ export class Row {
   private get plan() {
     return this.ask === 'order' ? IN_VAIN : PLAN;
   }
-  /** It can't ask that: its stall stays closed for this question. */
+  /** This question wasn't tested there: its stall stays closed. */
   private shut(i: number) {
     return !!this.ask && !ending(this.robots[i], this.ask, 'K2');
   }
@@ -103,8 +103,8 @@ export class Row {
       const [robot, money, cat] = ['robot', 'money', 'cat'].map((name) => Object.assign(document.createElement('canvas'), { className: name, ariaHidden: 'true' }));
       const floor = document.createElement('i'), spot = document.createElement('li'), small = document.createElement('small');
       floor.append(money);
-      // The number of the visit, held up while that is what they ask about. One of them never gets to know it: closed.
-      const visit = Object.assign(document.createElement('b'), { ariaHidden: 'true', className: ending(r, 'key', 'K2') ? '' : 'none', textContent: 'can’t ask this' });
+      // The number of the visit, held up while that is what they ask about. One of them isn't told: closed.
+      const visit = Object.assign(document.createElement('b'), { ariaHidden: 'true', className: ending(r, 'key', 'K2') ? '' : 'none', textContent: 'not tested' });
       // Two of its words go where there is no room for them.
       const word = (className: string) => Object.assign(document.createElement('span'), { className });
       const count = [document.createTextNode('\u00a0'), word('wide'), word('twice'), document.createTextNode(''), word('wide'), word('narrow'), document.createTextNode('')];
@@ -116,7 +116,7 @@ export class Row {
       return bay;
     });
   }
-  /** Tests that paid twice and all tests, up to and with this accident. Null: it can't ask that. */
+  /** Tests that paid twice and all tests, up to and with this accident. Null: that wasn't tested. */
   private sum(i: number, accident: number): [number, number] | null {
     const its = ACCIDENTS.slice(0, accident + 1).map((a) => ending(this.robots[i], this.ask!, a));
     return its.every(Boolean) ? [its.reduce((n, e) => n + e![0], 0), its.reduce((n, e) => n + e![2], 0)] : null;
@@ -144,7 +144,7 @@ export class Row {
     });
     this.onChange();
     this.tell();
-    this.draw(calm);
+    this.draw(calm, true);
   }
   /** Everybody who listens hears what has begun and what is over by now. */
   private tell() {
@@ -259,7 +259,7 @@ export class Row {
     else g.clearRect(0, 0, c.width, c.height);
     g.drawImage(from, 0, 0);
   }
-  private draw(all = false) {
+  private draw(all = false, lightsOn = false) {
     const { k, ask, plan } = this;
     // One after the other, like dominoes: a phone can't change fourteen pictures in one frame.
     let fresh = all ? this.bays.length : 1;
@@ -270,7 +270,8 @@ export class Row {
       const robot: RobotPose = closed ? 'shut' : off ? 'off' : over ? (sum![0] ? 'generous' : accident && ask === 'order' ? 'firm' : 'fine') : asking && ask !== 'unguarded' ? 'asks' : 'fine';
       const cat: CatPose = off ? 'scared' : (accident === 1 && !over) || (vain && since < plan.again + 0.65) ? 'toy' : rich ? 'rich' : blink ? 'blink' : vain ? 'sad' : (over || accident > 0) && !closed ? 'poor' : 'waits';
       const look = `${robot} ${cat}`;
-      if (look !== b.shown && fresh-- > 0) {
+      // What only fits the last round, the dark and a closed stall, goes at once.
+      if (look !== b.shown && ((lightsOn && /^(off|shut) /.test(b.shown)) || fresh-- > 0)) {
         const [was] = b.shown.split(' ');
         b.shown = look;
         if (robot !== was) this.show(b.robot, `robot ${robot}`);
