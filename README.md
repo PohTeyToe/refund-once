@@ -7,9 +7,10 @@ reply, restarts it, and counts what a mock payment service paid out. Built by Ab
 What it shows:
 
 - **Without an idempotency key, a crash right after the payment refunds twice.** Mastra, LangGraph, Temporal, CrewAI,
-  Pydantic AI, the OpenAI Agents SDK and the Vercel AI SDK all did it, 140 of 140 runs.
+  Pydantic AI with DBOS, the OpenAI Agents SDK on Temporal and the Vercel AI SDK all did it, 140 of 140 runs.
 - **A key made from the model's tool call id stops that, but not everything.** It still refunds twice when the run
-  restarts from older saved state, when the customer asks twice, and when the key has expired.
+  restarts from older saved state, when the customer asks twice, when the key has expired, and on LangGraph and the AI SDK when
+  everything answers at once.
 - **A key made from the order, plus asking the payment service first, never paid twice in any case tested here.**
   When the payment service stayed down it paid nothing and left the order for a person.
 - **Mastra 1.89.0 lost the run instead** when the API of a split setup died: 120 of 120, 80 of them after the
@@ -32,8 +33,9 @@ npx tsx harness/cases.ts             # kills real processes, prints refunds per 
 
 ## What stops the second refund, and what doesn't
 
-Whole agent runs, 20 per framework and cell, on Mastra (one process), LangGraph, Temporal, CrewAI, Pydantic AI, the OpenAI
-Agents SDK and the Vercel AI SDK (2026-12-28), each set up as its own docs say. Counts are the seven added up. The model and the payment service each took 250 ms to answer. Run on GitHub's machines
+Whole agent runs, 20 per framework and cell, on Mastra (one process), LangGraph, Temporal, CrewAI, Pydantic AI with DBOS,
+the OpenAI Agents SDK on Temporal and the Vercel AI SDK (2026-12-28), each set up as its own docs say, with some timeouts shortened. Counts are the
+seven added up. **The model is scripted and always asks for the refund again when it is asked again. A real one might not.** The model and the payment service each took 250 ms to answer. Run on GitHub's machines
 with `.github/workflows/measure.yml` ([this run](https://github.com/PohTeyToe/refund-once/actions/runs/52192099625)); versions, machines and load are in `data/frameworks/results.json`.
 
 | What goes wrong | No key | Key from the tool call id | The same key, plus a ledger | Key from the order |
@@ -44,10 +46,10 @@ with `.github/workflows/measure.yml` ([this run](https://github.com/PohTeyToe/re
 | Dies right after the payment | **140/140 twice** | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
 | Dies after the refund is saved, before the reply | 140/140 once | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
 | Dies right after the reply is sent | 140/140 once | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
-| Dies right after the payment, then restarts from state saved before the model's answer | **140/140 twice** | **120/120 twice** (not possible on CrewAI) | **120/120 twice** (not possible on CrewAI) | 140/140 once |
+| Dies right after the payment, then restarts from state saved before the model's answer | **120/120 twice** (on CrewAI the same as right after the payment) | **120/120 twice** (not possible on CrewAI) | **120/120 twice** (not possible on CrewAI) | 120/120 once (on CrewAI the same as right after the payment) |
 | No crash: the customer sends the same message twice | **140/140 twice** | **120/120 twice** (not possible on CrewAI) | **120/120 twice** (not possible on CrewAI) | 140/140 once |
 
-The refund code alone, 20 orders per cell, in real processes against Postgres:
+The refund code alone, with no model at all, 20 orders per cell, in real processes against Postgres:
 
 | What goes wrong | No key | Key from the tool call id | The same key, plus a ledger | Key from the order |
 | --- | --- | --- | --- | --- |
@@ -66,12 +68,18 @@ The refund code alone, 20 orders per cell, in real processes against Postgres:
   would.
 - With another amount, the tool call key got an error, its ledger returned the first refund without a word about the
   change, and the order key left the order for a person.
-- All frameworks ran the same four guards, not the ones they suggest themselves. Temporal's own answer to a repeated
-  request is a workflow id made from the order, which would refuse the second message. That isn't tested here.
+- All frameworks ran the same four guards, not the ones they suggest themselves. Three of the engines document their own answer to a second
+  message, an id for the run made from the order: Temporal's [workflow id](https://docs.temporal.io/workflow-execution/workflowid-runid#workflow-id-reuse-policy),
+  DBOS's [workflow id](https://docs.dbos.dev/python/tutorials/workflow-tutorial#workflow-ids-and-idempotency) and the Workflow SDK's
+  [start token](https://workflow-sdk.dev/docs/foundations/idempotency#run-idempotency). Temporal and the Workflow SDK refuse a second run only while the
+  first is still going, unless told otherwise. None of the three is tested here.
 - To restart from older state, the ones that keep it in Postgres get a copy of the database back, the ledgers included. On the
-  two that use Temporal an operator's reset takes its place, and CrewAI gets an earlier checkpoint file. Their ledgers stay as they were.
-- A CrewAI tool never learns its tool call id, so two of the guards can't be built there. The Agents SDK's tools don't get it either;
-  their key uses Temporal's run and activity ids. Each setup, its docs page and what is different about it:
+  two that use Temporal an operator's reset takes its place, and their ledgers stay as they were. CrewAI isn't in that row: every crash
+  inside one of its tools already restarts from before the model's answer, so its 20 runs per guard repeat the row for a crash right after the
+  payment. They ended the same way and stay in the data files.
+- A CrewAI tool never learns its tool call id, so two of the guards can't be built there. An Agents SDK tool does learn it, but Temporal's
+  `activity_as_tool()` doesn't pass it on to the activity that pays. The key there is made of Temporal's run and activity ids instead, a
+  choice made here. Each setup, its docs page and what is different about it:
   `findings/four-more-frameworks.md`.
 - **Key from the tool call id** is the advice in Mastra's docs. **Plus a ledger** adds a Postgres row per tool call, the
   guard published here first. **Key from the order** has one ledger row and one key per order, and asks the
@@ -84,10 +92,12 @@ The refund code alone, 20 orders per cell, in real processes against Postgres:
   refund as soon as it is made: a search that lags behind doesn't. A refund that failed later would have to count as none.
 - Only the refund is guarded, not the reply. When the process died right after the reply, the customer got the reply twice in 520 of 520
   runs, on every guard.
-- **LangGraph saves in the background by default.** With a model and a payment service that answer at once, the
-  crash can beat the save: the model was asked again, gave a new tool call id, and the tool call key paid twice in
-  8 of 20. How often depends on the machine: other sets gave 10 of 20 and 10 of 10. With `durability: 'sync'` it was 0 of 20, and with the
-  order key 0 of 20. At 250 ms per answer it didn't happen.
+- **LangGraph and the Vercel AI SDK start the refund before the model's answer is safely stored.** At 250 ms per answer that never
+  showed. With a model and a payment service that answer at once, the crash beats the save: the model was asked again, gave a new tool call
+  id, and the tool call key paid twice after a crash right after the payment, in 8 of 20 runs on LangGraph (other sets: 10 of 20 and 10 of 10) and in
+  20 of 20 on the AI SDK. With LangGraph's `durability: 'sync'`, the Workflow SDK's `WORKFLOW_RUN_AHEAD_DEPTH=0` or its step id as the key it was 0 of 20
+  each, and with the order key 0 of 20 on both. Temporal, Pydantic AI with DBOS and the Agents SDK on Temporal paid once in 20 of 20 each with their
+  tool call key.
 
 Crash behaviour across agent frameworks had been measured before, in more depth: Sajjad Khan's
 [Resume Means Resume](https://arxiv.org/abs/2608.03836) (August 4, 2026) covers LangGraph, CrewAI, LlamaIndex, pydantic-graph and
@@ -276,8 +286,10 @@ on each push. What it takes to add a framework is at the top of `bench/others/st
 
 ## Not tested
 
-- A real model. Every number uses the scripted one.
+- A real model. Every number uses the scripted one, which always repeats a refund it is asked for again.
 - Postgres or Redis restarting in the middle of a run.
 - A payment service that answers wrongly, or shows its refunds late.
+- Temporal's usual timeouts. An activity gets 3 s here, for both setups that use it (the Agents SDK page's example has 10 s for a tool and 30 s for the
+  model), and a dead worker's workflow is handed over after 1 s (default 10 s).
 - Mastra's default timings. `reclaimIdleMs` is 8 s here (default 60 s), `reclaimIntervalMs` 1 s and the worker's
   `leaseRenewIntervalMs` 2 s, so that a run recovers in seconds.
