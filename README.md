@@ -1,5 +1,7 @@
 # Refund Once
 
+[![A black cat sits on two banknotes at a refund counter, holding the plug it has just pulled. Behind the counter a robot hangs its head in the dark, and the till says: Paid twice.](public/share.png)](https://refund-once.vercel.app)
+
 An AI agent pays a refund, then its process crashes. When it comes back, does the customer get paid
 twice? This project kills a small refund agent on purpose at six points around the payment and the
 reply, restarts it, and counts what a mock payment service paid out. Built by Abdallah Safi ([github.com/PohTeyToe](https://github.com/PohTeyToe)).
@@ -122,27 +124,40 @@ It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
 
 ## The page
 
-One building, cut open. Each floor has one thing to press and one thing to see, and stays as it ended. The page says "number" where
-this README says key.
+A cat brings a toy back to a refund counter. The robot pays, then writes it on its list. Pull its plug in between and it wakes up, finds
+nothing written and pays again. Every part of the picture stands for something in the tests:
 
-1. **The crash.** The lever opens the trapdoor right after the refund, with no key.
-2. **The usual fix**, a number per request (the key from the tool call id). It holds when the agent crashes.
-3. **Ada asks again**, still with a number per request, and is paid twice.
-4. **The order number** (the key from the order, asking the payment service first). Ada asks again.
-5. **Payments is down.** Nothing is paid and the order is left for a person. This one is the refund code alone, without an agent
-   (`data/frameworks/cases.json`).
-6. **Money Ada shouldn't have.** One coin for each of 100 runs that did, rounded, per guard, over all runs in the first table above. A screen
-   reader gets a table per framework.
-7. **For programmers**, folded (`#programmers` opens it): the exact counts, also of each scene, the restart from older saved state, the crash with instant answers, and the fix in a few lines. The code
-   is the idea only: `refundOrder` in `bench/src/agent/refund.ts` also keeps a ledger row, compares the amounts and waits out an
-   outage before it leaves the order for a person.
+| In the picture | In the tests |
+| --- | --- |
+| The robot | The agent, and the process that is killed |
+| Its list | The saved progress of the run |
+| The till, which remembers even in the dark | The payment service |
+| The number on the toy's tag | The order |
+| The number of the visit, a new one every time the cat comes | The tool call id |
+| “Did I already pay in this visit?” | The key from the tool call id |
+| “Did I already pay for this toy?” | The key from the order, asking the payment service first |
+| Bringing the same toy again | The customer sending the same message twice |
+
+1. **The film** plays by itself and goes differently each round. The plug, the switch and the cat can be touched at any time; after six quiet
+   seconds it goes on. In one round the cat pulls the plug again and again. That is a joke about the same fault: the measured runs had one
+   crash each. From the second crash in a round on, whoever caused it, the page says so.
+2. **The seven** stand in a row with a cat each. Choose what they ask themselves before they pay, and all seven go through the two accidents,
+   one after the other: unplugged right after paying, then the same toy again. Each cat sits on one banknote for every run in which its robot
+   paid twice (20 runs per accident). Until somebody chooses, they go through the three questions by themselves. CrewAI's tools never learn
+   the tool call id, so its robot has no visit number and no count for that question. A screen reader also gets a table.
+3. **For programmers**, folded (`#programmers` opens it): the exact counts, what is limited, the restart from older saved state, the crash with
+   instant answers, and the fix in a few lines. The code is the idea only: `refundOrder` in `bench/src/agent/refund.ts` also keeps a ledger row,
+   compares the amounts and waits out an outage before it leaves the order for a person.
 
 Not on the page, but in the tables above: the key that expires after 24 hours, and the guard with a ledger, which ended like the plain key
 wherever agents ran.
 
-The endings and counts come from `data/frameworks/` when the page is built (`src/page-data.ts`), and `tests/page.test.ts` holds them, and the
-sentences about them, to the data. The movement is drawn, not timed. A framework listed in `CONFIGS` in `src/guards.ts` joins the page once its
-runs are in `data/frameworks/`.
+The counts come from `data/frameworks/` when the page is built (`src/page-data.ts`), and the sentences from the counts (`src/answers.ts`).
+`tests/counter.test.ts` pulls the film's plug at every twentieth of a second and fails if the cat ever walks off with another number of
+payments than was measured at that crash point. The movement is drawn, not timed. A framework listed in `CONFIGS` in `src/guards.ts` joins the page once its runs are in
+`data/frameworks/`; the row is laid out for seven.
+
+People who ask their system for less motion get the same story as three pictures, and the seven answer without moving.
 
 The live agent above isn't used by the page. It also refuses a second refund of an order it already paid, for as long as its function
 instance keeps its in-memory store (`bench/src/agent/tools.ts`). The bench's store runs over HTTP and never takes that path. In that agent the
@@ -213,7 +228,7 @@ Both sets were repeated from the published code on GitHub's machines on 2026-12-
 
 | Path | What |
 | --- | --- |
-| `src/`, `index.html`, `public/` | The page: plain TypeScript and SVG, built with Vite. `room.ts` draws a floor, `pull.ts` is what a hand can pull, `story.ts` tells what happens |
+| `src/`, `index.html`, `public/` | The page: plain TypeScript on canvas, built with Vite. `counter.ts` is what happens at a counter, `film.ts` the rounds at the top, `row.ts` the seven, `answers.ts` what is said about them, `draw.ts` the drawing, `stage.ts` puts a counter on the page and `main.ts` ties it together |
 | `data/` | Results, raw run logs, versions, findings for 1.89.0. See `data/SOURCES.md` |
 | `data/1.91.0/` | The same files for the rerun |
 | `data/frameworks/` | The runs on the seven frameworks with four guards, and `cases.json` |

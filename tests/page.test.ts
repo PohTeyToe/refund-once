@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CONFIGS, crashCount, CRASHES } from '../src/guards.ts';
-import { inHundred, pageData, PLAYED, SHOWN, total } from '../src/page-data.ts';
+import { ACCIDENTS, pageData, SHOWN, total } from '../src/page-data.ts';
 
 const text = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const json = (f: string) => JSON.parse(text(`data/${f}`));
@@ -16,16 +16,23 @@ const measured = CONFIGS.filter((f) => results.cells.some((c: any) => c.config =
 test('every framework in data/ is on the page', () => {
   assert.deepEqual([...new Set(results.cells.map((c: any) => c.config))].sort(), measured.map((f) => f.id).sort());
   assert.deepEqual(page.heaps.map((h) => h.framework), measured.map((f) => f.label));
+  assert.deepEqual(page.robots.map((r) => r.name), measured.map((f) => f.label));
 });
 
-test('the runs behind the endings and the heaps are the measured ones', () => {
+test('what the page quotes and adds up are the measured runs', () => {
   const sum = (cs: any[], k: string) => cs.reduce((n, c) => n + c[k], 0);
-  for (const [arm, points] of Object.entries(PLAYED))
-    for (const point of points) {
-      const cells = counted.filter((c: any) => c.arm === arm && c.point === point);
-      const runs = page.runs[`${arm}|${point}`];
-      assert.deepEqual([runs.length, runs.filter((n) => n === 2).length], [sum(cells, 'runs'), sum(cells, 'paidTwice')], `${arm} ${point}`);
-    }
+  measured.forEach((f, i) => {
+    for (const { id } of SHOWN)
+      for (const point of ACCIDENTS) {
+        const c = results.cells.find((c: any) => c.config === f.id && c.arm === id && c.point === point);
+        assert.deepEqual(page.robots[i].arms[id]?.[point] ?? null, c ? [c.paidTwice, c.refundedOnce, c.runs] : null, `${f.id} ${id} ${point}`);
+        assert.equal(!c, !!f.lacks?.includes(id), `${f.id} ${id} ${point}`);
+      }
+  });
+  for (const [key, runs] of Object.entries(page.runs)) {
+    const cells = counted.filter((c: any) => `${c.arm}|${c.point}` === key);
+    assert.deepEqual([runs.length, runs.filter((n) => n === 2).length], [sum(cells, 'runs'), sum(cells, 'paidTwice')], key);
+  }
   for (const { id } of SHOWN) {
     const cells = counted.filter((c: any) => c.arm === id && c.point !== 'K0');
     const all = total(page.heaps, id);
@@ -41,24 +48,11 @@ test('a plain crash with instant answers is told as measured', () => {
   for (const v of page.instant) assert.ok(v.twice > 0 && v.twice <= v.runs, v.framework);
 });
 
-test('out of 100 is rounded, and only 0 when it never happened', () => {
-  assert.deepEqual([[540, 1100], [240, 960], [1, 1000], [0, 1100]].map(([twice, runs]) => inHundred({ twice, runs })), [49, 25, 1, 0]);
-});
-
-// Each scene in src/story.ts shows one ending, and the page says it was always that one. If the data ever
-// disagrees, both have to change.
-test('every scene ended the same way every time', () => {
-  const always = (key: string, refunds: number) => assert.ok(page.runs[key].length > 0 && page.runs[key].every((r) => r === refunds), `${key} isn't always ${refunds}`);
-  always('unguarded|K2', 2);
-  always('key|K2', 1);
-  always('key|DUP', 2);
-  always('order|DUP', 1);
-  assert.deepEqual([page.down.never, page.down.forAPerson], [page.down.orders, page.down.orders]);
-});
-
 test('the page keeps to its words, and says what is made up, by whom and who came first', () => {
   const html = text('index.html');
-  const words = html.slice(html.indexOf('<body>')).replace(/<script.*?<\/script>|<div class="unseen">.*?<\/div>|<[^>]+>/gs, ' ').split(/\s+/).filter(Boolean);
-  assert.ok(words.length <= 250, `${words.length} words`);
-  for (const want of ['the AI’s answers are made up', 'crashes are real', 'not affiliated', 'arxiv.org/abs/2608.03836', 'Abdallah Safi']) assert.ok(html.includes(want), want);
+  const count = (part: string) => part.replace(/<span (hidden|id="limit").*?<\/span>/gs, ' ').replace(/<script.*?<\/script>|<(\w+) class="unseen".*?<\/\1>|<[^>]+>/gs, ' ').split(/\s+/).filter(Boolean).length;
+  const first = count(html.slice(html.indexOf('<main>'), html.indexOf('</section>')));
+  assert.ok(first <= 30, `${first} words on the first screen`);
+  assert.ok(count(html.slice(html.indexOf('<body>'))) <= 250);
+  for (const want of ['the AI’s answers are made up', 'crashes are real', 'Made-up shop, real crashes', 'always asks for the refund again', 'Not affiliated', 'arxiv.org/abs/2608.03836', 'Abdallah Safi']) assert.ok(html.includes(want), want);
 });
