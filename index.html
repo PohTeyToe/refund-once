@@ -2,23 +2,110 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Refund Once: an agent crashes after paying a refund. Does it pay twice?</title>
-    <meta
-      name="description"
-      content="A small refund agent, killed on purpose at six points on Mastra, LangGraph and Temporal. Which idempotency keys stop a second refund, which don't, and the real logged runs to replay."
-    />
-    <meta name="theme-color" content="#0b0d0b" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Schibsted+Grotesk:wght@400;500;650;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9.2 1 3.5 9h3.6L6 15l6.5-8.6H8.7L9.2 1Z' fill='%23ff5f4a'/%3E%3C/svg%3E" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Refund Once: drop the AI agent, watch it pay twice</title>
+    <meta name="description" content="Crash an AI agent just after it refunds a customer, and it comes back and pays again. Try the usual fix, break it, and see the one that held." />
+    <link rel="canonical" href="https://refund-once.vercel.app/" />
+    <meta name="theme-color" content="#ffb4cd" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Refund Once" />
+    <meta property="og:url" content="https://refund-once.vercel.app/" />
+    <meta property="og:title" content="Drop the AI agent, watch it pay twice" />
+    <meta property="og:description" content="Crash it just after a refund and it comes back and pays again. Then try the fixes." />
+    <meta property="og:image" content="https://refund-once.vercel.app/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A blue AI agent hangs in the air over an open trapdoor. Beside it Ada holds a $32 coin, and on the wall the box after “Refund Ada $32” is still empty." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Drop the AI agent, watch it pay twice" />
+    <meta name="twitter:description" content="Crash it just after a refund and it comes back and pays again. Then try the fixes." />
+    <meta name="twitter:image" content="https://refund-once.vercel.app/share.png" />
+    <link rel="preload" href="/fonts/dela.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <header><a href="https://github.com/PohTeyToe/refund-once">Refund Once</a></header>
+    <main>
+      <section class="room first" id="drop">
+        <p class="wall" aria-hidden="true"><span>Refund Ada</span> <span>$32<i class="box"></i></span></p>
+        <div class="ground left"></div>
+        <div class="ground right"></div>
+        <svg aria-hidden="true" focusable="false"></svg>
+        <button class="lever" type="button"><span>Pull the lever</span></button>
+        <div class="say" aria-live="polite">
+          <h1>Drop the agent.</h1>
+          <p class="line">This AI agent is refunding Ada.</p>
+        </div>
+      </section>
+
+      <section class="room" id="usual">
+        <div class="cords">
+          <button class="cord" type="button" data-cause="crash"><span>Crash</span></button>
+          <button class="cord" type="button" data-cause="rewind"><span>Rewind</span></button>
+          <button class="cord" type="button" data-cause="again"><span>Ask again</span></button>
+          <button class="cord" type="button" data-cause="later"><span>25 hours</span></button>
+        </div>
+        <p class="wall" aria-hidden="true">Refund Ada $32<i class="box"></i></p>
+        <div class="ground left"></div>
+        <div class="ground right"></div>
+        <svg aria-hidden="true" focusable="false"></svg>
+        <div class="say" aria-live="polite">
+          <h2>The usual fix is a key.</h2>
+          <p class="line">Every tool call gets its own, and Payments won’t pay the same key twice. Pull a cord to break it.</p>
+        </div>
+      </section>
+
+      <section class="room" id="holds">
+        <div class="cords">
+          <button class="cord" type="button" data-cause="crash"><span>Crash</span></button>
+          <button class="cord" type="button" data-cause="rewind"><span>Rewind</span></button>
+          <button class="cord" type="button" data-cause="again"><span>Ask again</span></button>
+          <button class="cord" type="button" data-cause="later"><span>25 hours</span></button>
+          <button class="cord" type="button" data-cause="down"><span>Unplug</span></button>
+        </div>
+        <p class="wall" aria-hidden="true">Refund Ada $32<i class="box"></i></p>
+        <div class="ground left"></div>
+        <div class="ground right"></div>
+        <svg aria-hidden="true" focusable="false"></svg>
+        <div class="say" aria-live="polite">
+          <h2>Cut the key from the order.</h2>
+          <p class="line">And have the agent ask Payments before it pays. Now try to break it.</p>
+        </div>
+      </section>
+
+      <section class="heaps" id="all">
+        <svg aria-hidden="true" focusable="false"></svg>
+        <div class="ground"></div>
+        <ul class="guards" aria-hidden="true">
+          <li>No key</li>
+          <li>Key per tool call</li>
+          <li>With a ledger</li>
+          <li>Key per order</li>
+        </ul>
+        <div class="say">
+          <h2>Money Ada shouldn’t have.</h2>
+          <p class="line">Each coin is an agent run that paid twice.</p>
+          <div class="names"><button type="button" aria-pressed="true">All</button></div>
+        </div>
+        <div class="unseen"><table><caption>Agent runs that paid twice, by framework and guard</caption></table></div>
+      </section>
+
+      <footer id="fix">
+        <h2 class="unseen">The fix in code</h2>
+        <pre tabindex="0"><code>async function refundOnce(order) {
+  const done = await payments.find(order.id)
+  if (done) return done
+  return payments.refund(order, {
+    idempotencyKey: `refund:${order.id}`,
+  })
+}</code></pre>
+        <button id="copy" type="button">Copy</button>
+        <p><a href="https://github.com/PohTeyToe/refund-once#readme">Code, data and limits</a></p>
+        <small>Ada, the shop and the money are made up; the crashes are real. By Abdallah Safi, not affiliated with these frameworks. Crash and resume was measured before in <a href="https://arxiv.org/abs/2608.03836">Resume Means Resume</a>.</small>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

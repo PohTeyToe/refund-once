@@ -109,19 +109,25 @@ It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
 
 ## The page
 
-The first screen says what goes wrong and replays it. Pick the Mastra release, the setup (one process or split workers), what fails (the
-API, a worker, or 150 ms of 503s), where it dies (K1, K2 or K3 on the track, and KM on 1.91.0) and whether the
-idempotency key plus ledger is on. The page then replays one real logged run for that case,
-time-lapsed: payments, the SIGKILL, failed step requests, the Postgres snapshot rows, the restart and
-how it ends. The run shown is the first one in the case with its most common ending, and the page
-says how many runs ended that way (`data/replays.json` and `data/1.91.0/replays.json`, built by `bench/harness/replays.ts` from the
-logs in `data/raw/`; `tests/replay.test.ts` checks every replay ends as its run record says).
+One building, cut open. On each floor the visitor pulls something and watches what it does to Ada's refund.
 
-Below it are the guard tables from this README and how to run them. "Send your own refund request" posts the visitor's text to the deployed agent and lights the
-same six steps from the stream. The scripted model reads the order id from the text. An unknown id,
-or no id, gets a reply asking for the order number and no refund. The deployed copy also refuses a
-second refund of an order it already paid, for as long as its function instance keeps its in-memory
-store (`bench/src/agent/tools.ts`; the bench's store runs over HTTP and never takes that path).
+1. **Drop the agent.** Where the agent is when the trapdoor opens decides which crash this is. Every pull replays the next logged
+   run of it on another framework (`data/replayed-runs.json`, taken from the raw logs by `npm run runs`): how often that run paid
+   decides the ending, and "seconds later" is how long its process was really gone. The movement in between is drawn, not timed.
+2. **The usual fix**, a key from the tool call, against a crash, a crash with older saved state, a second message and 25 hours.
+3. **The key from the order**, with the payment service asked first, against the same four, and against a payment service that
+   stays down. Nothing is paid then, and a person takes over.
+4. **Every run that paid twice, as a coin**, per guard and framework. A screen reader gets a table instead.
+5. **The fix in a few lines**, shortened from `refundOrder` in `bench/src/agent/refund.ts`. That one also keeps a ledger row, compares the
+   amounts and waits out an outage.
+
+The counts come from `data/frameworks/` when the page is built (`src/page-data.ts`), and `tests/page.test.ts` holds them, and the
+sentences about them, to the data. A framework listed in `CONFIGS` in `src/guards.ts` joins the page once its runs are in `data/frameworks/` and
+`npm run runs` has been run.
+
+The live agent above isn't used by the page. It also refuses a second refund of an order it already paid, for as long as its function
+instance keeps its in-memory store (`bench/src/agent/tools.ts`). The bench's store runs over HTTP and never takes that path. In that agent the
+scripted model reads the order id from the text. An unknown id, or no id, gets a reply asking for the order number and no refund.
 
 ## Mastra 1.89.0: the run was lost (332 runs, 2026-12-12)
 
@@ -146,8 +152,8 @@ Two configs from the Mastra docs, one process and split workers, on Postgres and
   replay (20 reuse, 20 reconcile by key), so these runs don't measure the key alone. The runs of
   2026-12-27 above do.
 
-Details, timelines, the docs quotes and the triage against open issues are on the page and in
-`findings/`.
+Details and the docs quotes are in `findings/`, and the timelines and the triage against open issues in `data/timelines.json` and
+`data/findings.json`.
 
 ## Reported, and fixed since
 
@@ -188,7 +194,8 @@ Both sets were repeated from the published code on GitHub's machines on 2026-12-
 
 | Path | What |
 | --- | --- |
-| `src/`, `index.html` | The page: static Vite, React and TypeScript, reads `data/` |
+| `src/`, `index.html`, `public/` | The page: plain TypeScript and SVG, built with Vite. `room.ts` draws a floor, `story.ts` says what a pull means |
+| `scripts/replayed-runs.ts` | Takes the runs the page replays out of the raw logs: `npm run runs` |
 | `data/` | Results, raw run logs, versions, findings for 1.89.0. See `data/SOURCES.md` |
 | `data/1.91.0/` | The same files for the rerun |
 | `data/frameworks/` | The runs on Mastra, LangGraph and Temporal with four guards, and `cases.json` |
@@ -200,7 +207,7 @@ Both sets were repeated from the published code on GitHub's machines on 2026-12-
 | `bench/src/vercel/` | The same agent with `VercelDeployer` (scripted model, no key, no database) |
 | `bench/payments/` | The mock store and payment service |
 | `bench/harness/` | The harness (`run.ts`), the cases for the refund code alone (`cases.ts`), run attribution (`attribution.ts`), the analysis (`analyze.ts`; `publish.ts` stops it replacing a bigger set), the replay picker (`replays.ts`, Node builtins only: `node bench/harness/replays.ts data`), a local server for the Vercel build |
-| `bench/test/`, `tests/` | Tests: run attribution, the mock store and its key rules (`cd bench && npm test`); the live agent stream reader and the crash replays checked against the run records (`npm test`) |
+| `bench/test/`, `tests/` | Tests: run attribution, the mock store and its key rules (`cd bench && npm test`); this README's tables and the page's numbers against `data/` (`npm test`), and every pull on the page in a real browser (`npm run check:page`) |
 | `bench/releases/1.91.0/` | The package versions of the rerun |
 | `bench/docker-compose.yml`, `bench/scripts/` | Postgres and Redis per stack; `run-all.sh` runs all 20 stacks, `rerun-api-crash.sh` the review-round rerun, `run-frameworks.sh` the three frameworks |
 
@@ -212,8 +219,8 @@ npm run build
 npm run preview        # http://localhost:7000
 ```
 
-`npm run dev` also serves on port 7000. The page makes no model calls. Its "Send to the live agent"
-button calls `https://refund-once-agent.vercel.app` (set `VITE_AGENT_URL` to point it elsewhere).
+`npm run dev` also serves on port 7000. The page makes no calls at all.
+`npm run build && npm run check:page` plays it in Chrome; `BROWSER=firefox` or `webkit` uses Playwright's.
 
 ## Run the bench
 
@@ -257,8 +264,7 @@ on each push. What it takes to add a framework is at the top of `bench/others/st
 - Agent: `cd bench && npx mastra build --dir src/vercel` writes `.vercel/output` (Build Output API
   v3, Studio included). Deploy it prebuilt as its own Vercel project, `refund-once-agent`. It needs no
   environment variables. Checked locally with `npx tsx harness/serve-vercel-local.ts 7140`: the
-  agent streams `lookup_order`, `issue_refund` and `reply`, and the page's button works against it
-  cross-origin. Studio's static files were built but not opened.
+  agent streams `lookup_order`, `issue_refund` and `reply`. Studio's static files were built but not opened.
 
 ## Real and mock
 

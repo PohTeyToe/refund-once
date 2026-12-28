@@ -1,6 +1,6 @@
 # Data sources
 
-Everything the page shows comes from the files in this folder. Retrieved or generated on 2026-12-12, on
+Everything the page shows comes from the files in this folder: `frameworks/` and `replayed-runs.json`. The older sets are here for the README and the write-ups. Retrieved or generated on 2026-12-12, on
 Mastra 1.89.0, except `1.91.0/`: the same files from the same harness, run on 2026-12-26 on core 1.91.0
 and redis-streams 0.11.1 (versions logged by each stack in `stack_ready`, and in `results.json` `meta.packages`).
 That set adds the KM kill point and has no capture or variant stacks.
@@ -24,9 +24,9 @@ logs of every run. To recompute `results.json`: unpack it, then `cd bench && npx
 | `raw/<stack>/*.log` | stdout and stderr of the Mastra processes. First-round stacks have only the workers' logs (the API and single process printed nothing at the default log level); the rerun stacks log at info and keep `api.log` | The only edit: the bench machine's home directory in stack traces is replaced with `/srv/` |
 | `runs/*.json` | The same run records, one file per stack | `bench/harness/analyze.ts` |
 | `results.json` | Scoreboard cells: counts, per-run refunds, recovery median and max, guard paths used, API-crash timings; the variant stack; the attribution check | `bench/harness/analyze.ts` |
-| `headline.json` | The first screen: split API crash totals and timings, and the K2 replay totals | `bench/harness/analyze.ts` |
-| `replays.json` | The first screen: one real run per scoreboard cell (the first with the cell's most common ending), its events from `raw/`, and how many runs in the cell ended that way | `bench/harness/replays.ts` (added 2026-12-13); `tests/replay.test.ts` replays each one and checks it against its run record |
-| `first-moment.json` | The opening scene of the new page (`first.html`): for each framework, guard and crash moment one real run (the first with the cell's most common number of refunds), and the counts of the three frameworks added up | `bench/harness/first-moment.ts` over `frameworks/` (added 2026-12-27); `tests/first-moment.test.ts` checks it against `frameworks/results.json` |
+| `headline.json` | Split API crash totals and timings, and the K2 replay totals | `bench/harness/analyze.ts` |
+| `replays.json` | One real run per scoreboard cell (the first with the cell's most common ending), its events from `raw/`, and how many runs in the cell ended that way | `bench/harness/replays.ts` (added 2026-12-13) |
+| `replayed-runs.json` | What the page replays: per framework, guard and failure, how often each run in `frameworks/` paid and how long the agent was gone | `scripts/replayed-runs.ts` over `frameworks/raw.tar.gz` (`npm run runs`, added 2026-12-27); `tests/page.test.ts` checks it against `frameworks/results.json` |
 | `timelines.json` | The K2 timelines: one run of each case, events, payment log, ledger rows | `bench/harness/analyze.ts` |
 
 Stacks named `*-capture` are 6 extra guarded runs (single K2, split K2 worker, split K2 API) run
@@ -66,7 +66,7 @@ model.
 ## Written after the runs
 
 `findings.json` and `../findings/*.md`: status lines, the policy mapping and the build notes.
-Run counts and timings on the page come from `results.json`; the text itself names only fixed
+Run counts and timings come from `results.json`; the text itself names only fixed
 settings (the 150 ms window, default values from the docs).
 
 ## Not here

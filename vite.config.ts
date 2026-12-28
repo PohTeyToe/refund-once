@@ -1,8 +1,16 @@
-import react from '@vitejs/plugin-react';
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
+import { pageData } from './src/page-data.ts';
+
+const json = (f: string) => JSON.parse(readFileSync(new URL(`data/${f}`, import.meta.url), 'utf8'));
 
 export default defineConfig({
-  plugins: [react()],
-  // first.html is the opening scene of the new page. index.html stays the old page until that one is whole.
-  build: { rollupOptions: { input: ['index.html', 'first.html'] } },
+  plugins: [
+    {
+      name: 'page-data',
+      resolveId: (id) => (id === 'virtual:page-data' ? `\0${id}` : null),
+      load: (id) =>
+        id === '\0virtual:page-data' ? `export default ${JSON.stringify(pageData(json('frameworks/results.json'), json('frameworks/cases.json'), json('replayed-runs.json')))}` : null,
+    },
+  ],
 });
