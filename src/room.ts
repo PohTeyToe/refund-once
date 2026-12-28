@@ -153,7 +153,7 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
   const TAG = 0.37; // how wide a tag is, in body heights
   const boardAt = (i: number): P => [L.pay[0], L.pay[1] - L.H * (0.47 + i * 0.2)];
   const socketAt = (): P => [L.pay[0] + L.H * 0.2, L.pay[1] - L.H * 0.42];
-  const payDoorstep = (): P => [L.pay[0] + L.H * (L.small ? 0.27 : 0.33), L.pay[1] + L.H * (L.small ? 0.16 : 0.06)];
+  const payDoorstep = (): P => [L.pay[0] + L.H * (L.small ? 0.315 : 0.33), L.pay[1] + L.H * (L.small ? 0.16 : 0.06)];
   const boxHand = (): P => ((b) => [b.x + b.s * 0.2 + L.H * 0.07, b.y + b.s * 0.5 + L.H * 0.1] as P)(L.boxes[0]);
   const noteAt = (i: number): P => ((b) => [b.x + b.s * 1.35 + noteSize() / 2, b.y + b.s * 0.5 - noteSize() * 0.23] as P)(L.boxes[i]);
   const noteSize = () => ((b) => Math.min(b.s * 2.6, L.w - 6 - (b.x + b.s * 1.35)))(L.boxes[0]);
