@@ -213,9 +213,15 @@ const packagesOf = ready.map((e) => e!.packages);
 const cores = [...new Set(packagesOf.map((p) => p['@mastra/core'] as string).filter(Boolean))];
 if (cores.length > 1) throw new Error(`these runs mix @mastra/core releases: ${cores.join(', ')}`);
 
+// Mastra and the AI SDK both use the `ai` package, at different versions.
+const packages: Record<string, string> = {};
+for (const e of ready)
+  for (const [name, version] of Object.entries(e!.packages as Record<string, string>))
+    packages[(packages[name] ?? version) === version ? name : `${name} (${e!.config})`] = version;
+
 const meta = {
   core: cores[0] ?? null,
-  packages: Object.assign({}, ...packagesOf),
+  packages,
   generatedAt: new Date().toISOString(),
   ranOn: 'Docker (Postgres 16, Redis 7) and Node on Linux, stacks side by side',
   machines: [...new Set(ready.map((e) => e!.machine).filter(Boolean))],

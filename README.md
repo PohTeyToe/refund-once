@@ -67,9 +67,9 @@ The refund code alone, 20 orders per cell, in real processes against Postgres:
 - With another amount, the tool call key got an error, its ledger returned the first refund without a word about the
   change, and the order key left the order for a person.
 - All frameworks ran the same four guards, not the ones they suggest themselves. Temporal's own answer to a repeated
-  request is a workflow id made from the order, which isn't tested here.
-- To restart from older state, the ones that keep it in Postgres get a copy of the database back, the ledgers included. The
-  two on Temporal have their workflow reset instead and CrewAI gets an earlier checkpoint file; their ledgers stay as they were.
+  request is a workflow id made from the order, which would refuse the second message. That isn't tested here.
+- To restart from older state, the ones that keep it in Postgres get a copy of the database back, the ledgers included. On the
+  two that use Temporal an operator's reset takes its place, and CrewAI gets an earlier checkpoint file. Their ledgers stay as they were.
 - A CrewAI tool never learns its tool call id, so two of the guards can't be built there. The Agents SDK's tools don't get it either;
   their key uses Temporal's run and activity ids. Each setup, its docs page and what is different about it:
   `findings/four-more-frameworks.md`.
@@ -85,8 +85,9 @@ The refund code alone, 20 orders per cell, in real processes against Postgres:
 - Only the refund is guarded, not the reply. When the process died right after the reply, the customer got the reply twice in 240 of 240
   runs, on every guard.
 - **LangGraph saves in the background by default.** With a model and a payment service that answer at once, the
-  crash beat the save in half the runs: the model was asked again, gave a new tool call id, and the tool call key paid twice in
-  10 of 20. With `durability: 'sync'` it was 0 of 20, and with the order key 0 of 20. At 250 ms per answer it didn't happen.
+  crash can beat the save: the model was asked again, gave a new tool call id, and the tool call key paid twice in
+  10 of 20. How often depends on the machine: repeats gave 8 of 20 and 10 of 10. With `durability: 'sync'` it was 0 of 20, and with the
+  order key 0 of 20. At 250 ms per answer it didn't happen.
 
 Crash behaviour across agent frameworks had been measured before, in more depth: Sajjad Khan's
 [Resume Means Resume](https://arxiv.org/abs/2608.03836) (August 4, 2026) covers LangGraph, CrewAI, LlamaIndex, pydantic-graph and

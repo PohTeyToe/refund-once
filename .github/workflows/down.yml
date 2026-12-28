@@ -1,0 +1,38 @@
+# Temporary: the outage runs again, after a timer in the bench ended them early.
+name: Outage
+on:
+  push:
+    branches: [more-frameworks]
+    paths: [.github/workflows/down.yml]
+defaults:
+  run:
+    working-directory: bench
+jobs:
+  down:
+    name: ${{ matrix.framework }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: [single, langgraph, temporal, crewai, pydantic-ai, openai-agents, ai-sdk]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: cp releases/1.91.0/package*.json .
+      - run: npm ci
+      - run: pipx install uv
+      - run: bash others/setup.sh ${{ matrix.framework }}
+      - run: bash scripts/run-frameworks.sh
+        env:
+          CONFIGS: ${{ matrix.framework }}
+          POINTS: DOWN8 DOWN30
+      - if: always()
+        run: cat runs/*.out; uptime
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runs-${{ matrix.framework }}-DOWN8 DOWN30
+          path: bench/runs

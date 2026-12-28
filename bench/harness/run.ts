@@ -364,9 +364,10 @@ async function runOne(point: string, i: number) {
     );
 
   const setFault = (fault: 'down' | null) => fetch(`${sharedEnv.STORE_URL}/_bench/fault`, { method: 'POST', body: JSON.stringify({ fault }) });
+  let backUp: NodeJS.Timeout | undefined;
   if (downMs(point)) {
     await setFault('down');
-    setTimeout(() => setFault(null), downMs(point));
+    backUp = setTimeout(() => setFault(null), downMs(point));
   }
   const t0 = Date.now();
   hlog('run_start', { runTag, point, orderId: order.orderId });
@@ -433,6 +434,11 @@ async function runOne(point: string, i: number) {
   const tEnd = Date.now();
   const stillArmed = existsSync(join(dir, 'armed.json'));
   if (stillArmed) unlinkSync(join(dir, 'armed.json'));
+  // A run that gives up early ends before the outage does. The next one starts its own.
+  if (backUp) {
+    clearTimeout(backUp);
+    await setFault(null);
+  }
   hlog('run_end', { runTag });
 
   const ledgerRows =
