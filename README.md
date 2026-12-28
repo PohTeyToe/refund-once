@@ -133,17 +133,18 @@ nothing written and pays again. Every part of the picture stands for something i
 | Its list | The saved progress of the run |
 | The till, which remembers even in the dark | The payment service |
 | The number on the toy's tag | The order |
-| The ticket, a new one for every visit | The tool call id |
-| “Did I already do this ticket?” | The key from the tool call id |
-| “Was this toy already paid?” | The key from the order, asking the payment service first |
+| The number of the visit, a new one every time the cat comes | The tool call id |
+| “Did I already pay in this visit?” | The key from the tool call id |
+| “Did I already pay for this toy?” | The key from the order, asking the payment service first |
 | Bringing the same toy again | The customer sending the same message twice |
 
 1. **The film** plays by itself and goes differently each round. The plug, the switch and the cat can be touched at any time; after six quiet
    seconds it goes on. In one round the cat pulls the plug again and again. That is a joke about the same fault: the measured runs had one
    crash each, so the page puts no number on it.
-2. **The seven** stand in a row with a cat each. Choose what they ask themselves before they pay and what goes wrong, and all seven go through it.
-   Each cat sits on one banknote for every run in which its robot paid twice (20 runs each). Until somebody touches them, they show four of the
-   six ways by themselves. A screen reader also gets a table.
+2. **The seven** stand in a row with a cat each. Choose what they ask themselves before they pay, and all seven go through the two accidents,
+   one after the other: unplugged right after paying, then the same toy again. Each cat sits on one banknote for every run in which its robot
+   paid twice (20 runs per accident). Until somebody chooses, they go through the three questions by themselves. CrewAI's tools never learn
+   the tool call id, so its robot has no visit number and no count for that question. A screen reader also gets a table.
 3. **For programmers**, folded (`#programmers` opens it): the exact counts, what is limited, the restart from older saved state, the crash with
    instant answers, and the fix in a few lines. The code is the idea only: `refundOrder` in `bench/src/agent/refund.ts` also keeps a ledger row,
    compares the amounts and waits out an outage before it leaves the order for a person.

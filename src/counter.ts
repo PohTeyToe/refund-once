@@ -407,7 +407,7 @@ export abstract class Counter {
     if (p.by !== 'hand') return;
     this.touched();
     p.x = x - 28;
-    p.y = Math.min(y, this.L.floor - 10);
+    p.y = Math.min(y, this.lowest);
     p.a = clamp((p.x - this.L.socket.x) / 500, -0.5, 0.6);
   }
   letGo() {
@@ -502,14 +502,7 @@ export abstract class Counter {
       this.see(R.gx.v, R.gy.v);
       R.up.to = 1;
       yield w(0.4);
-      R.up.to = 0;
-      this.see(this.L.till.x, this.L.counter.y - 40);
-      this.atDrawer();
-      this.drawer.to = 1;
-      yield w(0.42);
-      R.held = null;
-      this.drawer.to = 0;
-      yield w(0.12);
+      yield* this.putBack(w);
     }
     if (item.at === 'claw' || (item.at === 'gone' && !this.leaving)) return yield* this.finish(w); // already cleared away
     if (item.at !== 'counter') {
@@ -535,6 +528,17 @@ export abstract class Counter {
       yield* this.write(w);
     }
     yield* this.finish(w);
+  }
+  private *putBack(w: (t: number) => number): Act {
+    const { R, L } = this;
+    R.up.to = 0;
+    this.see(L.till.x, L.counter.y - 40);
+    this.atDrawer();
+    this.drawer.to = 1;
+    yield w(0.42);
+    R.held = null;
+    this.drawer.to = 0;
+    yield w(0.12);
   }
   /** Turns the till's sign round and reads what the till remembers. */
   private *ask(w: (t: number) => number): Act<boolean> {
@@ -583,6 +587,14 @@ export abstract class Counter {
     this.drawer.to = 0;
     R.phase = 'giving';
     yield w(0.24);
+    if (this.check && this.paid) {
+      // Switched on while the money was already in its hand.
+      this.show('Already paid');
+      R.up.to = 1;
+      yield w(0.3);
+      yield* this.putBack(w);
+      return;
+    }
     R.held = null;
     this.paid++;
     R.phase = 'danger';
@@ -884,8 +896,12 @@ export abstract class Counter {
     this.then.play(this.next());
     yield () => this.leaving;
   }
+  /** Where a dropped plug lies: never on its own label. */
+  private get lowest() {
+    return this.L.floor - (this.L.label ? 42 : 18);
+  }
   protected get rich() {
-    return this.paid > 1 && this.shows !== 'Already paid';
+    return this.pile > 1;
   }
   /** Off with the money, and the next one in. `between` runs while nobody is looking. */
   protected *change(between: () => void): Act {
@@ -931,8 +947,8 @@ export abstract class Counter {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.a += p.va * dt;
-      if (p.y > L.floor - 18) {
-        p.y = L.floor - 18;
+      if (p.y > this.lowest) {
+        p.y = this.lowest;
         p.vy *= -0.34;
         p.vx *= 0.6;
         p.va = 0;

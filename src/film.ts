@@ -27,6 +27,10 @@ export class Film extends Counter {
   private guestDoes: Act | null = null;
   private guestWaits: number | (() => boolean) = 0;
   private flipped = false;
+  /** What the headline says: that it checks first. It waits for the switch and for the money that no longer fits it. */
+  rule = false;
+  /** Banknotes on their way out, shoved off by the cat. */
+  swept: { n: number; x: number; v: number } | null = null;
   /** The switch has been seen to help: a plug came out, and it paid only once. Not before that does the cat turn it off. */
   private proved = false;
   /** How the last round ended, once the robot has noted it. */
@@ -56,6 +60,24 @@ export class Film extends Counter {
       this.proved = false;
     }
     this.check = on;
+    this.keepToTheRule(0);
+  }
+  /** All but one: whoever checks first pays once, and the cat sits on what the headline says. */
+  private sweep() {
+    const { C } = this;
+    this.swept = { n: this.pile - 1, x: 0, v: 0 };
+    this.pile = 1;
+    C.lift.to = NOTE;
+    C.hop.d += 240;
+    C.tail.d -= 14;
+    if (this.shows === 'Paid twice' || this.shows === 'And again') this.shows = '';
+  }
+  private keepToTheRule(dt: number) {
+    const s = this.swept, flying = this.fly.some((f) => !f.guest);
+    if (s && (s.x += (s.v += 6500 * dt) * dt) > 620) this.swept = null;
+    if (this.check && this.pile > 1 && !flying && !s) this.sweep();
+    if (!this.check) this.rule = false;
+    else if (this.pile <= 1 && !flying && !this.swept) this.rule = true;
   }
   protected scheme() {
     const { C, R } = this;
@@ -111,12 +133,16 @@ export class Film extends Counter {
     yield 0.32;
     R.up.to = 0;
     this.see(this.C.x, this.L.floor - 30, 1.4);
-    yield 0.28;
+    yield 0.24;
+    if (this.pile > 1) {
+      this.sweep(); // which money?
+      yield 0.12;
+    }
     this.seeCat();
     R.brow.to = 1;
     R.lid.to = 0.32;
     R.smile.to = 0;
-    yield 0.38;
+    yield 0.3;
     this.see(x, y, 1.4);
     this.hand(x + 30, y - 34);
     yield 0.3;
@@ -155,6 +181,7 @@ export class Film extends Counter {
     if (this.guest) this.guest.x.to = -300;
     yield* this.change(() => {
       this.flipped = false;
+      this.swept = null;
       this.round = this.alone ? ROUNDS[(this.n = (this.n + 1) % ROUNDS.length)] : 'free';
       this.guest = null;
       if (this.round !== 'queue') return;
@@ -207,6 +234,7 @@ export class Film extends Counter {
   }
   step(dt: number) {
     super.step(dt);
+    this.keepToTheRule(dt);
     const M = this.guest,
       { L, plug: p } = this;
     if (!M) return;

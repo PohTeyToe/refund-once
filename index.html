@@ -43,23 +43,22 @@
         </div>
       </section>
 
-      <section id="real" data-light="lit">
+      <section id="real">
         <div class="ask">
           <h2>Seven real AI tools</h2>
           <p id="question">Before paying, the robot asks itself:</p>
           <div id="asks" role="radiogroup" aria-labelledby="question">
             <button type="button" role="radio" aria-checked="true">nothing</button>
-            <button type="button" role="radio" aria-checked="false" tabindex="-1">“Did I already do this ticket?”</button>
-            <button type="button" role="radio" aria-checked="false" tabindex="-1">“Was this toy already paid?”</button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1">“Did I already pay in this visit?”</button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1">“Did I already pay for this toy?”</button>
           </div>
         </div>
         <ul id="tools"></ul>
         <div class="then">
-          <div id="accidents" role="group" aria-label="What goes wrong">
-            <button type="button" aria-pressed="false"><canvas data-icon="plug" aria-hidden="true"></canvas>Unplug them</button>
-            <button type="button" aria-pressed="false"><canvas data-icon="toy" aria-hidden="true"></canvas>Same toy again</button>
-          </div>
-          <p id="answer"></p>
+          <ol id="events">
+            <li><canvas data-icon="plug" aria-hidden="true"></canvas><p></p></li>
+            <li><canvas data-icon="toy" aria-hidden="true"></canvas><p></p></li>
+          </ol>
           <p class="legend">One banknote for each test that paid twice <button class="pause" type="button">Pause</button></p>
         </div>
       </section>

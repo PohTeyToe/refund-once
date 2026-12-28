@@ -4,7 +4,7 @@ import type { Guest } from './film.ts';
 
 export const PAL = {
   lit: {
-    note: '#1f7d4f',
+    note: '#1f7d4f', notes: '#2f9964',
     note2: '#bfe6c4',
     counter: '#f3a892',
     counter2: '#e8937b',
@@ -29,7 +29,7 @@ export const PAL = {
     pink: '#ef8b93',
   },
   dark: {
-    note: '#1b5a55',
+    note: '#1b5a55', notes: '#256d66',
     note2: '#7faeb0',
     counter: '#8a5a78',
     counter2: '#774a69',
@@ -880,7 +880,7 @@ export function robotFront(R: Robot, L: Layout, order = 0) {
 }
 
 /* ---------- all together ---------- */
-export function scene(s: Counter, guest: Guest | null, right: number, hot: boolean) {
+export function scene(s: Counter & { swept?: { n: number; x: number } | null }, guest: Guest | null, right: number, hot: boolean) {
   const { L, R, C, item: I } = s,
     tucked = !R.held && R.gy.v > L.counter.y - 6 && L.tall;
   list(L, s);
@@ -900,6 +900,7 @@ export function scene(s: Counter, guest: Guest | null, right: number, hot: boole
     if (guest) mouse(guest, L);
   };
   if (C.walk) wire();
+  if (s.swept) pile(C.x - s.swept.x, L, s.swept.n);
   pile(C.x, L, s.pile);
   cat(C, L.floor, s.power);
   if (I.at === 'mouth') toy(C.hx.v + 44 + C.lx.v * 20, C.hy.v + 44, -0.25, s.order, 0.8);
@@ -910,9 +911,9 @@ export function scene(s: Counter, guest: Guest | null, right: number, hot: boole
       y = f.y + (L.floor - (f.guest ? 0 : s.pile * NOTE) - 13 - f.y) * u * u - Math.sin(u * Math.PI) * 30;
     note(x, y, f.r * (1 - u) - u * 0.2, 1 + u * 0.5);
   }
-  if (!R.held && !tucked) robotFront(R, L);
+  // The sign last: money never covers what the till says.
+  if (R.held === 'note' || (!R.held && !tucked)) robotFront(R, L);
   sign(L, s);
-  if (R.held === 'note') robotFront(R, L);
   if (!C.walk) wire();
 }
 /* one of the seven, without a counter in front of it. Off: slumped, in the dark */
@@ -932,8 +933,8 @@ export function stack(x: number, floor: number, notes: number, thick: number) {
   for (let i = 0; i < notes; i++) {
     const left = x + (((i * 53 + 17) % 19) - 9),
       y = floor - (i + 1) * thick;
-    rr(left - 84, y, 168, thick - 1.5, 2.5, P.note);
-    rr(left - 20, y + 1.5, 40, Math.max(1, thick - 4.5), 1.5, P.note2);
+    rr(left - 84, y, 168, thick, 1.5, i % 2 ? P.note : P.notes);
+    rr(left - 20, y + thick * 0.2, 40, thick * 0.6, 1, P.note2);
   }
 }
 /* what goes wrong, small, on its button */

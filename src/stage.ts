@@ -4,7 +4,7 @@ import { clamp, type Counter, type Layout } from './counter.ts';
 import { PAL, room, scene, use } from './draw.ts';
 import type { Guest } from './film.ts';
 
-type Made = Counter & { guest?: Guest | null };
+type Made = Counter & { guest?: Guest | null; swept?: { n: number; x: number } | null };
 export class Stage<C extends Made> {
   readonly root: HTMLElement;
   show!: C;

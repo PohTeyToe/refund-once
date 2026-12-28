@@ -88,7 +88,7 @@ async function film(width: number, height: number) {
   assert.match(await page.locator('h1').innerText(), /can pay you twice\.$/, 'the rule stays, whatever happened this time');
   await press('#check');
   assert.equal(await page.locator('#check').getAttribute('aria-checked'), 'true');
-  assert.match(await page.locator('h1').innerText(), /pays you once\.$/, 'only the switch changes it');
+  await page.waitForFunction(() => /pays you once\.$/.test(document.querySelector('h1')!.innerText.trim()), null, { timeout: 1500 }); // as soon as the money it doesn't fit is gone
   await moment(page, '#film', 'danger');
   await press('#film .plug');
   await heard(page, 3);
@@ -97,35 +97,47 @@ async function film(width: number, height: number) {
   await done(o, 'film');
 }
 
-/** The seven: they start by themselves, a hand takes over, and all six ways end as measured, on one screen. */
+/** The seven: they start by themselves, a hand takes over, and every question ends as measured, on one screen. */
 async function seven(width: number, height: number) {
   const o = await open(width, height), { page, press } = o;
-  const words = () => page.locator('#answer').textContent();
+  const words = () => page.locator('#events').textContent().then((t) => t!.trim());
+  const ended = (ask: number, accident: number) =>
+    page.waitForFunction(([n, t]) => document.querySelectorAll('#events p')[+n].textContent === t, [accident, answer(robots, ASKS[ask], ACCIDENTS[accident]).join('')] as const, { timeout: 15_000 });
+  const counts = () => page.locator('#tools small').evaluateAll((all) => all.map((e) => e.textContent!.trim()));
   await page.locator('#real').evaluate((e) => e.scrollIntoView());
   assert.equal(await words(), '', 'nothing is said before it has happened');
-  const ended = (ask: number, accident: number) => page.waitForFunction((t) => document.querySelector('#answer')!.textContent === t, answer(robots, ASKS[ask], ACCIDENTS[accident]).join(''), { timeout: 15_000 });
   await ended(0, 0);
   assert.deepEqual(await said(page), [], 'they did that by themselves, so nothing is read out');
   await shot(o, 'seven');
   const tall = () => page.locator('#real').evaluate((e) => e.clientHeight), high = await tall();
-  for (const [ask, accident] of [[1, 0], [1, 1], [0, 1], [2, 1], [2, 0], [0, 0]]) {
-    // The question first, then what goes wrong. Both answer at once, and neither needs the other pressed again.
-    if ((await page.locator('#asks button').nth(ask).getAttribute('aria-checked')) !== 'true') await press(`#asks button:nth-child(${ask + 1})`);
-    if ((await page.locator('#accidents button').nth(accident).getAttribute('aria-pressed')) !== 'true') await press(`#accidents button:nth-child(${accident + 1})`);
-    assert.equal(await words(), '', 'the last sentence is gone at once');
-    await ended(ask, accident);
-    await page.waitForTimeout(500);
-    const its = robots.map((r) => ending(r, ASKS[ask], ACCIDENTS[accident]));
-    assert.deepEqual((await page.locator('#tools small').evaluateAll((all) => all.map((e) => (e.querySelector('span')!.hidden ? '' : 'paid ') + (e.lastChild as Text).data))), its.map((e) => (e ? `paid twice: ${e[0]} of ${e[2]}` : 'no ticket')));
-    // One banknote each, and the cat on top of them.
-    const up = await page.locator('#tools .cat').evaluateAll((cats) => cats.map((c) => -new DOMMatrix(getComputedStyle(c).transform).m42 / parseFloat(getComputedStyle(c).getPropertyValue('--k')) / 9));
-    its.forEach((e, i) => assert.ok(Math.abs(up[i] - (e?.[0] ?? 0)) < 0.6, `${robots[i].name}: ${up[i]} banknotes high instead of ${e?.[0] ?? 0}`));
+  for (const ask of [1, 2, 0]) {
+    await press(`#asks button:nth-child(${ask + 1})`);
+    assert.equal(await words(), '', 'the last answer is gone at once');
+    assert.deepEqual(new Set(await counts()), new Set(['']), 'so are the old numbers');
+    assert.ok((await page.locator('#tools .money').evaluateAll((all) => all.every((c) => new DOMMatrix(getComputedStyle(c).transform).m42 > 40 * 4 * parseFloat(getComputedStyle(c).getPropertyValue('--k'))))), 'and the old money');
+    for (const accident of [0, 1]) {
+      await ended(ask, accident);
+      await page.waitForTimeout(400);
+      const sums = robots.map((r) => {
+        const its = ACCIDENTS.slice(0, accident + 1).map((a) => ending(r, ASKS[ask], a));
+        return its.every(Boolean) ? its.reduce((n, e) => [n[0] + e![0], n[1] + e![2]], [0, 0]) : null;
+      });
+      assert.deepEqual(await counts(), sums.map((e) => (e ? `paid twice: ${e[0]} of ${e[1]}` : 'no visit number')));
+      // One banknote each, and the cat on top of them (or in the middle of a small hop).
+      const up = await page.locator('#tools .cat').evaluateAll((cats) =>
+        cats.map((c) => {
+          const css = getComputedStyle(c), thick = (224 - +css.getPropertyValue('--top')) / 40;
+          return -new DOMMatrix(css.transform).m42 / parseFloat(css.getPropertyValue('--k')) / thick;
+        }),
+      );
+      sums.forEach((e, i) => assert.ok(up[i] > (e?.[0] ?? 0) - 0.6 && up[i] < (e?.[0] ?? 0) + 6, `${robots[i].name}: ${up[i]} banknotes high instead of ${e?.[0] ?? 0}`));
+    }
     assert.equal(await tall(), high, 'the page changes its height');
-    const seen = await page.locator('#real').evaluate((e) => [e.querySelector('#question')!, e.querySelector('#answer')!].map((q) => q.getBoundingClientRect()).every((q) => q.top >= 0 && q.bottom <= innerHeight));
-    assert.ok(seen, `${width}x${height}: the question and the sentence don't fit on one screen`);
+    const seen = await page.locator('#real').evaluate((e) => [e.querySelector('#question')!, e.querySelector('#events')!].map((q) => q.getBoundingClientRect()).every((q) => q.top >= 0 && q.bottom <= innerHeight));
+    assert.ok(seen, `${width}x${height}: the question and the answer don't fit on one screen`);
+    if (ask === 1) await shot(o, 'seven-visit');
   }
-  assert.ok((await said(page)).length >= 6);
-  await shot(o, 'seven-by-hand');
+  assert.deepEqual(await said(page), [1, 2, 0].flatMap((ask) => ACCIDENTS.map((a) => answer(robots, ASKS[ask], a).join(''))));
   await done(o, 'seven');
 }
 
@@ -186,12 +198,12 @@ async function keyboard() {
   await page.locator('#asks [aria-checked=true]').focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  assert.equal(await page.evaluate(() => document.activeElement!.textContent), '“Was this toy already paid?”');
+  assert.equal(await page.evaluate(() => document.activeElement!.textContent), '“Did I already pay for this toy?”');
+  await page.waitForFunction((t) => document.querySelectorAll('#events p')[1].textContent === t, answer(robots, 'order', 'DUP').join(''), { timeout: 15_000 });
   await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement!.textContent), 'Pause');
   await page.keyboard.press('Enter');
-  assert.equal(await page.locator('#accidents button').nth(1).getAttribute('aria-pressed'), 'true');
-  await page.waitForFunction((t) => document.querySelector('#answer')!.textContent === t, answer(robots, 'order', 'DUP').join(''), { timeout: 10_000 });
+  await still(page, 'paused by keyboard');
   await done(o, 'by keyboard');
 }
 
@@ -219,12 +231,10 @@ async function calm(width: number, height: number) {
   const o = await open(width, height, true), { page } = o;
   await still(page, 'less motion was asked for');
   await shot(o, 'film');
-  const says = () => page.locator('#answer').textContent();
-  assert.equal(await says(), answer(robots, 'unguarded', 'K2').join(''));
+  const says = () => page.locator('#events p').allTextContents(), both = (ask: number) => ACCIDENTS.map((a) => answer(robots, ASKS[ask], a).join(''));
+  assert.deepEqual(await says(), both(0));
   await page.locator('#asks button').nth(1).click();
-  assert.equal(await says(), answer(robots, 'key', 'K2').join(''));
-  await page.locator('#accidents button').nth(1).click();
-  assert.equal(await says(), answer(robots, 'key', 'DUP').join(''));
+  assert.deepEqual(await says(), both(1));
   await still(page, 'less motion was asked for');
   await shot(o, 'seven');
   await page.locator('#film .pause').click();

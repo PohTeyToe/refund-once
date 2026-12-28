@@ -45,9 +45,9 @@ test('pulled at any moment, it pays as often as the real ones did', () => {
 test('every sentence about the seven quotes the data, and no case is filled in', () => {
   const said = ASKS.map((ask) => ACCIDENTS.map((accident) => answer(robots, ask, accident).join('')));
   assert.deepEqual(said, [
-    ['Unplugged right after paying, all seven paid twice in 20 of 20 tests each.', 'Handed the same toy again, all seven paid twice in 20 of 20 tests each.'],
-    ['Unplugged right after paying, six paid once in 20 of 20 tests each. CrewAI never sees a ticket.', 'New visit, new ticket: six paid twice in 20 of 20 tests each. CrewAI never sees a ticket.'],
-    ['Unplugged right after paying, all seven paid once in 20 of 20 tests each.', 'Handed the same toy again, all seven paid once in 20 of 20 tests each.'],
+    ['Unplugged right after paying: all seven paid twice in 20 of 20 tests each.', 'Same toy, second visit: all seven paid twice in 20 of 20 tests each.'],
+    ['Unplugged right after paying: six paid once in 20 of 20 tests each. CrewAI’s robot gets no visit number.', 'Same toy, second visit: a new number, so six paid twice in 20 of 20 tests each.'],
+    ['Unplugged right after paying: all seven paid once in 20 of 20 tests each.', 'Same toy, second visit: all seven paid once in 20 of 20 tests each.'],
   ]);
   for (const ask of ASKS)
     for (const accident of ACCIDENTS) {
@@ -76,6 +76,23 @@ test('left alone, the film goes through its rounds, each in 12 seconds, and neve
     }
     assert.deepEqual(ends, { trick: 'twice', greedy: 'twice', check: 'once', queue: 'twice' });
   }
+});
+
+test('while the headline says once, the cat never sits on more than one banknote, whenever the switch is flipped', () => {
+  for (const L of [WIDE, TALL])
+    for (let at = 0.1; at < 24; at += 0.15) {
+      const film = new Film(L);
+      while (film.t < at) film.step(DT);
+      const was = film.check;
+      film.setCheck(true, 'hand');
+      let waited = 0;
+      for (let i = 0; i < 120 * 4 && film.check; i++) {
+        film.step(DT);
+        if (film.rule) assert.ok(film.pile <= 1 && !film.swept && !/twice|again/i.test(film.shows), `switched on at ${at.toFixed(2)} s: ${film.pile} banknotes, the till says "${film.shows}"`);
+        else waited += DT;
+      }
+      assert.ok(was || waited < 1, `switched on at ${at.toFixed(2)} s: the headline took ${waited.toFixed(1)} s`);
+    }
 });
 
 test('switched on and let go: the cat tries it first, gets nothing, and only then turns it off', () => {

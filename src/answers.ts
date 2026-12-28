@@ -14,22 +14,22 @@ export const short = (name: string) => name.split(/ (?:with|on) /)[0];
 
 export const ending = (robot: Robot, ask: Ask, accident: Accident): Ending | null => robot.arms[ask]?.[accident] ?? null;
 
-/** The sentence in three pieces, the middle one being how it ended. */
+/** What happened to all seven, in three pieces, the middle one being how it ended. */
 export function answer(robots: Robot[], ask: Ask, accident: Accident): [string, string, string] {
   const able = robots.filter((r) => ending(r, ask, accident)), lacks = robots.filter((r) => !able.includes(r));
   const how = (r: Robot) => {
     const [twice, once, runs] = ending(r, ask, accident)!;
-    return twice === runs ? ['paid twice', ` in ${twice} of ${runs} tests`] : once === runs ? ['paid once', ` in ${once} of ${runs} tests`] : ['paid twice', ` in ${twice} of ${runs} tests`];
+    return once === runs ? ['paid once', ` in ${once} of ${runs} tests`] : ['paid twice', ` in ${twice} of ${runs} tests`];
   };
   // Those that ended like most of them first, then whoever didn't.
   const same = (r: Robot) => able.filter((o) => how(o).join() === how(r).join()).length;
   const most = [...able].sort((a, b) => same(b) - same(a))[0], [ended, counted] = how(most), n = same(most);
-  const lead = accident === 'K2' ? 'Unplugged right after paying, ' : ask === 'key' ? 'New visit, new ticket: ' : 'Handed the same toy again, ';
+  const what = accident === 'K2' ? 'Unplugged right after paying: ' : `Same toy, second visit: ${ask === 'key' ? 'a new number, so ' : ''}`;
   return [
-    `${lead}${n === robots.length ? 'all ' : ''}${NUMBERS[n]} `,
+    `${what}${n === robots.length ? 'all ' : ''}${NUMBERS[n]} `,
     ended,
     `${counted} each.` +
       able.filter((r) => how(r).join() !== how(most).join()).map((r) => ` ${short(r.name)} ${how(r).join('')}.`).join('') +
-      lacks.map((r) => ` ${short(r.name)} never sees a ticket.`).join(''),
+      (accident === 'K2' ? lacks.map((r) => ` ${short(r.name)}’s robot gets no visit number.`).join('') : ''),
   ];
 }

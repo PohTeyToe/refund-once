@@ -24,11 +24,9 @@ const film = new Stage($('#film'), WIDE, TALL, newFilm);
 const check = $<HTMLButtonElement>('#check'), rules = all('h1 > span');
 let filmEnd: Film['last'] = null;
 film.onDraw = (show) => {
-  if (check.getAttribute('aria-checked') !== String(show.check)) {
-    check.setAttribute('aria-checked', String(show.check));
-    // The headline is the rule, and only the switch changes it. What happened this time is on the till.
-    rules.forEach((rule, on) => (rule.hidden = !!on !== show.check));
-  }
+  if (check.getAttribute('aria-checked') !== String(show.check)) check.setAttribute('aria-checked', String(show.check));
+  // The headline is the rule, and only the switch changes it. What happened this time is on the till.
+  if (rules[0].hidden !== show.rule) rules.forEach((rule, on) => (rule.hidden = !!on !== show.rule));
   if (show.last === filmEnd) return;
   filmEnd = show.last;
   if (filmEnd?.hand && filmEnd.crashed) heard(filmEnd.paid > 1 ? 'The cat got paid twice.' : 'The cat got paid once.');
@@ -42,30 +40,31 @@ check.addEventListener('click', () => {
 /* ---- the seven ---- */
 const { robots } = data;
 const row = new Row($('#real'), robots);
-const asks = all<HTMLButtonElement>('#asks button'), accidents = all<HTMLButtonElement>('#accidents button');
-const said = $('#answer');
+const asks = all<HTMLButtonElement>('#asks button'), events = all('#events li');
 row.onChange = () => {
   asks.forEach((e, i) => {
     e.setAttribute('aria-checked', String(ASKS[i] === row.ask));
     e.tabIndex = ASKS[i] === row.ask ? 0 : -1;
   });
-  accidents.forEach((e, i) => e.setAttribute('aria-pressed', String(ACCIDENTS[i] === row.accident)));
-  said.replaceChildren(); // nothing is said before it has happened
-  $('#real .pause').style.visibility = row.touring || calm ? '' : 'hidden'; // keeps its place, or the page would change its height
+  for (const e of events) {
+    e.className = '';
+    e.querySelector('p')!.replaceChildren();
+  }
 };
-row.onEnd = (byHand) => {
-  const [lead, how, rest] = answer(robots, row.ask, row.accident!);
-  said.replaceChildren(lead, Object.assign(document.createElement('b'), { textContent: how }), rest);
+row.onBegin = (n) => events.forEach((e, i) => (e.className = i < n ? 'over' : i === n ? 'now' : ''));
+// Nothing is said before it has happened.
+row.onEnd = (n, byHand) => {
+  const [lead, how, rest] = answer(robots, row.ask!, ACCIDENTS[n]);
+  events[n].querySelector('p')!.replaceChildren(lead, Object.assign(document.createElement('b'), { textContent: how }), rest);
   if (byHand) heard(lead + how + rest);
 };
-const go = (ask: number, accident: number) => {
-  row.choose(ASKS[ask], ACCIDENTS[accident], true, calm);
-  playing = row;
-  touched();
-  wake();
-};
 asks.forEach((b, i) => {
-  b.addEventListener('click', () => go(i, Math.max(0, ACCIDENTS.indexOf(row.accident!))));
+  b.addEventListener('click', () => {
+    row.choose(ASKS[i], true, calm);
+    playing = row;
+    touched();
+    wake();
+  });
   b.addEventListener('keydown', (e) => {
     const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (!by) return;
@@ -75,9 +74,8 @@ asks.forEach((b, i) => {
     next.click();
   });
 });
-accidents.forEach((b, i) => b.addEventListener('click', () => go(ASKS.indexOf(row.ask), i)));
 
-const longest = ASKS.flatMap((ask) => ACCIDENTS.map((a) => answer(robots, ask, a).join(''))).sort((a, b) => b.length - a.length)[0];
+const longest = ACCIDENTS.map((a) => ASKS.map((ask) => answer(robots, ask, a).join('')).sort((a, b) => b.length - a.length)[0]);
 
 // The same, as a table, for whoever can't see the piles.
 $('#all').append(
@@ -96,7 +94,7 @@ const pauses = all<HTMLButtonElement>('.pause');
 let running = 0, last = 0;
 /** One of the two at a time: the one that fills the view, or the one a hand is on. */
 let playing: typeof film | Row | null = null;
-const moving = () => !document.hidden && !paused && !calm && !!playing && (playing === film || row.busy);
+const moving = () => !document.hidden && !paused && !calm && !!playing;
 /** Sixty frames in a row that average below 40 a second: draw the film with fewer dots from now on. */
 let slow = 0, counted = 0;
 function keepUp(gap: number) {
@@ -148,7 +146,6 @@ for (const b of pauses)
     layout();
     if (film.root.contains(b)) film.root.scrollIntoView();
     else row.tour();
-    if (!row.touring) $('#real .pause').style.visibility = 'hidden';
     wake();
   });
 less.addEventListener('change', () => {
@@ -159,13 +156,13 @@ function layout() {
   film.layout();
   const L = film.show.L, [x, y] = [L.counter.x + 14, L.counter.y + 34];
   film.put(check, x, y, L.tall ? L.W - x - 6 : 420, L.floor - y);
-  for (const e of all<HTMLCanvasElement>('#accidents canvas')) icon(e);
+  for (const e of all<HTMLCanvasElement>('#events canvas')) icon(e);
   row.layout(film.root.clientHeight, longest);
 }
 document.fonts.load('600 40px Jost').then(() => {
   setCalm(calm);
   layout();
-  if (calm) row.choose('unguarded', 'K2', false, true);
+  if (calm) row.choose('unguarded', false, true);
   const eye = new IntersectionObserver((seen) => {
     for (const { target, intersectionRatio, rootBounds, intersectionRect } of seen)
       (target === film.root ? film : row).seen = intersectionRatio > 0.6 || (!!rootBounds && intersectionRect.height > rootBounds.height * 0.6);
@@ -192,9 +189,9 @@ const count = (n: number) => n.toLocaleString('en');
 const [none, key, order] = SHOWN.map((a) => total(data.heaps, a.id));
 const of = (id: string) => `${data.runs[id].filter((n) => n > 1).length} of ${data.runs[id].length}`;
 $('#counts').textContent =
-  `Paid twice, over all crashes and second requests: ${count(none.twice)} of ${count(none.runs)} runs with no key, ${count(key.twice)} of ${count(key.runs)} with a key from the tool call (the ticket), ${count(order.twice)} of ${count(order.runs)} with a key from the order (the toy).`;
+  `Paid twice, over all crashes and second requests: ${count(none.twice)} of ${count(none.runs)} runs with no key, ${count(key.twice)} of ${count(key.runs)} with a key from the tool call (the visit’s number), ${count(order.twice)} of ${count(order.runs)} with a key from the order (the toy).`;
 $('#limits').textContent =
-  `One crash or one second request per run. The ticket also failed after a restart from an older save, ${of('key|OLD')}, and after a plain crash when everything answers at once: ${list(data.instant.map((v) => `${v.twice} of ${v.runs} on ${called(short(v.framework))}`))}.`;
+  `One crash or one second request per run. The visit’s number is the id of the tool call. It also failed after a restart from an older save, which gives the same visit a new one, ${of('key|OLD')}, and after a plain crash when everything answers at once: ${list(data.instant.map((v) => `${v.twice} of ${v.runs} on ${called(short(v.framework))}`))}.`;
 const fold = $<HTMLDetailsElement>('#programmers');
 const unfold = () => {
   if (location.hash !== '#programmers') return;

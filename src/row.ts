@@ -1,19 +1,22 @@
-// The seven real ones in a row, a cat beside each. Pick what they ask themselves and what goes wrong, and all seven go
-// through it at once: a cat sits on one banknote for every real test in which its robot paid twice.
+// The seven real ones in a row, a cat beside each. Pick what they ask themselves before they pay, and all seven go through
+// the two measured accidents, one after the other: unplugged right after paying, then the same toy again. A cat sits on
+// one banknote for every real test in which its robot paid twice.
 // Seven moving drawings are too much for a phone, so every pose is drawn once and the browser only slides the pieces.
-import { type Ask, ending, short } from './answers.ts';
-import { face, type Layout, makeCat, makeRobot, Spring, stepCat, WIDE } from './counter.ts';
+import { type Ask, ASKS, ending, short } from './answers.ts';
+import { clamp, face, type Layout, makeCat, makeRobot, Spring, stepCat, WIDE } from './counter.ts';
 import { cat, stack, standing, toy, use } from './draw.ts';
-import type { Accident, Robot } from './page-data.ts';
+import { ACCIDENTS, type Robot } from './page-data.ts';
 
 const L: Layout = { ...WIDE, W: 340, floor: 552, stand: 520, robot: 236 };
-const [THICK, MOST, EDGE, CAT, TOP, BOTTOM, GROUND] = [9, 20, 40, 98, 78, 572, L.floor + 20];
-/** One bay is this wide and high, in units of the drawing. */
-const [W, H] = [L.W, BOTTOM - TOP];
+const [MOST, EDGE, CAT, BOTTOM, GROUND, W] = [40, 40, 98, 572, L.floor + 20, L.W];
+/** How thick a banknote is, where there is plenty of room and where there isn't. */
+const [THICK, THIN] = [7, 4.5];
+/** Where the drawing has to begin for a cat on all of them. */
+const above = (thick: number) => 224 - MOST * thick;
 
 const ROBOTS = ['fine', 'asks', 'generous', 'shrug', 'off'] as const;
 type RobotPose = (typeof ROBOTS)[number];
-type CatPose = 'waits' | 'rich' | 'poor' | 'scared' | 'toy';
+type CatPose = 'waits' | 'rich' | 'poor' | 'scared' | 'toy' | 'blink';
 
 /** Lets everything on springs come to rest at once. */
 const rest = <T extends object>(o: T) => {
@@ -37,6 +40,7 @@ function catIn(pose: CatPose) {
     waits: { pupil: 0.7 },
     rich: { low: 1, smile: 1, cheek: 0.4, ear: 0.1 },
     poor: { lid: 0.27, pupil: 0.4, ear: 0.14 },
+    blink: { lid: 1, ear: 0.14 },
     scared: { wide: 0.6, pupil: 1 },
     toy: { sly: 1, lid: 0.3, pupil: 0.5 },
   }[pose]);
@@ -47,34 +51,32 @@ function catIn(pose: CatPose) {
   return rest(C);
 }
 
-type Bay = { robot: HTMLCanvasElement; money: HTMLCanvasElement; cat: HTMLCanvasElement; ticket: HTMLElement | null; number: Text; paid: HTMLElement; notes: Spring; hop: Spring; shown: string };
-type Beat = 'rest' | 'accident' | 'asks' | 'result';
-/** When the beats begin, in seconds, and when everything has settled. */
-const TIMES: Record<Accident, { asks: number; result: number; told: number }> = {
-  K2: { asks: 0.75, result: 1.4, told: 2.5 },
-  DUP: { asks: 0.7, result: 1.35, told: 2.45 },
-};
-/** Left alone, they show it all in four steps, and each one changes the picture. */
-const TOUR: [Ask, Accident][] = [['unguarded', 'K2'], ['key', 'K2'], ['key', 'DUP'], ['order', 'DUP']];
-const READ = 3.6;
+type Bay = { spot: HTMLElement; robot: HTMLCanvasElement; money: HTMLCanvasElement; cat: HTMLCanvasElement; visit: HTMLElement; count: [Text, HTMLElement, Text]; notes: Spring; hop: Spring; shown: string; beat: number };
+
+/** When each accident begins, how far one robot is behind its neighbour, and what each of them then goes through. */
+const [BEGINS, WAVE, HAPPENS, ASKS_ITSELF, TOLD] = [[0.35, 4.6], 0.1, 0.75, 1.35, 2.5];
+/** The whole round, with time to read. */
+const ROUND = BEGINS[1] + TOLD + 2.5;
+/** At rest nobody freezes: something runs along the row this often. */
+const RIPPLE = 1.1;
 
 export class Row {
   /** Enough of it in view to be watched. */
   seen = false;
-  ask: Ask = 'unguarded';
-  accident: Accident | null = null;
-  beat: Beat = 'rest';
+  ask: Ask | null = null;
   /** By themselves, until somebody chooses. */
   touring = true;
-  /** Something was chosen, by whom, or it has ended. */
   onChange = () => {};
-  onEnd = (_byHand: boolean) => {};
+  /** One of the accidents begins, and has ended. */
+  onBegin = (_accident: number) => {};
+  onEnd = (_accident: number, _byHand: boolean) => {};
   private step_ = -1;
   private t = 0;
-  private told = true;
-  private changing = false;
+  private begun = 0;
+  private told = 0;
   private left = 0;
   private k = 0;
+  private thick = THIN;
   private readonly root: HTMLElement;
   private readonly robots: Robot[];
   private readonly bays: Bay[];
@@ -86,54 +88,58 @@ export class Row {
     const list = root.querySelector('#tools')!;
     this.bays = robots.map((r) => {
       const [robot, money, cat] = ['robot', 'money', 'cat'].map((name) => Object.assign(document.createElement('canvas'), { className: name, ariaHidden: 'true' }));
-      const floor = document.createElement('i'), spot = document.createElement('li'), count = document.createElement('small');
+      const floor = document.createElement('i'), spot = document.createElement('li'), small = document.createElement('small');
       floor.append(money);
-      // Every visit gets a new ticket. One of them never sees it.
-      const ticket = ending(r, 'key', 'K2') && Object.assign(document.createElement('b'), { textContent: '1' });
-      spot.append(robot, ...(ticket ? [ticket] : []), floor, cat, Object.assign(document.createElement('span'), { textContent: short(r.name) }), count);
-      // "paid" goes where there is no room for it.
-      const paid = Object.assign(document.createElement('span'), { textContent: 'paid ' }), number = document.createTextNode('\u00a0');
-      count.append(paid, number);
-      paid.hidden = true;
+      // The number of the visit, held up while that is what they ask about. One of them never gets to know it.
+      const visit = Object.assign(document.createElement('b'), { ariaHidden: 'true', className: ending(r, 'key', 'K2') ? '' : 'none' });
+      const count: Bay['count'] = [document.createTextNode('\u00a0'), document.createElement('span'), document.createTextNode('')];
+      small.append(...count);
+      spot.append(robot, floor, visit, cat, Object.assign(document.createElement('span'), { className: 'name', textContent: short(r.name) }), small);
       list.append(spot);
-      return { robot, money, cat, ticket, number, paid, notes: new Spring(0, 1.5, 0.75), hop: new Spring(0, 3.2, 0.5), shown: '' };
+      const bay = { spot, robot, money, cat, visit, count, notes: new Spring(0, 1.5, 0.75), hop: new Spring(0, 3.2, 0.5), shown: '', beat: 0 };
+      spot.addEventListener('pointerdown', () => (bay.hop.d += 700));
+      return bay;
     });
   }
-  /** Something moves, or is about to. */
-  get busy() {
-    return this.changing || this.touring || !this.told || this.beat === 'accident' || this.beat === 'asks';
+  /** Tests that paid twice and all tests, up to and with this accident. Null: it can't ask that. */
+  private sum(i: number, accident: number): [number, number] | null {
+    const its = ACCIDENTS.slice(0, accident + 1).map((a) => ending(this.robots[i], this.ask!, a));
+    return its.every(Boolean) ? [its.reduce((n, e) => n + e![0], 0), its.reduce((n, e) => n + e![2], 0)] : null;
   }
-  private its(i: number) {
-    return ending(this.robots[i], this.ask, this.accident ?? 'K2');
+  /** Which accident this one is in, and for how long. */
+  private at(i: number): [accident: number, since: number] {
+    const t = this.t - i * WAVE, accident = t < BEGINS[0] ? -1 : t < BEGINS[1] ? 0 : 1;
+    return [accident, accident < 0 ? 0 : t - BEGINS[accident]];
   }
-  choose(ask: Ask, accident: Accident, byHand: boolean, calm = false) {
+  choose(ask: Ask, byHand: boolean, calm = false) {
     if (byHand) this.touring = false;
     this.ask = ask;
-    this.accident = accident;
-    this.t = 0;
-    this.told = false;
-    this.beat = 'accident';
-    for (const b of this.bays) {
-      if (accident === 'DUP') b.hop.d += 900;
-      if (b.ticket) b.ticket.textContent = accident === 'DUP' ? '2' : '1';
-    }
-    // Off and on again, so that every visit tears off its ticket.
-    delete this.root.dataset.visit;
-    void this.root.offsetWidth;
-    this.root.dataset.visit = accident === 'DUP' ? '2' : '1';
     this.root.dataset.asks = ask;
+    this.t = calm ? ROUND : 0;
+    this.begun = this.told = 0;
+    this.bays.forEach((b, i) => {
+      // The old money is gone at once, and whoever sat on it comes down.
+      b.hop.v += b.notes.v * this.thick;
+      b.notes.set(0);
+      this.say(b, '\u00a0');
+      b.visit.textContent = b.visit.className ? '?' : calm ? '2' : '1';
+      if (!calm) return;
+      b.hop.set(0);
+      b.notes.set(this.sum(i, 1)?.[0] ?? 0);
+    });
     this.onChange();
-    if (calm) {
-      this.t = 9;
-      this.beat = 'result';
-      this.bays.forEach((b, i) => b.notes.set(this.its(i)?.[0] ?? 0));
-      this.end();
-    }
+    this.tell();
     this.draw(calm);
   }
-  private end() {
-    this.told = true;
-    this.onEnd(!this.touring);
+  /** Everybody who listens hears what has begun and what is over by now. */
+  private tell() {
+    while (this.begun < 2 && this.t >= BEGINS[this.begun]) this.onBegin(this.begun++);
+    while (this.told < 2 && this.t >= BEGINS[this.told] + TOLD) this.onEnd(this.told++, !this.touring);
+  }
+  private say(b: Bay, before: string, middle = '', after = '') {
+    [before, middle, after].forEach((text, i) => {
+      if (b.count[i].textContent !== text) b.count[i].textContent = text;
+    });
   }
   step(dt: number) {
     this.left += Math.min(dt, 0.05);
@@ -142,21 +148,32 @@ export class Row {
   }
   private tick(dt: number) {
     this.t += dt;
-    if (this.accident === null) {
-      if (this.touring && this.t > 1) this.next();
+    if (!this.ask) {
+      if (this.t > 0.6) this.next();
       return;
     }
-    const at = TIMES[this.accident];
-    this.beat = this.t < at.asks ? 'accident' : this.t < at.result ? 'asks' : 'result';
     this.bays.forEach((b, i) => {
-      if (this.t > at.result + i * 0.05) b.notes.to = this.its(i)?.[0] ?? 0;
+      const [accident, since] = this.at(i), was = since - dt;
+      if (accident >= 0 && was < 0) {
+        b.hop.d += 700;
+        if (accident === 1 && !b.visit.className) {
+          b.visit.textContent = '2';
+          const k = this.k;
+          b.visit.animate([{ transform: `translateY(${-190 * k}px) rotate(-24deg) scale(1.4)` }, { transform: 'none' }], { duration: 500, easing: 'cubic-bezier(0.3, 1.5, 0.6, 1)' });
+        }
+      }
+      if (since > ASKS_ITSELF) b.notes.to = this.sum(i, accident)?.[0] ?? 0;
       b.notes.step(dt);
       if (b.notes.v < 0) b.notes.v = b.notes.d = 0;
+      // Whoever has money can't sit still.
+      const beat = Math.floor((this.t - i * WAVE) / RIPPLE);
+      if (beat !== b.beat && b.notes.to > 0 && b.hop.v < 1 && Math.abs(b.notes.d) < 5) b.hop.d += 420;
+      b.beat = beat;
       b.hop.step(dt);
       if (b.hop.v < 0) b.hop.v = b.hop.d = 0;
     });
-    if (!this.told && this.t > at.told) this.end();
-    if (this.touring && this.t > at.told + READ) this.next();
+    this.tell();
+    if (this.touring && this.t > ROUND) this.next();
   }
   /** Starts showing it by themselves again. */
   tour() {
@@ -164,27 +181,34 @@ export class Row {
     this.next();
   }
   private next() {
-    this.step_ = (this.step_ + 1) % TOUR.length;
-    this.choose(...TOUR[this.step_], false);
+    this.step_ = (this.step_ + 1) % ASKS.length;
+    this.choose(ASKS[this.step_], false);
   }
 
   /* ---- drawing ---- */
   /** As big as the screen allows with everything on it. */
-  layout(screen: number, longest: string) {
-    const { root } = this, spots = [...root.querySelectorAll<HTMLElement>('li')];
+  layout(screen: number, longest: string[]) {
+    const { root } = this, spots = this.bays.map((b) => b.spot);
     root.style.setProperty('--k', '0px');
-    // Room for the longest sentence, or the page would jump with it.
-    const p = root.querySelector<HTMLElement>('#answer')!, now = [...p.childNodes];
-    p.style.minHeight = '';
-    p.textContent = longest;
-    p.style.minHeight = `${p.offsetHeight}px`;
-    p.replaceChildren(...now);
-    const rows = new Set(spots.map((s) => s.offsetTop)).size, room = (screen - root.offsetHeight) / rows / H;
-    this.k = Math.max(0.15, Math.min(room, spots[0].clientWidth / (W - 52)));
+    root.style.setProperty('--top', '0');
+    root.style.minHeight = '0';
+    // Room for the longest sentences, or the page would jump with them.
+    root.querySelectorAll<HTMLElement>('#events p').forEach((p, i) => {
+      const now = [...p.childNodes];
+      p.style.minHeight = '';
+      p.textContent = longest[i];
+      p.style.minHeight = `${p.offsetHeight}px`;
+      p.replaceChildren(...now);
+    });
+    const rows = new Set(spots.map((s) => s.offsetTop)).size, left = (screen - root.offsetHeight) / rows, wide = spots[0].clientWidth / (W - 52);
+    root.style.minHeight = '';
+    this.thick = clamp((left / wide - (BOTTOM - above(0))) / MOST, THIN, THICK);
+    this.k = Math.max(0.15, Math.min(left / (BOTTOM - above(this.thick)), wide));
     root.style.setProperty('--k', `${this.k}px`);
+    root.style.setProperty('--top', `${above(this.thick)}`);
     this.poses.clear();
     for (const pose of ROBOTS) this.pose(`robot ${pose}`, pose !== 'off', () => standing(robotIn(pose), L, CAT, pose !== 'off'));
-    this.pose('money', true, () => stack(CAT, L.floor, MOST, THICK));
+    this.pose('money', true, () => stack(CAT, L.floor, MOST, this.thick));
     for (const b of this.bays) {
       b.shown = '';
       this.show(b.money, 'money');
@@ -193,8 +217,8 @@ export class Row {
   }
   private pose(name: string, lit: boolean, paint: () => void) {
     const c = document.createElement('canvas'), k = this.k * Math.min(2, devicePixelRatio || 1), g = c.getContext('2d')!;
-    [c.width, c.height] = [Math.ceil((W + 2 * EDGE) * k), Math.ceil(H * k)];
-    g.setTransform(k, 0, 0, k, EDGE * k, -TOP * k);
+    [c.width, c.height] = [Math.ceil((W + 2 * EDGE) * k), Math.ceil((BOTTOM - above(this.thick)) * k)];
+    g.setTransform(k, 0, 0, k, EDGE * k, -above(this.thick) * k);
     use(g, lit);
     paint();
     this.poses.set(name, c);
@@ -206,7 +230,7 @@ export class Row {
       this.pose(name, pose !== 'scared', () => {
         const C = catIn(pose);
         cat(C, GROUND, pose !== 'scared', who);
-        if (pose === 'toy') toy(C.hx.v + 34, C.hy.v + 46, -0.2, 7, 0.85);
+        if (pose === 'toy') toy(C.hx.v + 32, C.hy.v + 58, -0.2, 0, 0.9);
       });
     return name;
   }
@@ -217,34 +241,30 @@ export class Row {
     g.drawImage(from, 0, 0);
   }
   private draw(all = false) {
-    const { beat, k, accident } = this, dark = beat === 'accident' && accident === 'K2';
-    const light = dark ? 'dark' : 'lit';
-    const lights = this.root.dataset.light !== light;
-    if (lights) this.root.dataset.light = light;
-    if (this.root.dataset.beat !== beat) this.root.dataset.beat = beat;
+    const { k, ask } = this;
     // One after the other, like dominoes: a phone can't change fourteen pictures in one frame.
-    let fresh = all ? MOST : lights ? 0 : 1;
-    this.changing = false;
+    let fresh = all ? this.bays.length : 1;
     this.bays.forEach((b, i) => {
-      const its = this.its(i), due = beat === 'result' && this.t > TIMES[accident!].result + i * 0.05, rich = b.notes.to > 0;
-      const robot: RobotPose = dark ? 'off' : due ? (its ? (rich ? 'generous' : 'fine') : 'shrug') : beat === 'asks' && this.ask !== 'unguarded' ? 'asks' : 'fine';
-      const cat: CatPose = dark ? 'scared' : due ? (rich ? 'rich' : 'poor') : accident === 'DUP' && beat !== 'rest' ? 'toy' : rich ? 'rich' : 'waits';
+      const [accident, since] = this.at(i), sum = ask && this.sum(i, Math.max(0, accident)), rich = b.notes.to > 0;
+      const off = accident === 0 && since < HAPPENS, asking = accident >= 0 && since >= HAPPENS && since < ASKS_ITSELF, over = accident >= 0 && since >= ASKS_ITSELF;
+      const blink = (this.t - i * WAVE) % RIPPLE < 0.14;
+      const robot: RobotPose = off ? 'off' : over && !sum ? 'shrug' : over ? (sum![0] ? 'generous' : 'fine') : asking && ask !== 'unguarded' ? 'asks' : 'fine';
+      const cat: CatPose = off ? 'scared' : accident === 1 && !over ? 'toy' : rich ? 'rich' : blink ? 'blink' : over || accident > 0 ? 'poor' : 'waits';
       const look = `${robot} ${cat}`;
       if (look !== b.shown && fresh-- > 0) {
+        const [was] = b.shown.split(' ');
         b.shown = look;
-        this.show(b.robot, `robot ${robot}`);
+        if (robot !== was) this.show(b.robot, `robot ${robot}`);
         this.show(b.cat, this.catPose(cat, i));
+        b.spot.classList.toggle('off', off);
       }
-      if (look !== b.shown) this.changing = true;
-      const up = Math.min(b.notes.v, MOST + 1) * THICK * k;
-      b.money.style.transform = `translateY(${Math.max(0, MOST * THICK * k - up)}px)`;
+      const up = Math.min(b.notes.v, MOST + 1) * this.thick * k;
+      b.money.style.transform = `translateY(${Math.max(0, MOST * this.thick * k - up)}px)`;
       b.cat.style.transform = `translateY(${-up - b.hop.v * k}px)`;
-      // The number counts along with its pile, and stays as it was until there is a new one.
-      if (!due) return;
-      const says = its ? `twice: ${Math.round(b.notes.v)} of ${its[2]}` : 'no ticket';
-      if (b.number.data === says) return;
-      b.number.data = says;
-      b.paid.hidden = !its;
+      // The number counts along with its pile, and there is none before there is something to count.
+      if (!over) return;
+      if (sum) this.say(b, '', 'paid ', `twice: ${Math.round(b.notes.v)} of ${sum[1]}`);
+      else this.say(b, 'no ', 'visit ', 'number');
     });
   }
 }
