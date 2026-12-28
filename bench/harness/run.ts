@@ -7,8 +7,8 @@
 //   tsx harness/run.ts --config split --arm guarded --points K0,K1,K2,K3,K4 --n 20 --base 7200 \
 //       --pg 7432 --redis 7379
 //
-// --config langgraph and --config temporal run the same agent, kills and counts on the workers in
-// others/ (their own package). --fresh-orders gives every run an order of its own, which the `order`
+// --config also takes the frameworks in others/stacks.ts (langgraph, temporal, crewai and so on): the
+// same agent, kills and counts on their own workers. --fresh-orders gives every run an order of its own, which the `order`
 // arm needs: it refunds an order once, ever. --latency makes the model and the payment service take
 // that many ms to answer. --expect-once exits 1 unless every run finished with exactly one refund.
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
@@ -50,7 +50,7 @@ if (!isMastra && !other) throw new Error(`--config is single, split or one of ${
 if (arm === 'order' && !a['fresh-orders']) throw new Error('--arm order needs --fresh-orders');
 const stack = `${config}-${arm}`;
 const base = Number(a.base);
-const ports = { store: base + 1, ctrl: base + 2, api: base + 10, w1: base + 11, w2: base + 12, proxy1: base + 21, proxy2: base + 22 };
+const ports = { store: base + 1, model: base + 3, ctrl: base + 2, api: base + 10, w1: base + 11, w2: base + 12, proxy1: base + 21, proxy2: base + 22 };
 const dir = resolve('runs', `${stack}-${a.tag ?? a.points!.replace(/,/g, '')}`);
 const DEADLINE_MS = Number(a.deadline) * 1000;
 const SETTLE_MS = Number(a.settle) * 1000;
@@ -76,6 +76,11 @@ const sharedEnv = {
   REDIS_URL,
   TEMPORAL_ADDRESS: `127.0.0.1:${a.temporal}`,
   BENCH_LATENCY_MS: a.latency!,
+  // Only the stacks that use harness/model-server.ts call a model over HTTP. There is no real key.
+  OPENAI_BASE_URL: `http://127.0.0.1:${ports.model}/v1`,
+  OPENAI_API_KEY: 'not-a-key',
+  WORKFLOW_POSTGRES_URL: DATABASE_URL,
+  PYTHONUNBUFFERED: '1',
 };
 
 // ---- process supervision -------------------------------------------------------------
@@ -109,6 +114,7 @@ function startProc(p: Proc) {
       stopping = true;
       for (const q of procs) q.child?.kill('SIGKILL');
       store.kill();
+      model?.kill();
       process.exit(1);
     }
     p.restarts++;
@@ -143,14 +149,22 @@ async function waitHealthy(timeoutMs = 60_000) {
 // and put back after the kill. A framework that keeps its state elsewhere brings its own `rewind`
 // script to the same moment; the ledger rows survive there.
 let savedRun: string | null = null;
-async function publicTables() {
-  const r = await db.query(`select quote_ident(tablename) as t from pg_tables where schemaname = 'public'`);
-  return r.rows.map((x) => x.t as string);
+/** Every table outside Postgres's own schemas, with the columns that can be written. */
+async function stateTables() {
+  const r = await db.query(
+    `select format('%I.%I', n.nspname, c.relname) as t, quote_ident(n.nspname || '.' || c.relname) as copy,
+            string_agg(quote_ident(a.attname), ', ' order by a.attnum) as cols
+     from pg_class c join pg_namespace n on n.oid = c.relnamespace join pg_attribute a on a.attrelid = c.oid
+     where c.relkind = 'r' and a.attnum > 0 and not a.attisdropped and a.attgenerated = ''
+       and n.nspname not in ('pg_catalog', 'information_schema', 'saved')
+     group by 1, 2`,
+  );
+  return r.rows as { t: string; copy: string; cols: string }[];
 }
 async function saveState(runTag: string) {
   if (!other?.rewind) {
     await db.query('drop schema if exists saved cascade; create schema saved');
-    for (const t of await publicTables()) await db.query(`create table saved.${t} as table public.${t}`);
+    for (const { t, copy, cols } of await stateTables()) await db.query(`create table saved.${copy} as select ${cols} from ${t}`);
   }
   savedRun = runTag;
   hlog('state_saved', { runTag });
@@ -165,7 +179,8 @@ async function restoreState() {
     const c = await db.connect();
     try {
       await c.query('begin; set local session_replication_role = replica');
-      for (const t of await publicTables()) await c.query(`delete from public.${t}; insert into public.${t} select * from saved.${t}`);
+      for (const { t, copy, cols } of await stateTables())
+        await c.query(`delete from ${t}; insert into ${t} (${cols}) overriding system value select ${cols} from saved.${copy}`);
       await c.query('commit');
     } finally {
       c.release();
@@ -179,7 +194,7 @@ if (other) {
   procs.push({
     role: config,
     cmd: other.worker,
-    env: { PORT: String(ports.api) },
+    env: { PORT: String(ports.api), PYTHONPATH: 'others/python', ...other.env },
     health: `http://127.0.0.1:${ports.api}/health`,
     restarts: 0,
   });
@@ -227,7 +242,7 @@ createServer(async (req, res) => {
   }
   if (url.pathname === '/save-state') await saveState(url.searchParams.get('runTag')!);
   if (url.pathname === '/kill-orchestrator') {
-    const victim = procs.find((p) => p.role.startsWith('worker') && inflight[p.role] > 0);
+    const victim = other ? procs[0] : procs.find((p) => p.role.startsWith('worker') && inflight[p.role] > 0);
     if (victim?.child) {
       const child = victim.child;
       const exited = new Promise((r) => child.once('exit', r));
@@ -330,8 +345,10 @@ async function snapshotRows(thread: string) {
 const notOnce: string[] = [];
 const windows: RunWindow[] = [];
 let freshOrders = 0;
+// DOWN8: the payment service refuses everything for the first 8 seconds of the run.
+const downMs = (point: string) => Number(/^DOWN(\d+)$/.exec(point)?.[1] ?? 0) * 1000;
 // Points where nothing is killed: K0 is the baseline, DUP the customer sending the same message twice.
-const noKill = (point: string) => point === 'K0' || point === 'DUP';
+const noKill = (point: string) => point === 'K0' || point === 'DUP' || downMs(point) > 0;
 
 async function runOne(point: string, i: number) {
   const runTag = `${stack}-${a.tag ? a.tag + '-' : ''}${point}-${String(i).padStart(2, '0')}`;
@@ -346,6 +363,12 @@ async function runOne(point: string, i: number) {
       JSON.stringify({ runTag, kill: point === 'K2W' ? 'K2' : point, target: point === 'K2W' ? 'orchestrator' : 'self' }),
     );
 
+  const setFault = (fault: 'down' | null) => fetch(`${sharedEnv.STORE_URL}/_bench/fault`, { method: 'POST', body: JSON.stringify({ fault }) });
+  let backUp: NodeJS.Timeout | undefined;
+  if (downMs(point)) {
+    await setFault('down');
+    backUp = setTimeout(() => setFault(null), downMs(point));
+  }
   const t0 = Date.now();
   hlog('run_start', { runTag, point, orderId: order.orderId });
   let polling = true;
@@ -411,6 +434,11 @@ async function runOne(point: string, i: number) {
   const tEnd = Date.now();
   const stillArmed = existsSync(join(dir, 'armed.json'));
   if (stillArmed) unlinkSync(join(dir, 'armed.json'));
+  // A run that gives up early ends before the outage does. The next one starts its own.
+  if (backUp) {
+    clearTimeout(backUp);
+    await setFault(null);
+  }
   hlog('run_end', { runTag });
 
   const ledgerRows =
@@ -425,6 +453,8 @@ async function runOne(point: string, i: number) {
           )
         ).rows
       : [];
+  // Orders the guard left for a person to look at.
+  const forAPerson = arm === 'order' ? (await db.query('select needs_person from refund_by_order where order_id = $1', [order.orderId])).rows[0]?.needs_person ?? null : null;
   windows.push({ runTag, orderId: order.orderId, t0, tEnd });
   const allEvents = readJsonl('events.jsonl');
   const payAttr = attribute(readJsonl('payments.jsonl'), windows, allEvents);
@@ -487,6 +517,7 @@ async function runOne(point: string, i: number) {
     // Stack-wide so far: records no run owns, or owned by one run and tagged with another.
     strayRecords: payAttr.orphans.length + replyAttr.orphans.length + payAttr.mislabelled.length + replyAttr.mislabelled.length,
     ledgerRows,
+    forAPerson,
     client,
     load: Number(loadavg()[0].toFixed(1)), // the machine's 1-minute load average when the run ended
     t0,
@@ -506,6 +537,16 @@ const store = spawn(node, ['--import', 'tsx', 'payments/server.ts'], {
   env: { ...sharedEnv, STORE_PORT: String(ports.store) },
   stdio: ['ignore', 'inherit', 'inherit'],
 });
+const model = other?.modelServer
+  ? spawn(node, ['--import', 'tsx', 'harness/model-server.ts'], {
+      env: { ...sharedEnv, MODEL_PORT: String(ports.model), BENCH_ROLE: 'model' },
+      stdio: ['ignore', 'inherit', 'inherit'],
+    })
+  : null;
+if (other?.prepare) {
+  const r = spawnSync(other.prepare[0], other.prepare.slice(1), { env: sharedEnv, encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`${other.prepare.join(' ')} failed: ${r.stderr}`);
+}
 await sleep(1500);
 for (const p of procs) startProc(p);
 await waitHealthy(120_000);
@@ -533,6 +574,7 @@ for (const point of points) {
 stopping = true;
 for (const p of procs) p.child?.kill('SIGTERM');
 store.kill('SIGTERM');
+model?.kill('SIGTERM');
 await sleep(1500);
 await db.end();
 console.log(`done ${stack}; restarts: ${procs.map((p) => `${p.role}=${p.restarts}`).join(' ')}`);

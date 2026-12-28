@@ -1,5 +1,5 @@
 {
-  "ranOn": "2026-12-27",
+  "ranOn": "2026-12-28",
   "node": "v24.24.0",
   "machine": "GitHub Actions, Intel(R) Xeon(R) 6973P-C, 4 threads",
   "cases": [
@@ -16,7 +16,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "key": {
           "orders": 20,
@@ -27,7 +27,7 @@
           "answers": {
             "error": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "guarded": {
           "orders": 20,
@@ -38,7 +38,7 @@
           "answers": {
             "error": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "order": {
           "orders": 20,
@@ -49,7 +49,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         }
       }
     },
@@ -66,7 +66,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "key": {
           "orders": 20,
@@ -77,7 +77,7 @@
           "answers": {
             "error": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "guarded": {
           "orders": 20,
@@ -88,7 +88,7 @@
           "answers": {
             "error": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "order": {
           "orders": 20,
@@ -99,7 +99,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         }
       }
     },
@@ -116,7 +116,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "key": {
           "orders": 20,
@@ -127,7 +127,7 @@
           "answers": {
             "error": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "guarded": {
           "orders": 20,
@@ -138,7 +138,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "order": {
           "orders": 20,
@@ -149,7 +149,7 @@
           "answers": {
             "unknown": 20
           },
-          "load": 0.9
+          "load": 1.6
         }
       }
     },
@@ -166,7 +166,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "key": {
           "orders": 20,
@@ -177,7 +177,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "guarded": {
           "orders": 20,
@@ -188,7 +188,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "order": {
           "orders": 20,
@@ -199,7 +199,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         }
       }
     },
@@ -216,7 +216,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "key": {
           "orders": 20,
@@ -227,7 +227,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "guarded": {
           "orders": 20,
@@ -238,7 +238,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "order": {
           "orders": 20,
@@ -249,7 +249,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         }
       }
     },
@@ -266,7 +266,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "key": {
           "orders": 20,
@@ -277,7 +277,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.6
         },
         "guarded": {
           "orders": 20,
@@ -288,7 +288,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.9
+          "load": 1.5
         },
         "order": {
           "orders": 20,
@@ -299,7 +299,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 1
+          "load": 1.5
         }
       }
     },
@@ -316,7 +316,7 @@
           "answers": {
             "error": 20
           },
-          "load": 0.9
+          "load": 1.5
         },
         "key": {
           "orders": 20,
@@ -327,7 +327,7 @@
           "answers": {
             "error": 20
           },
-          "load": 0.9
+          "load": 1.5
         },
         "guarded": {
           "orders": 20,
@@ -338,7 +338,7 @@
           "answers": {
             "error": 20
           },
-          "load": 0.9
+          "load": 1.5
         },
         "order": {
           "orders": 20,
@@ -349,7 +349,7 @@
           "answers": {
             "unknown": 20
           },
-          "load": 0.8
+          "load": 1.2
         }
       }
     },
@@ -366,7 +366,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 1
+          "load": 1.5
         },
         "key": {
           "orders": 20,
@@ -377,7 +377,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 1
+          "load": 1.5
         },
         "guarded": {
           "orders": 20,
@@ -388,7 +388,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 1
+          "load": 1.5
         },
         "order": {
           "orders": 20,
@@ -399,7 +399,7 @@
           "answers": {
             "refunded": 20
           },
-          "load": 0.8
+          "load": 1.2
         }
       }
     }

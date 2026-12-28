@@ -3,12 +3,14 @@
 //
 //   docker compose up -d --wait postgres
 //   npx tsx harness/cases.ts [--n 20] [--out runs/cases.json] [--check ../data/frameworks/cases.json]
+//   npx tsx harness/cases.ts --python others/crewai/.venv/bin/python     # the Python port instead
 //
 // --check exits 1 when a case ends differently from the published file.
-import { fork, spawn, type ChildProcess } from 'node:child_process';
+import { fork, spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { cpus, loadavg, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { createInterface } from 'node:readline';
 import { parseArgs } from 'node:util';
 import pg from 'pg';
 import { LEDGER_DDL } from '../src/agent/ledger';
@@ -21,6 +23,7 @@ const { values: a } = parseArgs({
     port: { type: 'string', default: '7301' },
     out: { type: 'string', default: 'runs/cases.json' },
     check: { type: 'string' },
+    python: { type: 'string' },
   },
 });
 const ARMS: Arm[] = ['unguarded', 'key', 'guarded', 'order'];
@@ -66,7 +69,10 @@ class Worker {
   private waiting = new Map<number, (a: Answer) => void>();
   private n = 0;
   private constructor(env: NodeJS.ProcessEnv) {
-    this.child = fork('harness/caller.ts', { execArgv: ['--import', 'tsx'], env });
+    this.child = a.python
+      ? spawn(a.python, ['others/python/caller.py'], { env, stdio: ['pipe', 'pipe', 'inherit'] })
+      : fork('harness/caller.ts', { execArgv: ['--import', 'tsx'], env });
+    if (a.python) createInterface(this.child.stdout!).on('line', (l) => this.child.emit('message', JSON.parse(l)));
   }
   static async start(env: NodeJS.ProcessEnv) {
     const w = new Worker(env);
@@ -76,7 +82,9 @@ class Worker {
   }
   refund(o: Order) {
     const n = this.n++;
-    this.child.send({ n, orderId: o.id, amountCents: o.cents, toolCallId: `call_${o.id}` });
+    const call = { n, orderId: o.id, amountCents: o.cents, toolCallId: `call_${o.id}` };
+    if (a.python) this.child.stdin!.write(JSON.stringify(call) + '\n');
+    else this.child.send(call);
     return new Promise<Answer>((r) => this.waiting.set(n, r));
   }
   refundAll(orders: Order[]) {
@@ -120,7 +128,7 @@ const CASES: { id: string; what: string; run: (b: Bench, orders: Order[]) => Pro
     what: 'Two workers run the same tool call at the same moment',
     async run(b, orders) {
       const [x, y] = await Promise.all([b.worker(), b.worker()]);
-      await b.set('slow', 300);
+      await b.set('slow', 1000);
       const both = await Promise.all(orders.map((o) => Promise.all([x.refund(o), y.refund(o)])));
       await b.set('slow', 0);
       await Promise.all([x.kill(), y.kill()]);
@@ -230,7 +238,7 @@ await Promise.all(
 for (const c of cases) c.arms = Object.fromEntries(ARMS.map((arm) => [arm, c.arms[arm]]));
 
 mkdirSync(dirname(a.out!), { recursive: true });
-writeFileSync(a.out!, JSON.stringify({ ranOn: new Date().toISOString().slice(0, 10), node: process.version, machine: `${process.env.GITHUB_ACTIONS ? 'GitHub Actions, ' : ''}${cpus()[0].model.trim()}, ${cpus().length} threads`, cases }, null, 2) + '\n');
+writeFileSync(a.out!, JSON.stringify({ ranOn: new Date().toISOString().slice(0, 10), node: process.version, ...(a.python ? { python: spawnSync(a.python, ['-V'], { encoding: 'utf8' }).stdout.trim() } : {}), machine: `${process.env.GITHUB_ACTIONS ? 'GitHub Actions, ' : ''}${cpus()[0].model.trim()}, ${cpus().length} threads`, cases }, null, 2) + '\n');
 if (a.check) {
   // The run size may differ, so compare what every order in a cell did and what the agent was told.
   const ending = (file: string) =>

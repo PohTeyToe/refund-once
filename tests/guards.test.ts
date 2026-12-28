@@ -8,6 +8,8 @@ import { caseTable, crashTable } from '../src/guards.ts';
 const text = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const readme = text('README.md');
 const { cells, variants } = JSON.parse(text('data/frameworks/results.json'));
+// Runs that start with the payment service down for a while. No kill in them, and the guard may give up.
+const isDown = (c: any) => c.point.startsWith('DOWN');
 const { cases } = JSON.parse(text('data/frameworks/cases.json'));
 
 for (const row of [...crashTable(cells), ...caseTable(cases)]) test(`README has: ${row.slice(2, 60)}`, () => assert.ok(readme.includes(row), row));
@@ -21,14 +23,16 @@ test('the README quotes the reply and LangGraph counts as measured', () => {
 });
 
 test('every run finished, and every kill fired', () => {
-  for (const c of [...cells, ...variants]) {
+  for (const c of [...cells, ...variants].filter((c: any) => !isDown(c))) {
     assert.equal(c.finished, c.runs, `${c.config} ${c.arm} ${c.point}`);
     if (c.point !== 'K0' && c.point !== 'DUP') assert.equal(c.killFired, c.runs, `${c.config} ${c.arm} ${c.point}`);
   }
 });
 
 test('the order key refunded every order exactly once, or left it for a person', () => {
-  for (const c of [...cells, ...variants].filter((c: any) => c.arm === 'order')) assert.equal(c.refundedOnce, c.runs, `${c.config} ${c.point}`);
+  for (const c of [...cells, ...variants].filter((c: any) => c.arm === 'order'))
+    if (isDown(c)) assert.equal(c.paidTwice, 0, `${c.config} ${c.point}`);
+    else assert.equal(c.refundedOnce, c.runs, `${c.config} ${c.point}`);
   for (const { id, arms } of cases) {
     const { orders, once, never, forAPerson } = arms.order;
     if (id === 'service-stays-down') assert.deepEqual([never, forAPerson], [orders, orders], id);

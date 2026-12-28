@@ -13,3 +13,7 @@ BRIEF.md
 REVIEW.md
 PRODUCT.md
 ISSUE_DRAFT.md
+__pycache__/
+.venv/
+.output/
+.nitro/

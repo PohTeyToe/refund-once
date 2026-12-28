@@ -1,4 +1,4 @@
 {
   "extends": "../tsconfig.json",
-  "include": ["langgraph", "temporal"]
+  "include": ["stacks.ts", "langgraph", "temporal"]
 }

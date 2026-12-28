@@ -150,6 +150,8 @@ function summarize(runs: Run[]) {
     refundedNotTold: runs.filter((r) => !r.finished && r.refunds >= 1 && r.replies === 0).length,
     refundedOnce: runs.filter((r) => r.finished && r.refunds === 1).length,
     toldTwice: runs.filter((r) => r.status === 'told_twice').length,
+    neverRefunded: runs.filter((r) => r.refunds === 0).length,
+    forAPerson: runs.filter((r) => r.forAPerson).length,
     recoveryMedianSec: median(rec),
     recoveryMaxSec: rec.length ? round1(Math.max(...rec)) : null,
     sameToolCallIdOnReplay: runs.filter((r) => r.refundToolStarts > 1 && r.distinctRefundToolCallIds === 1).length,
@@ -211,9 +213,15 @@ const packagesOf = ready.map((e) => e!.packages);
 const cores = [...new Set(packagesOf.map((p) => p['@mastra/core'] as string).filter(Boolean))];
 if (cores.length > 1) throw new Error(`these runs mix @mastra/core releases: ${cores.join(', ')}`);
 
+// Mastra and the AI SDK both use the `ai` package, at different versions.
+const packages: Record<string, string> = {};
+for (const e of ready)
+  for (const [name, version] of Object.entries(e!.packages as Record<string, string>))
+    packages[(packages[name] ?? version) === version ? name : `${name} (${e!.config})`] = version;
+
 const meta = {
   core: cores[0] ?? null,
-  packages: Object.assign({}, ...packagesOf),
+  packages,
   generatedAt: new Date().toISOString(),
   ranOn: 'Docker (Postgres 16, Redis 7) and Node on Linux, stacks side by side',
   machines: [...new Set(ready.map((e) => e!.machine).filter(Boolean))],

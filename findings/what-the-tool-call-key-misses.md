@@ -1,6 +1,7 @@
 # What a key made from the tool call id misses, and how other tools handle it
 
-Docs and packages read on 2026-12-27. Runs from the same day are in `data/frameworks/`.
+Docs and packages read on 2026-12-27. The runs are in `data/frameworks/`. CrewAI, Pydantic AI, the OpenAI Agents SDK and
+the Vercel AI SDK have their own page: `four-more-frameworks.md`.
 
 The first version of this project ended at "the documented key plus a ledger refunds once". That was true of
 the crashes it ran. The key in question is `refund:<order>:<tool call id>`. It recognises a repeat of the
@@ -43,8 +44,8 @@ the finished work and the next checkpoint are written in no fixed order.
 
 That paper is about what the framework promises. It leaves the key at the payment service outside its contract ("the
 contract governs the plane, not the payment processor"). This page is about that key: with a repeat certain
-to come sooner or later, which key recognises it. The two sets of numbers aren't comparable. The paper tests
-Python packages of July 2026 and this project tests the JavaScript ones of December.
+to come sooner or later, which key recognises it. The two sets of numbers aren't
+comparable: other versions, half a year apart, and for LangGraph the Python package there and the JavaScript one here.
 
 ## What each tool says
 

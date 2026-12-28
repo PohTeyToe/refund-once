@@ -6,8 +6,8 @@ reply, restarts it, and counts what a mock payment service paid out. Built by Ab
 
 What it shows:
 
-- **Without an idempotency key, a crash right after the payment refunds twice.** Mastra 1.91.0,
-  LangGraph.js 1.8.2 and the Temporal TypeScript SDK 1.28.0 all did it, 60 of 60 runs.
+- **Without an idempotency key, a crash right after the payment refunds twice.** Mastra, LangGraph, Temporal, CrewAI,
+  Pydantic AI, the OpenAI Agents SDK and the Vercel AI SDK all did it, 140 of 140 runs.
 - **A key made from the model's tool call id stops that, but not everything.** It still refunds twice when the run
   restarts from older saved state, when the customer asks twice, and when the key has expired.
 - **A key made from the order, plus asking the payment service first, never paid twice in any case tested here.**
@@ -16,7 +16,7 @@ What it shows:
   refund. Fixed upstream in 1.90.0; on 1.91.0 all 120 finished.
 
 Everything is made up and local: the store, the orders, the payment service and a scripted model. No keys, no accounts,
-no model calls. Not affiliated with Mastra, LangChain or Temporal.
+no model calls. Not affiliated with the makers of any framework here.
 
 ## Try it
 
@@ -32,20 +32,20 @@ npx tsx harness/cases.ts             # kills real processes, prints refunds per 
 
 ## What stops the second refund, and what doesn't
 
-Whole agent runs, 20 per framework and cell, on Mastra (one process), LangGraph and Temporal (2026-12-27). Counts are
-the three frameworks added up. The model and the payment service each took 250 ms to answer. Run on GitHub's machines
-with `.github/workflows/measure.yml` ([this run](https://github.com/PohTeyToe/refund-once/actions/runs/52122738564)); versions, machines and load are in `data/frameworks/results.json`.
+Whole agent runs, 20 per framework and cell, on Mastra (one process), LangGraph, Temporal, CrewAI, Pydantic AI, the OpenAI
+Agents SDK and the Vercel AI SDK (2026-12-28), each set up as its own docs say. Counts are the seven added up. The model and the payment service each took 250 ms to answer. Run on GitHub's machines
+with `.github/workflows/measure.yml` ([this run](https://github.com/PohTeyToe/refund-once/actions/runs/52192099625)); versions, machines and load are in `data/frameworks/results.json`.
 
 | What goes wrong | No key | Key from the tool call id | The same key, plus a ledger | Key from the order |
 | --- | --- | --- | --- | --- |
-| Dies before the model's answer is saved | 60/60 once | 60/60 once | 60/60 once | 60/60 once |
-| Dies as the refund tool starts | 60/60 once | 60/60 once | 60/60 once | 60/60 once |
-| Dies while the payment service is still working on the refund | **60/60 twice** | 60/60 once | 60/60 once | 60/60 once |
-| Dies right after the payment | **60/60 twice** | 60/60 once | 60/60 once | 60/60 once |
-| Dies after the refund is saved, before the reply | 60/60 once | 60/60 once | 60/60 once | 60/60 once |
-| Dies right after the reply is sent | 60/60 once | 60/60 once | 60/60 once | 60/60 once |
-| Dies right after the payment, then restarts from state saved before the model's answer | **60/60 twice** | **60/60 twice** | **60/60 twice** | 60/60 once |
-| No crash: the customer sends the same message twice | **60/60 twice** | **60/60 twice** | **60/60 twice** | 60/60 once |
+| Dies before the model's answer is saved | 140/140 once | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
+| Dies as the refund tool starts | 140/140 once | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
+| Dies while the payment service is still working on the refund | **140/140 twice** | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
+| Dies right after the payment | **140/140 twice** | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
+| Dies after the refund is saved, before the reply | 140/140 once | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
+| Dies right after the reply is sent | 140/140 once | 120/120 once (not possible on CrewAI) | 120/120 once (not possible on CrewAI) | 140/140 once |
+| Dies right after the payment, then restarts from state saved before the model's answer | **140/140 twice** | **120/120 twice** (not possible on CrewAI) | **120/120 twice** (not possible on CrewAI) | 140/140 once |
+| No crash: the customer sends the same message twice | **140/140 twice** | **120/120 twice** (not possible on CrewAI) | **120/120 twice** (not possible on CrewAI) | 140/140 once |
 
 The refund code alone, 20 orders per cell, in real processes against Postgres:
 
@@ -68,8 +68,11 @@ The refund code alone, 20 orders per cell, in real processes against Postgres:
   change, and the order key left the order for a person.
 - All frameworks ran the same four guards, not the ones they suggest themselves. Temporal's own answer to a repeated
   request is a workflow id made from the order, which would refuse the second message. That isn't tested here.
-- To restart from older state, Mastra and LangGraph get a copy of Postgres back, the ledgers included. On Temporal an
-  operator's reset takes the place of the restored database, and the ledgers stay as they were.
+- To restart from older state, the ones that keep it in Postgres get a copy of the database back, the ledgers included. On the
+  two that use Temporal an operator's reset takes its place, and CrewAI gets an earlier checkpoint file. Their ledgers stay as they were.
+- A CrewAI tool never learns its tool call id, so two of the guards can't be built there. The Agents SDK's tools don't get it either;
+  their key uses Temporal's run and activity ids. Each setup, its docs page and what is different about it:
+  `findings/four-more-frameworks.md`.
 - **Key from the tool call id** is the advice in Mastra's docs. **Plus a ledger** adds a Postgres row per tool call, the
   guard published here first. **Key from the order** has one ledger row and one key per order, and asks the
   payment service about the order before it pays (`refundOrder` in `bench/src/agent/refund.ts`). It waits out an outage of
@@ -79,11 +82,11 @@ The refund code alone, 20 orders per cell, in real processes against Postgres:
   Here that is the order, because this store refunds an order in full, once. With partial refunds it is the return, and
   something before the agent has to create that return exactly once. The lookup only helps if the payment service shows a
   refund as soon as it is made: a search that lags behind doesn't. A refund that failed later would have to count as none.
-- Only the refund is guarded, not the reply. When the process died right after the reply, the customer got the reply twice in 240 of 240
+- Only the refund is guarded, not the reply. When the process died right after the reply, the customer got the reply twice in 520 of 520
   runs, on every guard.
 - **LangGraph saves in the background by default.** With a model and a payment service that answer at once, the
   crash can beat the save: the model was asked again, gave a new tool call id, and the tool call key paid twice in
-  10 of 20. How often depends on the machine: repeats gave 8 of 20 and 10 of 10. With `durability: 'sync'` it was 0 of 20, and with the
+  8 of 20. How often depends on the machine: other sets gave 10 of 20 and 10 of 10. With `durability: 'sync'` it was 0 of 20, and with the
   order key 0 of 20. At 250 ms per answer it didn't happen.
 
 Crash behaviour across agent frameworks had been measured before, in more depth: Sajjad Khan's
@@ -198,18 +201,18 @@ Both sets were repeated from the published code on GitHub's machines on 2026-12-
 | `scripts/replayed-runs.ts` | Takes the runs the page replays out of the raw logs: `npm run runs` |
 | `data/` | Results, raw run logs, versions, findings for 1.89.0. See `data/SOURCES.md` |
 | `data/1.91.0/` | The same files for the rerun |
-| `data/frameworks/` | The runs on Mastra, LangGraph and Temporal with four guards, and `cases.json` |
+| `data/frameworks/` | The runs on the seven frameworks with four guards, and `cases.json` |
 | `data/rerun-2026-12-27.json` | The published 1.89.0 and 1.91.0 counts next to a rerun of the same code |
-| `findings/` | Write-ups: what the tool call key misses, the API crash (reported on #33137, fixed since) and a build failure (not filed) |
+| `findings/` | Write-ups: what the tool call key misses, CrewAI, Pydantic AI, the Agents SDK and the AI SDK, the API crash (reported on #33137, fixed since) and a build failure (not filed) |
 | `bench/src/agent/` | The agent, its three tools, the scripted model, the guards (`refund.ts`) and their ledgers, the kill hooks |
-| `bench/others/` | The same agent on LangGraph and Temporal, with their own packages |
+| `bench/others/` | The same agent on the other six frameworks, one folder and lock file each; `python/` has the refund code and kill points in Python |
 | `bench/src/mastra/` | The bench's Mastra config (single or split, picked by env) |
 | `bench/src/vercel/` | The same agent with `VercelDeployer` (scripted model, no key, no database) |
 | `bench/payments/` | The mock store and payment service |
 | `bench/harness/` | The harness (`run.ts`), the cases for the refund code alone (`cases.ts`), run attribution (`attribution.ts`), the analysis (`analyze.ts`; `publish.ts` stops it replacing a bigger set), the replay picker (`replays.ts`, Node builtins only: `node bench/harness/replays.ts data`), a local server for the Vercel build |
 | `bench/test/`, `tests/` | Tests: run attribution, the mock store and its key rules (`cd bench && npm test`); this README's tables and the page's numbers against `data/` (`npm test`), and every pull on the page in a real browser (`npm run check:page`) |
 | `bench/releases/1.91.0/` | The package versions of the rerun |
-| `bench/docker-compose.yml`, `bench/scripts/` | Postgres and Redis per stack; `run-all.sh` runs all 20 stacks, `rerun-api-crash.sh` the review-round rerun, `run-frameworks.sh` the three frameworks |
+| `bench/docker-compose.yml`, `bench/scripts/` | Postgres and Redis per stack; `run-all.sh` runs all 20 stacks, `rerun-api-crash.sh` the review-round rerun, `run-frameworks.sh` the seven frameworks |
 
 ## Run the page
 
@@ -244,18 +247,19 @@ more runs or is from another release, so a short run can't touch `data/`.
 `N=20 bash scripts/run-all.sh` runs the full Mastra set, 412 runs, each stack with its own Compose project (`JOBS=3` for a machine
 with less room). The 332 published for 1.89.0 are that set without KM, which was added later.
 
-LangGraph and Temporal run on the same harness. Temporal's server is its dev server, from Temporal's own Docker image.
+The other frameworks (`langgraph`, `temporal`, `crewai`, `pydantic-ai`, `openai-agents`, `ai-sdk`) run on the same harness. The Python
+ones need [uv](https://docs.astral.sh/uv/). Temporal's server is its dev server, from Temporal's own Docker image.
 
 ```bash
-npm install --prefix others
+bash others/setup.sh crewai
 docker compose --profile temporal up -d --wait
-npx tsx harness/run.ts --config langgraph --arm key --points K2,OLD --n 3 --latency 250 --fresh-orders
-npx tsx harness/run.ts --config temporal --arm order --points K2,OLD --n 3 --latency 250 --fresh-orders
+npx tsx harness/run.ts --config crewai --arm unguarded --points K2,OLD --n 3 --latency 250 --fresh-orders
+npx tsx harness/run.ts --config crewai --arm order --points K2,OLD --n 3 --latency 250 --fresh-orders
 ```
 
 `--arm` is `unguarded`, `key`, `guarded` (key plus ledger) or `order`. `--points` takes KM, K1, KP, K2, K3, KR, OLD and DUP, described in the
 table above in that order. `bash scripts/run-frameworks.sh` runs all of it, which takes hours on one machine; for its Mastra
-stacks, install and build the 1.91.0 packages first. CI runs the cases and both frameworks' order key at every kill point
+stacks, install and build the 1.91.0 packages first. CI runs the cases and the order key on each framework at every kill point
 on each push. What it takes to add a framework is at the top of `bench/others/stacks.ts`.
 
 ## Deploy
