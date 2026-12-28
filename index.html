@@ -49,7 +49,7 @@
           <p id="question">Before paying, the robot asks itself:</p>
           <div id="asks" role="radiogroup" aria-labelledby="question">
             <button type="button" role="radio" aria-checked="true">nothing</button>
-            <button type="button" role="radio" aria-checked="false" tabindex="-1">“Did I already do this job?”</button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1">“Did I already do this ticket?”</button>
             <button type="button" role="radio" aria-checked="false" tabindex="-1">“Was this toy already paid?”</button>
           </div>
         </div>
@@ -85,7 +85,7 @@ async function refundOnce(order) {
         <p id="counts"></p>
         <p id="limits"></p>
         <p>The scripted model always asks for the refund again when it is asked again. A real one might not.</p>
-        <p>Tested on, and not affiliated with, <span id="makers"></span>. Crash and resume was measured before in <a href="https://arxiv.org/abs/2608.03836">Resume Means Resume</a>.</p>
+        <p>Not affiliated with the makers of these tools. Crash and resume was measured before in <a href="https://arxiv.org/abs/2608.03836">Resume Means Resume</a>.</p>
         <p class="links"><a href="https://github.com/PohTeyToe/refund-once/blob/main/bench/src/agent/refund.ts">The real guard</a> <a href="https://github.com/PohTeyToe/refund-once#readme">Data and limits</a></p>
       </details>
       <small>The shop, the money and the AI’s answers are made up; the crashes are real. By Abdallah Safi, <a href="https://github.com/PohTeyToe/refund-once">on GitHub</a>.</small>

@@ -12,9 +12,8 @@ const [THICK, MOST, EDGE, CAT, TOP, BOTTOM, GROUND] = [9, 20, 40, 98, 78, 572, L
 const [W, H] = [L.W, BOTTOM - TOP];
 
 const ROBOTS = ['fine', 'asks', 'generous', 'shrug', 'off'] as const;
-const CATS = ['waits', 'rich', 'poor', 'scared', 'toy'] as const;
 type RobotPose = (typeof ROBOTS)[number];
-type CatPose = (typeof CATS)[number];
+type CatPose = 'waits' | 'rich' | 'poor' | 'scared' | 'toy';
 
 /** Lets everything on springs come to rest at once. */
 const rest = <T extends object>(o: T) => {
@@ -48,7 +47,7 @@ function catIn(pose: CatPose) {
   return rest(C);
 }
 
-type Bay = { robot: HTMLCanvasElement; money: HTMLCanvasElement; cat: HTMLCanvasElement; count: HTMLElement; notes: Spring; hop: Spring; shown: string };
+type Bay = { robot: HTMLCanvasElement; money: HTMLCanvasElement; cat: HTMLCanvasElement; ticket: HTMLElement | null; number: Text; paid: HTMLElement; notes: Spring; hop: Spring; shown: string };
 type Beat = 'rest' | 'accident' | 'asks' | 'result';
 /** When the beats begin, in seconds, and when everything has settled. */
 const TIMES: Record<Accident, { asks: number; result: number; told: number }> = {
@@ -73,6 +72,7 @@ export class Row {
   private step_ = -1;
   private t = 0;
   private told = true;
+  private changing = false;
   private left = 0;
   private k = 0;
   private readonly root: HTMLElement;
@@ -88,15 +88,20 @@ export class Row {
       const [robot, money, cat] = ['robot', 'money', 'cat'].map((name) => Object.assign(document.createElement('canvas'), { className: name, ariaHidden: 'true' }));
       const floor = document.createElement('i'), spot = document.createElement('li'), count = document.createElement('small');
       floor.append(money);
-      spot.append(robot, floor, cat, Object.assign(document.createElement('span'), { textContent: short(r.name) }), count);
-      count.textContent = '\u00a0';
+      // Every visit gets a new ticket. One of them never sees it.
+      const ticket = ending(r, 'key', 'K2') && Object.assign(document.createElement('b'), { textContent: '1' });
+      spot.append(robot, ...(ticket ? [ticket] : []), floor, cat, Object.assign(document.createElement('span'), { textContent: short(r.name) }), count);
+      // "paid" goes where there is no room for it.
+      const paid = Object.assign(document.createElement('span'), { textContent: 'paid ' }), number = document.createTextNode('\u00a0');
+      count.append(paid, number);
+      paid.hidden = true;
       list.append(spot);
-      return { robot, money, cat, count, notes: new Spring(0, 1.5, 0.75), hop: new Spring(0, 3.2, 0.5), shown: '' };
+      return { robot, money, cat, ticket, number, paid, notes: new Spring(0, 1.5, 0.75), hop: new Spring(0, 3.2, 0.5), shown: '' };
     });
   }
   /** Something moves, or is about to. */
   get busy() {
-    return this.touring || !this.told || this.beat === 'accident' || this.beat === 'asks';
+    return this.changing || this.touring || !this.told || this.beat === 'accident' || this.beat === 'asks';
   }
   private its(i: number) {
     return ending(this.robots[i], this.ask, this.accident ?? 'K2');
@@ -108,7 +113,15 @@ export class Row {
     this.t = 0;
     this.told = false;
     this.beat = 'accident';
-    if (accident === 'DUP') for (const b of this.bays) b.hop.d += 900;
+    for (const b of this.bays) {
+      if (accident === 'DUP') b.hop.d += 900;
+      if (b.ticket) b.ticket.textContent = accident === 'DUP' ? '2' : '1';
+    }
+    // Off and on again, so that every visit tears off its ticket.
+    delete this.root.dataset.visit;
+    void this.root.offsetWidth;
+    this.root.dataset.visit = accident === 'DUP' ? '2' : '1';
+    this.root.dataset.asks = ask;
     this.onChange();
     if (calm) {
       this.t = 9;
@@ -116,7 +129,7 @@ export class Row {
       this.bays.forEach((b, i) => b.notes.set(this.its(i)?.[0] ?? 0));
       this.end();
     }
-    this.draw();
+    this.draw(calm);
   }
   private end() {
     this.told = true;
@@ -157,26 +170,26 @@ export class Row {
 
   /* ---- drawing ---- */
   /** As big as the screen allows with everything on it. */
-  layout(screen: number) {
+  layout(screen: number, longest: string) {
     const { root } = this, spots = [...root.querySelectorAll<HTMLElement>('li')];
     root.style.setProperty('--k', '0px');
+    // Room for the longest sentence, or the page would jump with it.
+    const p = root.querySelector<HTMLElement>('#answer')!, now = [...p.childNodes];
+    p.style.minHeight = '';
+    p.textContent = longest;
+    p.style.minHeight = `${p.offsetHeight}px`;
+    p.replaceChildren(...now);
     const rows = new Set(spots.map((s) => s.offsetTop)).size, room = (screen - root.offsetHeight) / rows / H;
     this.k = Math.max(0.15, Math.min(room, spots[0].clientWidth / (W - 52)));
     root.style.setProperty('--k', `${this.k}px`);
     this.poses.clear();
     for (const pose of ROBOTS) this.pose(`robot ${pose}`, pose !== 'off', () => standing(robotIn(pose), L, CAT, pose !== 'off'));
-    for (const pose of CATS)
-      this.pose(`cat ${pose}`, pose !== 'scared', () => {
-        const C = catIn(pose);
-        cat(C, GROUND, pose !== 'scared');
-        if (pose === 'toy') toy(C.hx.v + 34, C.hy.v + 46, -0.2, 0, 0.85);
-      });
     this.pose('money', true, () => stack(CAT, L.floor, MOST, THICK));
     for (const b of this.bays) {
       b.shown = '';
       this.show(b.money, 'money');
     }
-    this.draw();
+    this.draw(true);
   }
   private pose(name: string, lit: boolean, paint: () => void) {
     const c = document.createElement('canvas'), k = this.k * Math.min(2, devicePixelRatio || 1), g = c.getContext('2d')!;
@@ -186,34 +199,52 @@ export class Row {
     paint();
     this.poses.set(name, c);
   }
+  /** Drawn the first time it is needed: seven cats with five faces are too many to have ready. */
+  private catPose(pose: CatPose, who: number) {
+    const name = `cat ${pose} ${who}`;
+    if (!this.poses.has(name))
+      this.pose(name, pose !== 'scared', () => {
+        const C = catIn(pose);
+        cat(C, GROUND, pose !== 'scared', who);
+        if (pose === 'toy') toy(C.hx.v + 34, C.hy.v + 46, -0.2, 7, 0.85);
+      });
+    return name;
+  }
   private show(c: HTMLCanvasElement, name: string) {
     const from = this.poses.get(name)!, g = c.getContext('2d')!;
     if (c.width !== from.width || c.height !== from.height) [c.width, c.height] = [from.width, from.height];
     else g.clearRect(0, 0, c.width, c.height);
     g.drawImage(from, 0, 0);
   }
-  private draw() {
+  private draw(all = false) {
     const { beat, k, accident } = this, dark = beat === 'accident' && accident === 'K2';
     const light = dark ? 'dark' : 'lit';
-    if (this.root.dataset.light !== light) this.root.dataset.light = light;
+    const lights = this.root.dataset.light !== light;
+    if (lights) this.root.dataset.light = light;
     if (this.root.dataset.beat !== beat) this.root.dataset.beat = beat;
+    // One after the other, like dominoes: a phone can't change fourteen pictures in one frame.
+    let fresh = all ? MOST : lights ? 0 : 1;
+    this.changing = false;
     this.bays.forEach((b, i) => {
       const its = this.its(i), due = beat === 'result' && this.t > TIMES[accident!].result + i * 0.05, rich = b.notes.to > 0;
       const robot: RobotPose = dark ? 'off' : due ? (its ? (rich ? 'generous' : 'fine') : 'shrug') : beat === 'asks' && this.ask !== 'unguarded' ? 'asks' : 'fine';
       const cat: CatPose = dark ? 'scared' : due ? (rich ? 'rich' : 'poor') : accident === 'DUP' && beat !== 'rest' ? 'toy' : rich ? 'rich' : 'waits';
       const look = `${robot} ${cat}`;
-      if (look !== b.shown) {
+      if (look !== b.shown && fresh-- > 0) {
         b.shown = look;
         this.show(b.robot, `robot ${robot}`);
-        this.show(b.cat, `cat ${cat}`);
+        this.show(b.cat, this.catPose(cat, i));
       }
+      if (look !== b.shown) this.changing = true;
       const up = Math.min(b.notes.v, MOST + 1) * THICK * k;
       b.money.style.transform = `translateY(${Math.max(0, MOST * THICK * k - up)}px)`;
       b.cat.style.transform = `translateY(${-up - b.hop.v * k}px)`;
       // The number counts along with its pile, and stays as it was until there is a new one.
       if (!due) return;
-      const says = its ? `${Math.round(b.notes.v)} of ${its[2]}` : 'can’t ask';
-      if (b.count.textContent !== says) b.count.textContent = says;
+      const says = its ? `twice: ${Math.round(b.notes.v)} of ${its[2]}` : 'no ticket';
+      if (b.number.data === says) return;
+      b.number.data = says;
+      b.paid.hidden = !its;
     });
   }
 }

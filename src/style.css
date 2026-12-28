@@ -61,7 +61,13 @@ h2 { font-size: clamp(26px, 3vw, 46px); }
 #tools canvas { position: absolute; top: 0; left: calc(50% - 210 * var(--k)); width: calc(420 * var(--k)); height: calc(494 * var(--k)); will-change: transform; }
 /* The money comes up out of the floor. */
 #tools i { position: absolute; top: 0; left: 0; width: 100%; height: calc(474 * var(--k)); clip-path: inset(-99px -40px 0); }
-#tools small { margin-top: 2px; font-size: 1em; font-weight: 500; font-variant-numeric: tabular-nums; }
+/* The ticket sticks out of the apron. A new one jumps in from above. */
+#tools b { position: absolute; top: calc(286 * var(--k)); left: calc(50% + 24 * var(--k)); width: calc(84 * var(--k)); height: calc(64 * var(--k)); background: #ffd338; color: #1b1830; font-size: calc(52 * var(--k)); line-height: calc(64 * var(--k)); clip-path: polygon(0 0, 12% 9%, 25% 0, 37% 9%, 50% 0, 62% 9%, 75% 0, 87% 9%, 100% 0, 100% 100%, 0 100%); }
+#real[data-light='dark'] #tools b { background: #a58a35; }
+#real[data-visit='2'] #tools b { animation: torn 0.55s cubic-bezier(0.3, 1.5, 0.6, 1); }
+#real[data-asks='key'][data-beat='asks'] #tools b { scale: 1.3; }
+@keyframes torn { from { transform: translateY(calc(-150 * var(--k))) rotate(-24deg) scale(1.5); } }
+#tools small { white-space: nowrap; margin-top: 2px; font-size: 1em; font-weight: 500; font-variant-numeric: tabular-nums; }
 #real[data-light='dark'] .money { opacity: 0.55; }
 .then { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px 32px; padding: 14px 40px 26px; color: #fff; }
 #accidents { display: flex; gap: 12px; }
@@ -69,7 +75,7 @@ h2 { font-size: clamp(26px, 3vw, 46px); }
 #accidents button[aria-pressed='true'] { background: #fff; color: #1b1830; }
 #accidents canvas { width: 46px; height: 32px; }
 #real[data-light='dark'] [data-icon='plug'] { transform: translate(-5px, 3px) rotate(-16deg); }
-#answer { min-height: 2.24em; font-weight: 600; font-size: clamp(19px, 2.2vw, 38px); line-height: 1.12; text-wrap: balance; }
+#answer { font-weight: 600; font-size: clamp(19px, 2.2vw, 38px); line-height: 1.12; text-wrap: balance; }
 #answer b { white-space: nowrap; }
 .legend { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
 .then :focus-visible { outline-color: #fff; }
@@ -82,7 +88,8 @@ pre { overflow-x: auto; max-width: 760px; margin: 10px 0; padding: 18px 20px; bo
 #copy { min-height: 44px; padding: 0 18px; border: 2px solid var(--white); border-radius: 10px; }
 .links a { margin-right: 18px; }
 
-.calm #film .plug, .calm #check { display: none; }
+.calm #film .plug, .calm #film .grip, .calm #check { display: none; }
+.calm .tall .words .pause { position: static; margin-left: auto; }
 
 @media (max-aspect-ratio: 95/100) {
   .ask { gap: clamp(5px, 1svh, 14px); padding: clamp(12px, 2.4svh, 30px) 14px clamp(8px, 2svh, 24px); }
@@ -95,8 +102,10 @@ pre { overflow-x: auto; max-width: 760px; margin: 10px 0; padding: 18px 20px; bo
   #tools li:nth-child(5) { grid-column: 2 / span 2; }
   @media (min-width: 640px) {
     #tools { grid-template-columns: repeat(7, 1fr); padding: 0 14px; font-size: 18px; }
-    #tools li, #tools li:nth-child(5) { grid-column: auto; font-size: 16px; }
+    #tools li, #tools li:nth-child(5) { grid-column: auto; font-size: 15px; }
   }
+  #tools small { font-size: 0.92em; }
+  #tools small span { display: none; }
   .then { grid-template-columns: 1fr; gap: clamp(6px, 1.2svh, 14px); padding: clamp(4px, 1svh, 14px) 14px 6px; }
   #accidents { gap: 8px; }
   #accidents button { flex: 1; min-height: clamp(44px, 6svh, 70px); padding: 0 0.3em; gap: 0.4em; justify-content: center; font-size: clamp(13px, 4.2vw, 28px); }
@@ -106,6 +115,11 @@ pre { overflow-x: auto; max-width: 760px; margin: 10px 0; padding: 18px 20px; bo
   .legend { font-size: clamp(13px, 3.6vw, 22px); }
   .legend .pause { min-height: 28px; }
   footer { padding: 28px 20px 34px; }
+  /* A short phone: two of the answers side by side. */
+  @media (max-height: 700px) {
+    #asks { flex-flow: row wrap; }
+    #asks button { flex: 1 1 auto; padding: 0 0.6em; }
+  }
 }
 /* A phone on its side: everything lower, or the seven wouldn't fit under their question. */
 @media (max-height: 640px) and (min-aspect-ratio: 95/100) {
@@ -115,9 +129,6 @@ pre { overflow-x: auto; max-width: 760px; margin: 10px 0; padding: 18px 20px; bo
   #asks button, #accidents button { min-height: 40px; font-size: 17px; }
   .then { padding: 6px 24px 8px; gap: 4px 20px; }
   #answer { font-size: 17px; }
-  @media (max-width: 960px) {
-    #answer { min-height: 3.36em; }
-  }
   .legend { font-size: 15px; }
   .legend .pause { min-height: 28px; }
 }

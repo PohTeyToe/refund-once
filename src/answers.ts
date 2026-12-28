@@ -24,12 +24,12 @@ export function answer(robots: Robot[], ask: Ask, accident: Accident): [string, 
   // Those that ended like most of them first, then whoever didn't.
   const same = (r: Robot) => able.filter((o) => how(o).join() === how(r).join()).length;
   const most = [...able].sort((a, b) => same(b) - same(a))[0], [ended, counted] = how(most), n = same(most);
-  const lead = accident === 'K2' ? 'Unplugged right after paying, ' : ask === 'key' ? 'The same toy again is a new job, so ' : 'Handed the same toy again, ';
+  const lead = accident === 'K2' ? 'Unplugged right after paying, ' : ask === 'key' ? 'New visit, new ticket: ' : 'Handed the same toy again, ';
   return [
     `${lead}${n === robots.length ? 'all ' : ''}${NUMBERS[n]} `,
     ended,
     `${counted} each.` +
       able.filter((r) => how(r).join() !== how(most).join()).map((r) => ` ${short(r.name)} ${how(r).join('')}.`).join('') +
-      lacks.map((r) => ` ${short(r.name)} can’t ask that.`).join(''),
+      lacks.map((r) => ` ${short(r.name)} never sees a ticket.`).join(''),
   ];
 }

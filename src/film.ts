@@ -2,7 +2,7 @@
 // over at once, and after a few quiet seconds the film goes on.
 import { type Act, Counter, type Layout, NOTE, Spring } from './counter.ts';
 
-export const ROUNDS = ['trick', 'early', 'greedy', 'check', 'queue', 'late'] as const;
+export const ROUNDS = ['trick', 'greedy', 'check', 'queue'] as const;
 type Round = (typeof ROUNDS)[number] | 'free';
 
 /** Somebody else in the queue: a real one. */
@@ -27,6 +27,8 @@ export class Film extends Counter {
   private guestDoes: Act | null = null;
   private guestWaits: number | (() => boolean) = 0;
   private flipped = false;
+  /** The switch has been seen to help: a plug came out, and it paid only once. Not before that does the cat turn it off. */
+  private proved = false;
   /** How the last round ended, once the robot has noted it. */
   last: { paid: number; crashed: boolean; hand: boolean } | null = null;
 
@@ -37,29 +39,38 @@ export class Film extends Counter {
   get alone() {
     return this.t - this.lastHand > 6;
   }
+  private get proving() {
+    return this.check && !this.proved && this.t - this.lastHand > 1.2;
+  }
+  /** Nobody's hand is on it, or the cat can't wait to try the switch. */
+  protected get eager() {
+    return this.alone || this.proving;
+  }
   protected rate() {
     if (!this.alone) return 1.12;
     return this.round === 'greedy' ? [1.5, 2.3, 2.8, 3, 2][Math.min(4, this.paid)] : this.round === 'check' ? 1.2 : 1.12;
   }
   setCheck(on: boolean, by: 'cat' | 'robot' | 'hand') {
-    if (by === 'hand') this.touched();
+    if (by === 'hand') {
+      this.touched();
+      this.proved = false;
+    }
     this.check = on;
   }
   protected scheme() {
     const { C, R } = this;
-    if (!this.alone || !this.power || this.item.at !== 'counter') return null;
+    if (!this.eager || !this.power || this.item.at !== 'counter') return null;
     const paid = R.phase === 'danger' && R.writing && !this.fly.length;
-    if (this.round === 'early') return R.phase === 'giving' && C.tries < 1 ? 1 : null;
-    if (this.round === 'late') return R.phase === 'safe' && C.tries < 1 ? 3 : null;
     if (!paid) return null;
-    if (this.round === 'greedy') return C.tries < 4 ? (C.tries ? 2 : 3) : null;
-    if (this.round === 'check') return C.tries < 1 ? 3 : null;
-    if (this.round === 'free') return C.tries + this.events < 1 ? 3 : null;
-    return C.tries < 1 ? (this.round === 'queue' ? 4 : 0) : null;
+    if (this.proving) return C.tries + this.events < 1 ? 2 : null;
+    if (this.round === 'greedy') return C.tries < 4 ? (C.tries ? 1 : 2) : null;
+    if (this.round === 'check') return C.tries < 1 ? 2 : null;
+    if (this.round === 'free') return C.tries + this.events < 1 ? 2 : null;
+    return C.tries < 1 ? (this.round === 'queue' ? 3 : 0) : null;
   }
   /** The switch is on, and that is bad for business. */
   protected whim() {
-    if (!this.alone || !this.check || this.round === 'check' || this.R.phase !== 'pre' || this.flipped) return null;
+    if (!this.alone || !this.check || !this.proved || this.round === 'check' || this.R.phase !== 'pre' || this.flipped) return null;
     this.flipped = true;
     return this.flipOff();
   }
@@ -85,7 +96,7 @@ export class Film extends Counter {
   }
   protected *consider(): Act {
     if (!this.alone) return;
-    if (this.check && this.round !== 'check' && !this.paid) {
+    if (this.check && this.proved && this.round !== 'check' && !this.paid) {
       yield () => this.flipped || !this.alone;
       this.seeToy();
     }
@@ -114,10 +125,8 @@ export class Film extends Counter {
     yield 0.16;
     this.rest();
   }
-  protected *linger(): Act {
-    if (this.alone && this.round === 'late' && !this.events) yield 0.5;
-  }
   protected done() {
+    if (this.shows === 'Already paid') this.proved = true;
     this.last = { paid: this.paid, crashed: this.events > 0, hand: this.handled };
   }
   protected *settled(): Act {

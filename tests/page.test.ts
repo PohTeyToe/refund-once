@@ -54,5 +54,5 @@ test('the page keeps to its words, and says what is made up, by whom and who cam
   const first = count(html.slice(html.indexOf('<main>'), html.indexOf('</section>')));
   assert.ok(first <= 30, `${first} words on the first screen`);
   assert.ok(count(html.slice(html.indexOf('<body>'))) <= 250);
-  for (const want of ['the AI’s answers are made up', 'crashes are real', 'Made-up shop, real crashes', 'always asks for the refund again', 'not affiliated', 'arxiv.org/abs/2608.03836', 'Abdallah Safi']) assert.ok(html.includes(want), want);
+  for (const want of ['the AI’s answers are made up', 'crashes are real', 'Made-up shop, real crashes', 'always asks for the refund again', 'Not affiliated', 'arxiv.org/abs/2608.03836', 'Abdallah Safi']) assert.ok(html.includes(want), want);
 });

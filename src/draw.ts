@@ -483,7 +483,22 @@ export function plug({ plug: p, L }: Counter, hot: boolean) {
 }
 
 /* ---------- the cat ---------- */
-export function cat(C: Cat, floor: number, power: boolean) {
+/** The seven in the row, each somebody. The first is the one from the counter. */
+const CATS: { coat?: string; mark?: 'stripes' | 'tuxedo' | 'mask' | 'pale'; collar?: string }[] = [
+  {},
+  { coat: '#e79a4b', mark: 'stripes' },
+  { coat: '#f6f0cf', mark: 'pale', collar: '#d9563f' },
+  { coat: '#6d7f86', collar: '#ffd338' },
+  { coat: '#1b1830', mark: 'tuxedo', collar: '#ef8b93' },
+  { coat: '#d8c3a5', mark: 'mask' },
+  { coat: '#7a4a3a', mark: 'stripes', collar: '#8cc4b9' },
+];
+/** The same colour with the light off. */
+const mix = (c: string) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.45 + [20, 40, 62][(i - 1) / 2]).toString(16).padStart(2, '0')).join('');
+let F: { coat: string; line: string };
+export function cat(C: Cat, floor: number, power: boolean, who = 0) {
+  const { coat, mark, collar } = CATS[who];
+  F = coat ? { coat: power ? coat : mix(coat), line: mark === 'pale' ? P.ink : P.white } : { coat: P.cat, line: P.white };
   const G = catGeom(C, floor),
     { W, H, fl } = G;
   if (C.lift.v < 20) ell(C.x, floor + 6, W * 0.5 + 18, 11, P.shade);
@@ -502,7 +517,7 @@ export function cat(C: Cat, floor: number, power: boolean) {
     tx - 52 - W * 0.12 + tw * 34,
     fl - 112 - Math.abs(tw) * 14,
   );
-  line(P.cat, 21);
+  line(F.coat, 21);
   // body, rolling on its base
   g.save();
   g.translate(G.px, fl);
@@ -517,7 +532,7 @@ export function cat(C: Cat, floor: number, power: boolean) {
   g.bezierCurveTo(-tw2 + ex * en, -H * 0.9 - ey * en, tw2 - ex * en, -H * 0.9 - ey * en, tw2, -H * 0.9);
   g.bezierCurveTo(W * 0.56, -H * 0.42, W * 0.6, 0, W * 0.26, 0);
   g.closePath();
-  fill(P.cat);
+  fill(F.coat);
   g.restore();
   // neck joins head to shoulders wherever the head goes
   const hx = C.hx.v,
@@ -526,7 +541,7 @@ export function cat(C: Cat, floor: number, power: boolean) {
   g.beginPath();
   g.moveTo(...sh);
   g.quadraticCurveTo(G.top[0], G.top[1] + 4, hx, hy + 14);
-  line(P.cat, 78);
+  line(F.coat, 78);
   // paws
   const paw = (p: Cat['pL'], side: number) => {
     const sx = G.px + side * W * 0.24 + Math.sin(C.roll.v) * H * 0.5,
@@ -535,15 +550,25 @@ export function cat(C: Cat, floor: number, power: boolean) {
       g.beginPath();
       g.moveTo(sx, sy);
       g.quadraticCurveTo(lerp(sx, p.x.v, 0.5), Math.min(sy, p.y.v) + 10, p.x.v, p.y.v);
-      line(P.cat, 32);
+      line(F.coat, 32);
     }
-    ell(p.x.v, p.y.v, 20, p.out ? 18 : 12, P.white);
+    ell(p.x.v, p.y.v, 20, p.out ? 18 : 12, mark === 'pale' ? P.grey : P.white);
   };
   paw(C.pR, 1);
   paw(C.pL, -1);
-  head(C, hx, hy, power);
+  if (collar) {
+    g.save();
+    g.translate(hx, hy + 52);
+    g.beginPath();
+    g.moveTo(-38, -4);
+    g.quadraticCurveTo(0, 14, 38, -4);
+    g.lineCap = 'round';
+    line(power ? collar : mix(collar), 11);
+    g.restore();
+  }
+  head(C, hx, hy, power, mark);
 }
-function head(C: Cat, x: number, y: number, power: boolean) {
+function head(C: Cat, x: number, y: number, power: boolean, mark = '') {
   const lx = C.lx.v,
     ly = C.ly.v,
     ck = C.cheek.v,
@@ -561,7 +586,7 @@ function head(C: Cat, x: number, y: number, power: boolean) {
     g.quadraticCurveTo(-8, -44, 14, -60);
     g.quadraticCurveTo(28, -28, 27, 14);
     g.closePath();
-    fill(P.cat);
+    fill(F.coat);
     g.beginPath();
     g.moveTo(-9, -14);
     g.quadraticCurveTo(2, -36, 11, -43);
@@ -570,11 +595,31 @@ function head(C: Cat, x: number, y: number, power: boolean) {
     fill(P.pink);
     g.restore();
   }
-  ell(0, 0, 70, 54, P.cat);
-  ell(-44 - ck * 8, 16, 30 + ck * 13, 27 + ck * 8, P.cat);
-  ell(44 + ck * 8, 16, 30 + ck * 13, 27 + ck * 8, P.cat);
+  ell(0, 0, 70, 54, F.coat);
+  ell(-44 - ck * 8, 16, 30 + ck * 13, 27 + ck * 8, F.coat);
+  ell(44 + ck * 8, 16, 30 + ck * 13, 27 + ck * 8, F.coat);
   const fx = lx * 21,
     fy = ly * 13;
+  if (mark === 'stripes')
+    for (const q of [-1, 0, 1]) {
+      g.beginPath();
+      g.moveTo(q * 15, -50 + Math.abs(q) * 4);
+      g.lineTo(q * 12, -33);
+      g.lineCap = 'round';
+      line(P.shade, 7);
+    }
+  if (mark === 'tuxedo') {
+    ell(0, 24, 34, 25, P.white);
+    poly(
+      [
+        [-11, 14],
+        [0, -40],
+        [11, 14],
+      ],
+      P.white,
+    );
+  }
+  if (mark === 'mask') ell(0, 14, 44, 34, P.ink);
   // whiskers
   g.beginPath();
   for (const s of [-1, 1])
@@ -584,7 +629,7 @@ function head(C: Cat, x: number, y: number, power: boolean) {
       g.moveTo(ax, ay);
       g.lineTo(ax + s * (42 - lx * s * -8), ay + k * 9 - 2);
     }
-  line(P.white, 2.4);
+  line(F.line, 2.4);
   for (const s of [-1, 1]) {
     const away = clamp(-s * lx),
       ex = fx + s * (28 - away * 5),
@@ -604,7 +649,7 @@ function head(C: Cat, x: number, y: number, power: boolean) {
       g.clip();
       g.translate(ex, ey);
       g.rotate(-s * C.sly.v * 0.3);
-      g.fillStyle = P.cat;
+      g.fillStyle = F.coat;
       g.fillRect(-rx - 5, -ry - 10, rx * 2 + 10, 10 + ry * 2 * lid);
       g.restore();
     }
@@ -615,7 +660,7 @@ function head(C: Cat, x: number, y: number, power: boolean) {
       g.clip();
       g.beginPath();
       g.ellipse(ex, ey + ry * 1.75 - C.low.v * ry * 0.9, rx * 1.5, ry, 0, 0, TAU);
-      fill(P.cat);
+      fill(F.coat);
       g.restore();
     }
     if (lid > 0.93 || C.low.v > 0.95) {
@@ -641,7 +686,7 @@ function head(C: Cat, x: number, y: number, power: boolean) {
   g.moveTo(nx - 15 - sm * 5, ny + 9 - sm * 4);
   g.quadraticCurveTo(nx - 7, ny + 17, nx, ny + 8);
   g.quadraticCurveTo(nx + 7, ny + 17, nx + 15 + sm * 5, ny + 9 - sm * 4);
-  line(P.white, 3);
+  line(mark === 'mask' ? P.white : mark === 'tuxedo' ? P.ink : F.line, 3);
   g.restore();
 }
 

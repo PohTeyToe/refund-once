@@ -107,6 +107,7 @@ async function seven(width: number, height: number) {
   await ended(0, 0);
   assert.deepEqual(await said(page), [], 'they did that by themselves, so nothing is read out');
   await shot(o, 'seven');
+  const tall = () => page.locator('#real').evaluate((e) => e.clientHeight), high = await tall();
   for (const [ask, accident] of [[1, 0], [1, 1], [0, 1], [2, 1], [2, 0], [0, 0]]) {
     // The question first, then what goes wrong. Both answer at once, and neither needs the other pressed again.
     if ((await page.locator('#asks button').nth(ask).getAttribute('aria-checked')) !== 'true') await press(`#asks button:nth-child(${ask + 1})`);
@@ -115,10 +116,11 @@ async function seven(width: number, height: number) {
     await ended(ask, accident);
     await page.waitForTimeout(500);
     const its = robots.map((r) => ending(r, ASKS[ask], ACCIDENTS[accident]));
-    assert.deepEqual(await page.locator('#tools small').allTextContents(), its.map((e) => (e ? `${e[0]} of ${e[2]}` : 'can’t ask')));
+    assert.deepEqual((await page.locator('#tools small').evaluateAll((all) => all.map((e) => (e.querySelector('span')!.hidden ? '' : 'paid ') + (e.lastChild as Text).data))), its.map((e) => (e ? `paid twice: ${e[0]} of ${e[2]}` : 'no ticket')));
     // One banknote each, and the cat on top of them.
     const up = await page.locator('#tools .cat').evaluateAll((cats) => cats.map((c) => -new DOMMatrix(getComputedStyle(c).transform).m42 / parseFloat(getComputedStyle(c).getPropertyValue('--k')) / 9));
     its.forEach((e, i) => assert.ok(Math.abs(up[i] - (e?.[0] ?? 0)) < 0.6, `${robots[i].name}: ${up[i]} banknotes high instead of ${e?.[0] ?? 0}`));
+    assert.equal(await tall(), high, 'the page changes its height');
     const seen = await page.locator('#real').evaluate((e) => [e.querySelector('#question')!, e.querySelector('#answer')!].map((q) => q.getBoundingClientRect()).every((q) => q.top >= 0 && q.bottom <= innerHeight));
     assert.ok(seen, `${width}x${height}: the question and the sentence don't fit on one screen`);
   }
@@ -265,7 +267,7 @@ async function sizes() {
 }
 
 // Three at a time: more would only measure how busy the machine is.
-const work = [() => film(390, 844), () => film(1440, 900), () => seven(1440, 900), () => seven(390, 844), () => seven(360, 640), quiet, sizes, keyboard, () => calm(390, 664), () => calm(1280, 720), thumb, programmers];
+const work = [() => film(390, 844), () => film(1440, 900), () => seven(1440, 900), () => seven(390, 844), () => seven(360, 640), () => seven(1280, 600), () => seven(1280, 800), quiet, sizes, keyboard, () => calm(390, 664), () => calm(1280, 720), thumb, programmers];
 await Promise.all([0, 1, 2].map(async () => {
   for (let next; (next = work.shift()); ) await next();
 }));

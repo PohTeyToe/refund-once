@@ -1,5 +1,5 @@
 import data from 'virtual:page-data';
-import { answer, ASKS, called, ending } from './answers.ts';
+import { answer, ASKS, called, ending, short } from './answers.ts';
 import { type Layout, TALL, WIDE } from './counter.ts';
 import { icon } from './draw.ts';
 import { Film } from './film.ts';
@@ -51,7 +51,7 @@ row.onChange = () => {
   });
   accidents.forEach((e, i) => e.setAttribute('aria-pressed', String(ACCIDENTS[i] === row.accident)));
   said.replaceChildren(); // nothing is said before it has happened
-  $('#real .pause').hidden = !row.touring && !calm;
+  $('#real .pause').style.visibility = row.touring || calm ? '' : 'hidden'; // keeps its place, or the page would change its height
 };
 row.onEnd = (byHand) => {
   const [lead, how, rest] = answer(robots, row.ask, row.accident!);
@@ -76,6 +76,8 @@ asks.forEach((b, i) => {
   });
 });
 accidents.forEach((b, i) => b.addEventListener('click', () => go(ASKS.indexOf(row.ask), i)));
+
+const longest = ASKS.flatMap((ask) => ACCIDENTS.map((a) => answer(robots, ask, a).join(''))).sort((a, b) => b.length - a.length)[0];
 
 // The same, as a table, for whoever can't see the piles.
 $('#all').append(
@@ -146,7 +148,7 @@ for (const b of pauses)
     layout();
     if (film.root.contains(b)) film.root.scrollIntoView();
     else row.tour();
-    $('#real .pause').hidden = !row.touring;
+    if (!row.touring) $('#real .pause').style.visibility = 'hidden';
     wake();
   });
 less.addEventListener('change', () => {
@@ -158,7 +160,7 @@ function layout() {
   const L = film.show.L, [x, y] = [L.counter.x + 14, L.counter.y + 34];
   film.put(check, x, y, L.tall ? L.W - x - 6 : 420, L.floor - y);
   for (const e of all<HTMLCanvasElement>('#accidents canvas')) icon(e);
-  row.layout(film.root.clientHeight);
+  row.layout(film.root.clientHeight, longest);
 }
 document.fonts.load('600 40px Jost').then(() => {
   setCalm(calm);
@@ -179,7 +181,7 @@ document.fonts.load('600 40px Jost').then(() => {
     layout();
     was = size();
   };
-  new ResizeObserver(resized).observe(document.body);
+  new ResizeObserver(() => requestAnimationFrame(resized)).observe(document.body);
   addEventListener('resize', resized);
 });
 document.addEventListener('visibilitychange', wake);
@@ -189,15 +191,10 @@ const list = (words: string[]) => new Intl.ListFormat('en-GB', { type: 'conjunct
 const count = (n: number) => n.toLocaleString('en');
 const [none, key, order] = SHOWN.map((a) => total(data.heaps, a.id));
 const of = (id: string) => `${data.runs[id].filter((n) => n > 1).length} of ${data.runs[id].length}`;
-const lack = robots.filter((r) => !r.arms.key).map((r) => called(r.name));
 $('#counts').textContent =
-  `Paid twice, over all crashes and second requests: ${count(none.twice)} of ${count(none.runs)} agent runs with no key, ${count(key.twice)} of ${count(key.runs)} with a key per request (“did I already do this job?”), ${count(order.twice)} of ${count(order.runs)} with a key from the order (“was this toy already paid?”).` +
-  (lack.length ? ` The key per request can’t be built in ${list(lack)}.` : '');
+  `Paid twice, over all crashes and second requests: ${count(none.twice)} of ${count(none.runs)} runs with no key, ${count(key.twice)} of ${count(key.runs)} with a key from the tool call (the ticket), ${count(order.twice)} of ${count(order.runs)} with a key from the order (the toy).`;
 $('#limits').textContent =
-  `Every run had one crash or one second request, so nothing here says how often two crashes pay. After a restart from an older save, ${of('key|OLD')} paid twice with a key per request, ${of('order|OLD')} with the order’s. ` +
-  `When the model and the payment service answer at once, the key per request also paid twice after a plain crash: ${list(data.instant.map((v) => `in ${v.twice} of ${v.runs} runs on ${called(v.framework)}`))}. ` +
-  `With the payment service down, the refund code by itself left ${data.down.forAPerson} of ${data.down.orders} orders for a person.`;
-$('#makers').textContent = list(robots.map((r) => called(r.name)));
+  `One crash or one second request per run. The ticket also failed after a restart from an older save, ${of('key|OLD')}, and after a plain crash when everything answers at once: ${list(data.instant.map((v) => `${v.twice} of ${v.runs} on ${called(short(v.framework))}`))}.`;
 const fold = $<HTMLDetailsElement>('#programmers');
 const unfold = () => {
   if (location.hash !== '#programmers') return;

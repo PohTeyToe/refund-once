@@ -133,7 +133,8 @@ nothing written and pays again. Every part of the picture stands for something i
 | Its list | The saved progress of the run |
 | The till, which remembers even in the dark | The payment service |
 | The number on the toy's tag | The order |
-| “Did I already do this job?” | The key from the tool call id |
+| The ticket, a new one for every visit | The tool call id |
+| “Did I already do this ticket?” | The key from the tool call id |
 | “Was this toy already paid?” | The key from the order, asking the payment service first |
 | Bringing the same toy again | The customer sending the same message twice |
 

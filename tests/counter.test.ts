@@ -46,7 +46,7 @@ test('every sentence about the seven quotes the data, and no case is filled in',
   const said = ASKS.map((ask) => ACCIDENTS.map((accident) => answer(robots, ask, accident).join('')));
   assert.deepEqual(said, [
     ['Unplugged right after paying, all seven paid twice in 20 of 20 tests each.', 'Handed the same toy again, all seven paid twice in 20 of 20 tests each.'],
-    ['Unplugged right after paying, six paid once in 20 of 20 tests each. CrewAI can’t ask that.', 'The same toy again is a new job, so six paid twice in 20 of 20 tests each. CrewAI can’t ask that.'],
+    ['Unplugged right after paying, six paid once in 20 of 20 tests each. CrewAI never sees a ticket.', 'New visit, new ticket: six paid twice in 20 of 20 tests each. CrewAI never sees a ticket.'],
     ['Unplugged right after paying, all seven paid once in 20 of 20 tests each.', 'Handed the same toy again, all seven paid once in 20 of 20 tests each.'],
   ]);
   for (const ask of ASKS)
@@ -74,7 +74,23 @@ test('left alone, the film goes through its rounds, each in 12 seconds, and neve
       assert.ok(film.t - since <= 12, `${round} takes ${(film.t - since).toFixed(1)} s`);
       [round, since] = [film.round, film.t];
     }
-    assert.deepEqual(ends, { trick: 'twice', early: 'once', greedy: 'twice', check: 'once', queue: 'twice', late: 'once' });
+    assert.deepEqual(ends, { trick: 'twice', greedy: 'twice', check: 'once', queue: 'twice' });
+  }
+});
+
+test('switched on and let go: the cat tries it first, gets nothing, and only then turns it off', () => {
+  for (const at of [0.3, 1.5, 3, 5, 7, 10, 14]) {
+    const film = new Film(WIDE);
+    while (film.t < at) film.step(DT);
+    if (film.check) continue;
+    film.setCheck(true, 'hand');
+    let helped = false;
+    while (film.check && film.t < at + 40) {
+      film.step(DT);
+      if (film.shows === 'Already paid' && film.events) helped = true;
+    }
+    assert.ok(helped, `switched on at ${at} s: off again before it helped`);
+    assert.ok(!film.check, `switched on at ${at} s: never off again`);
   }
 });
 

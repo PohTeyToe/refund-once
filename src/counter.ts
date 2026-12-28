@@ -322,6 +322,8 @@ export abstract class Counter {
   /* What differs between the film and the seven. */
   /** Nobody has touched anything for a while: they get on with it by themselves. */
   abstract get alone(): boolean;
+  /** The cat may try something. */
+  protected abstract get eager(): boolean;
   protected abstract rate(): number;
   /** How the cat pulls the plug right now (see `pull`), or null. */
   protected abstract scheme(): number | null;
@@ -600,7 +602,7 @@ export abstract class Counter {
     R.rx.f = R.ry.f = 1.7;
     this.atLine(0.1);
     yield w(0.56);
-    yield () => !(this.alone && (this.C.busy || this.scheme() !== null)); // left to themselves, the cat always gets there first
+    yield () => !(this.eager && (this.C.busy || this.scheme() !== null)); // left to themselves, the cat always gets there first
     R.rx.f = R.ry.f = 4;
     for (let i = 1; i <= 8; i++) {
       this.scribble = i / 8;
@@ -619,7 +621,6 @@ export abstract class Counter {
     this.scribble = 1;
     R.rx.to = L.robot + 106;
     R.ry.to = L.stand - 86;
-    yield* this.linger();
     if (item.at === 'counter') {
       this.seeToy();
       this.hand(L.toy + 18, L.counter.y - 62);
@@ -646,8 +647,6 @@ export abstract class Counter {
     yield () => false;
   }
   protected done(): void {}
-  /** Noted down, the thing still on the counter. */
-  protected *linger(): Act {}
 
   /* ---- the cat ---- */
   protected look(x: number, y: number) {
@@ -717,14 +716,14 @@ export abstract class Counter {
     yield 0.1;
     this.sit();
   }
-  /** 0: a paw, and a look at you. 1: far too eager. 2: without even looking. 3: quick. 4: with somebody sitting on it. */
+  /** 0: a paw, and a look at you. 1: without even looking. 2: quick. 3: with somebody sitting on it. */
   private *pull(k: number): Act {
     const { C, plug: p, L } = this,
       { x, y } = L.socket,
       g = this.grip;
-    const big = [1, 2, 0.7, 1.4, 1.7][k];
+    const big = [1, 0.7, 1.4, 1.7][k];
     C.busy = true;
-    C.fast = [1.05, 1.4, 2.1, 1.7, 1.15][k];
+    C.fast = [1.05, 2.1, 1.7, 1.15][k];
     if (k === 0) {
       this.face({ pupil: 0.5 });
       this.look(L.robot, L.stand - 290);
@@ -737,15 +736,15 @@ export abstract class Counter {
       yield 0.3;
       this.look(p.x, p.y);
       yield 0.06;
-    } else if (k === 2) {
+    } else if (k === 1) {
       this.lookAtYou();
       this.face({ lid: 0.27, pupil: 0.4 });
       yield 0.12;
-    } else if (k === 3) {
+    } else if (k === 2) {
       this.look(p.x, p.y);
       this.face({ sly: 1, lid: 0.3, pupil: 0.5, smile: 1 });
       yield 0.05;
-    } else if (k === 4) {
+    } else if (k === 3) {
       this.again();
       this.look(p.x, p.y - 60);
       this.face({ wide: 0.5, pupil: 0.5 });
@@ -757,10 +756,6 @@ export abstract class Counter {
     if (!p.in) return void (C.busy = false);
     C.lean.to = -34;
     this.paw(C.pL, x + g + 26, y - 4);
-    if (k === 1) {
-      this.face({ wide: 1, pupil: 1, smile: 1 });
-      this.paw(C.pR, x + g + 50, y + 16);
-    }
     yield 0.12 / C.fast;
     if (!p.in) {
       this.sit();
@@ -773,13 +768,12 @@ export abstract class Counter {
     C.lean.d += 240 * big;
     C.sq.d -= 1.2;
     this.paw(C.pL, x + g + 66 + 34 * big, y - 26 * big);
-    if (k === 1) this.paw(C.pR, x + g + 90 + 34 * big, y - 20 * big);
     this.cut('cat');
-    if (k !== 2) {
+    if (k !== 1) {
       this.lookAtYou();
       this.face({ wide: 0.6, pupil: 1 });
     }
-    yield [0.36, 0.62, 0.12, 0.3, 0.42][k];
+    yield [0.36, 0.12, 0.3, 0.42][k];
     C.busy = false;
     yield* this.replug();
   }
