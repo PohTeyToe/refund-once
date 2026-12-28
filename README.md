@@ -139,12 +139,12 @@ nothing written and pays again. Every part of the picture stands for something i
 | Bringing the same toy again | The customer sending the same message twice |
 
 1. **The film** plays by itself and goes differently each round. The plug, the switch and the cat can be touched at any time; after six quiet
-   seconds it goes on. In one round the cat pulls the plug again and again. That is a joke about the same fault: the measured runs had one
-   crash each. From the second crash in a round on, whoever caused it, the page says so.
+   seconds it goes on. By itself it never shows more than was measured: one crash a round. Whoever pulls the plug a second time in the
+   same round is told that this wasn't measured.
 2. **The seven** stand in a row with a cat each. Choose what they ask themselves before they pay, and all seven go through the two accidents,
    one after the other: unplugged right after paying, then the same toy again. Each cat sits on one banknote for every run in which its robot
    paid twice (20 runs per accident). Until somebody chooses, they go through the three questions by themselves. CrewAI's tools never learn
-   the tool call id, so its robot has no visit number and no count for that question. A screen reader also gets a table.
+   the tool call id, so its stall is closed for that question: no pile and no count. A screen reader also gets a table.
 3. **For programmers**, folded (`#programmers` opens it): the exact counts, what is limited, the restart from older saved state, the crash with
    instant answers, and the fix in a few lines. The code is the idea only: `refundOrder` in `bench/src/agent/refund.ts` also keeps a ledger row,
    compares the amounts and waits out an outage before it leaves the order for a person.

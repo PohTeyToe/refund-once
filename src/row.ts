@@ -4,7 +4,7 @@
 // Seven moving drawings are too much for a phone, so every pose is drawn once and the browser only slides the pieces.
 import { type Ask, ASKS, ending, short } from './answers.ts';
 import { clamp, face, type Layout, makeCat, makeRobot, Spring, stepCat, WIDE } from './counter.ts';
-import { cat, stack, standing, toy, use } from './draw.ts';
+import { cat, shut, stack, standing, toy, use } from './draw.ts';
 import { ACCIDENTS, type Robot } from './page-data.ts';
 
 const L: Layout = { ...WIDE, W: 340, floor: 552, stand: 520, robot: 236 };
@@ -14,23 +14,24 @@ const [THICK, THIN] = [7, 4.5];
 /** Where the drawing has to begin for a cat on all of them. */
 const above = (thick: number) => 224 - MOST * thick;
 
-const ROBOTS = ['fine', 'asks', 'generous', 'shrug', 'off'] as const;
+const ROBOTS = ['fine', 'asks', 'generous', 'firm', 'off', 'shut'] as const;
 type RobotPose = (typeof ROBOTS)[number];
-type CatPose = 'waits' | 'rich' | 'poor' | 'scared' | 'toy' | 'blink';
+type CatPose = 'waits' | 'rich' | 'poor' | 'scared' | 'toy' | 'blink' | 'sad';
 
 /** Lets everything on springs come to rest at once. */
 const rest = <T extends object>(o: T) => {
   for (const v of Object.values(o)) if (v instanceof Spring) v.set(v.to);
   return o;
 };
-function robotIn(pose: RobotPose) {
-  const R = makeRobot(L), up = pose === 'shrug';
-  R.smile.to = { fine: 0.4, asks: 0, generous: 1, shrug: -0.8, off: 0 }[pose];
+function robotIn(pose: Exclude<RobotPose, 'shut'>) {
+  const R = makeRobot(L);
+  R.smile.to = { fine: 0.4, asks: 0, generous: 1, firm: -0.3, off: 0 }[pose];
   R.lx.to = pose === 'asks' ? 0.5 : -0.6;
-  R.ly.to = { fine: 0.3, asks: -0.9, generous: -0.3, shrug: 0, off: 0.6 }[pose];
-  R.up.to = pose === 'asks' || up ? 1 : 0;
+  R.ly.to = { fine: 0.3, asks: -0.9, generous: -0.3, firm: 0.2, off: 0.6 }[pose];
+  R.up.to = pose === 'asks' ? 1 : 0;
+  if (pose === 'firm') [R.brow.to, R.lid.to] = [1, 0.3];
   if (pose === 'off') [R.hx.to, R.hy.to, R.tilt.to, R.lean.to, R.lid.to] = [-22, 38, -0.3, -14, 0.55];
-  [R.gx.to, R.gy.to, R.rx.to, R.ry.to] = up ? [150, L.stand - 214, 322, L.stand - 214] : [L.robot - 108, L.stand - 70, L.robot + 104, L.stand - 70];
+  [R.gx.to, R.gy.to, R.rx.to, R.ry.to] = [L.robot - 108, L.stand - 70, L.robot + 92, L.stand - 74];
   return rest(R);
 }
 function catIn(pose: CatPose) {
@@ -43,6 +44,7 @@ function catIn(pose: CatPose) {
     blink: { lid: 1, ear: 0.14 },
     scared: { wide: 0.6, pupil: 1 },
     toy: { sly: 1, lid: 0.3, pupil: 0.5 },
+    sad: { ear: 0.95, wide: 0.35, pupil: 1, tilt: -0.12, smile: -1.6 },
   }[pose]);
   C.lx.to = pose === 'waits' || pose === 'toy' ? 0.5 : 0;
   stepCat(rest(C), GROUND, 0, 0.6);
@@ -53,10 +55,12 @@ function catIn(pose: CatPose) {
 
 type Bay = { spot: HTMLElement; robot: HTMLCanvasElement; money: HTMLCanvasElement; cat: HTMLCanvasElement; visit: HTMLElement; count: ChildNode[]; notes: Spring; hop: Spring; shown: string; beat: number };
 
-/** When each accident begins, how far one robot is behind its neighbour, and what each of them then goes through. */
-const [BEGINS, WAVE, HAPPENS, ASKS_ITSELF, TOLD] = [[0.35, 4.6], 0.1, 0.75, 1.35, 2.5];
-/** The whole round, with time to read. */
-const ROUND = BEGINS[1] + TOLD + 2.5;
+/** How far one robot is behind its neighbour, and what each of them goes through in an accident. */
+const [WAVE, HAPPENS, ASKS_ITSELF] = [0.15, 0.75, 1.35];
+/** When the accidents begin, how long after that the numbers and then the sentence come, and when the round is over. Where
+ *  nobody is paid twice there is no money to wait for, and the cats try once more in vain. */
+const PLAN = { begins: [0.35, 4.75], counts: 2.9, told: 3.15, end: 10.2, again: 99 };
+const IN_VAIN = { begins: [0.3, 3.5], counts: 2.4, told: 2.55, end: 8, again: 2 };
 /** At rest nobody freezes: something runs along the row this often. */
 const RIPPLE = 1.1;
 
@@ -71,6 +75,13 @@ export class Row {
   onBegin = (_accident: number) => {};
   onEnd = (_accident: number, _byHand: boolean) => {};
   private step_ = -1;
+  private get plan() {
+    return this.ask === 'order' ? IN_VAIN : PLAN;
+  }
+  /** It can't ask that: its stall stays closed for this question. */
+  private shut(i: number) {
+    return !!this.ask && !ending(this.robots[i], this.ask, 'K2');
+  }
   private t = 0;
   private begun = 0;
   private told = 0;
@@ -92,11 +103,11 @@ export class Row {
       const [robot, money, cat] = ['robot', 'money', 'cat'].map((name) => Object.assign(document.createElement('canvas'), { className: name, ariaHidden: 'true' }));
       const floor = document.createElement('i'), spot = document.createElement('li'), small = document.createElement('small');
       floor.append(money);
-      // The number of the visit, held up while that is what they ask about. One of them never gets to know it.
-      const visit = Object.assign(document.createElement('b'), { ariaHidden: 'true', className: ending(r, 'key', 'K2') ? '' : 'none' });
+      // The number of the visit, held up while that is what they ask about. One of them never gets to know it: closed.
+      const visit = Object.assign(document.createElement('b'), { ariaHidden: 'true', className: ending(r, 'key', 'K2') ? '' : 'none', textContent: 'can’t ask this' });
       // Two of its words go where there is no room for them.
       const word = (className: string) => Object.assign(document.createElement('span'), { className });
-      const count = [document.createTextNode('\u00a0'), word('wide'), word('phone'), document.createTextNode('')];
+      const count = [document.createTextNode('\u00a0'), word('wide'), word('twice'), document.createTextNode(''), word('wide'), word('narrow'), document.createTextNode('')];
       small.append(...count);
       spot.append(robot, floor, visit, cat, Object.assign(document.createElement('span'), { className: 'name', textContent: short(r.name) }), small);
       list.append(spot);
@@ -112,21 +123,21 @@ export class Row {
   }
   /** Which accident this one is in, and for how long. */
   private at(i: number): [accident: number, since: number] {
-    const t = this.t - i * WAVE, accident = t < BEGINS[0] ? -1 : t < BEGINS[1] ? 0 : 1;
-    return [accident, accident < 0 ? 0 : t - BEGINS[accident]];
+    const t = this.t - i * WAVE, { begins } = this.plan, accident = t < begins[0] ? -1 : t < begins[1] ? 0 : 1;
+    return [accident, accident < 0 ? 0 : t - begins[accident]];
   }
   choose(ask: Ask, byHand: boolean, calm = false) {
     if (byHand) this.touring = false;
     this.ask = ask;
     this.root.dataset.asks = ask;
-    this.t = calm ? ROUND : 0;
+    this.t = calm ? 60 : 0;
     this.begun = this.told = 0;
     this.bays.forEach((b, i) => {
       // The old money is gone at once, and whoever sat on it comes down.
       b.hop.v += b.notes.v * this.thick;
       b.notes.set(0);
       this.say(b, '\u00a0');
-      b.visit.textContent = b.visit.className ? '?' : calm ? '2' : '1';
+      if (!b.visit.className) b.visit.textContent = calm ? '2' : '1';
       if (!calm) return;
       b.hop.set(0);
       b.notes.set(this.sum(i, 1)?.[0] ?? 0);
@@ -137,10 +148,11 @@ export class Row {
   }
   /** Everybody who listens hears what has begun and what is over by now. */
   private tell() {
-    while (this.begun < 2 && this.t >= BEGINS[this.begun]) this.onBegin(this.begun++);
-    while (this.told < 2 && this.t >= BEGINS[this.told] + TOLD) this.onEnd(this.told++, !this.touring);
+    const { begins, told } = this.plan;
+    while (this.begun < 2 && this.t >= begins[this.begun]) this.onBegin(this.begun++);
+    while (this.told < 2 && this.t >= begins[this.told] + told) this.onEnd(this.told++, !this.touring);
   }
-  private say(b: Bay, ...words: [string, string?, string?, string?]) {
+  private say(b: Bay, ...words: string[]) {
     b.count.forEach((e, i) => {
       if (e.textContent !== (words[i] ?? '')) e.textContent = words[i] ?? '';
     });
@@ -157,7 +169,8 @@ export class Row {
       return;
     }
     this.bays.forEach((b, i) => {
-      const [accident, since] = this.at(i), was = since - dt;
+      const [accident, since] = this.at(i), was = since - dt, { again } = this.plan;
+      if (accident === 1 && since >= again && was < again) b.hop.d += 700;
       if (accident >= 0 && was < 0) {
         b.hop.d += 700;
         if (accident === 1 && !b.visit.className) {
@@ -177,7 +190,7 @@ export class Row {
       if (b.hop.v < 0) b.hop.v = b.hop.d = 0;
     });
     this.tell();
-    if (this.touring && this.t > ROUND) this.next();
+    if (this.touring && this.t > this.plan.end) this.next();
   }
   /** Starts showing it by themselves again. */
   tour() {
@@ -191,7 +204,7 @@ export class Row {
 
   /* ---- drawing ---- */
   /** As big as the screen allows with everything on it. */
-  layout(screen: number, longest: string[]) {
+  layout(screen: number, sentences: Node[][][]) {
     const { root } = this, scrolled = scrollY, spots = this.bays.map((b) => b.spot);
     root.style.setProperty('--k', '0px');
     root.style.setProperty('--top', '0');
@@ -200,8 +213,8 @@ export class Row {
     root.querySelectorAll<HTMLElement>('#events p').forEach((p, i) => {
       const now = [...p.childNodes];
       p.style.minHeight = '';
-      p.textContent = longest[i];
-      p.style.minHeight = `${p.offsetHeight}px`;
+      const heights = sentences[i].map((s) => (p.replaceChildren(...s), p.offsetHeight));
+      p.style.minHeight = `${Math.max(...heights)}px`;
       p.replaceChildren(...now);
     });
     const rows = new Set(spots.map((s) => s.offsetTop)).size, left = (screen - 1 - root.offsetHeight) / rows, wide = spots[0].clientWidth / (W - 52);
@@ -213,7 +226,7 @@ export class Row {
     // Shorter for a moment, the page may have slipped away under the visitor.
     if (scrollY !== scrolled) scrollTo(0, scrolled);
     this.poses.clear();
-    for (const pose of ROBOTS) this.pose(`robot ${pose}`, pose !== 'off', () => standing(robotIn(pose), L, CAT, pose !== 'off'));
+    for (const pose of ROBOTS) this.pose(`robot ${pose}`, pose !== 'off', () => (pose === 'shut' ? shut(L, CAT) : standing(robotIn(pose), L, CAT, pose !== 'off')));
     this.pose('money', true, () => stack(CAT, L.floor, MOST, this.thick));
     for (const b of this.bays) {
       b.shown = '';
@@ -247,15 +260,15 @@ export class Row {
     g.drawImage(from, 0, 0);
   }
   private draw(all = false) {
-    const { k, ask } = this;
+    const { k, ask, plan } = this;
     // One after the other, like dominoes: a phone can't change fourteen pictures in one frame.
     let fresh = all ? this.bays.length : 1;
     this.bays.forEach((b, i) => {
-      const [accident, since] = this.at(i), sum = ask && this.sum(i, Math.max(0, accident)), rich = b.notes.to > 0;
-      const off = accident === 0 && since < HAPPENS, asking = accident >= 0 && since >= HAPPENS && since < ASKS_ITSELF, over = accident >= 0 && since >= ASKS_ITSELF;
-      const blink = (this.t - i * WAVE) % RIPPLE < 0.14;
-      const robot: RobotPose = off ? 'off' : over && !sum ? 'shrug' : over ? (sum![0] ? 'generous' : 'fine') : asking && ask !== 'unguarded' ? 'asks' : 'fine';
-      const cat: CatPose = off ? 'scared' : accident === 1 && !over ? 'toy' : rich ? 'rich' : blink ? 'blink' : over || accident > 0 ? 'poor' : 'waits';
+      const [accident, since] = this.at(i), closed = this.shut(i), sum = ask && this.sum(i, Math.max(0, accident)), rich = b.notes.to > 0;
+      const off = accident === 0 && since < HAPPENS && !closed, asking = accident >= 0 && since >= HAPPENS && since < ASKS_ITSELF, over = accident >= 0 && since >= ASKS_ITSELF;
+      const blink = (this.t - i * WAVE) % RIPPLE < 0.14, vain = accident === 1 && since >= plan.again;
+      const robot: RobotPose = closed ? 'shut' : off ? 'off' : over ? (sum![0] ? 'generous' : accident && ask === 'order' ? 'firm' : 'fine') : asking && ask !== 'unguarded' ? 'asks' : 'fine';
+      const cat: CatPose = off ? 'scared' : (accident === 1 && !over) || (vain && since < plan.again + 0.65) ? 'toy' : rich ? 'rich' : blink ? 'blink' : vain ? 'sad' : (over || accident > 0) && !closed ? 'poor' : 'waits';
       const look = `${robot} ${cat}`;
       if (look !== b.shown && fresh-- > 0) {
         const [was] = b.shown.split(' ');
@@ -267,10 +280,10 @@ export class Row {
       const up = Math.min(b.notes.v, MOST + 1) * this.thick * k;
       b.money.style.transform = `translateY(${Math.max(0, MOST * this.thick * k - up)}px)`;
       b.cat.style.transform = `translateY(${-up - b.hop.v * k}px)`;
-      // The number counts along with its pile, and there is none before there is something to count.
-      if (!over) return;
-      if (sum) this.say(b, '', 'paid ', 'twice: ', `${Math.round(b.notes.v)} of ${sum[1]}`);
-      else this.say(b, 'no ', 'visit ', '', 'number');
+      // The numbers come when all the money lies there, one thing after the other. Closed means no number at all.
+      if (!over || closed) return;
+      if (this.t - plan.begins[accident] < plan.counts) this.say(b, '\u00a0');
+      else this.say(b, '', 'paid ', 'twice: ', `${sum![0]}`, ' of ', '/', `${sum![1]}`);
     });
   }
 }

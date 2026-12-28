@@ -62,19 +62,19 @@ test('every sentence about the seven quotes the data, and no case is filled in',
   assert.equal(new Set(robots.map((r) => short(r.name))).size, robots.length);
 });
 
-test('left alone, the film goes through its rounds, each in 12 seconds, and never counts past two', () => {
+test('left alone, the film goes through its rounds, each in 12 seconds, and never shows more than was measured', () => {
   for (const L of [WIDE, TALL]) {
     const film = new Film(L), ends: Record<string, string> = {};
     let round = film.round, since = 0;
     while (Object.keys(ends).length < ROUNDS.length && film.t < 100) {
       film.step(DT);
-      assert.ok(!/\d+ times/.test(film.shows), film.shows);
+      assert.ok(film.pile <= 2 && film.events <= 1 && !film.beyond && film.shows !== 'And again', `${film.round}: ${film.pile} banknotes, ${film.events} crashes`);
       if (film.round === round) continue;
       ends[round] = film.last!.paid > 1 ? 'twice' : 'once';
       assert.ok(film.t - since <= 12, `${round} takes ${(film.t - since).toFixed(1)} s`);
       [round, since] = [film.round, film.t];
     }
-    assert.deepEqual(ends, { trick: 'twice', greedy: 'twice', check: 'once', queue: 'twice' });
+    assert.deepEqual(ends, { trick: 'twice', tail: 'twice', check: 'once', queue: 'twice' });
   }
 });
 

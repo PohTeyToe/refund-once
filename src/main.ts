@@ -43,6 +43,10 @@ check.addEventListener('click', () => {
 const { robots } = data;
 const row = new Row($('#real'), robots);
 const asks = all<HTMLButtonElement>('#asks button'), events = all('#events li');
+function sentence(...what: [(typeof ASKS)[number], (typeof ACCIDENTS)[number]]): Node[] {
+  const [lead, how, rest] = answer(robots, ...what);
+  return [document.createTextNode(lead), Object.assign(document.createElement('b'), { textContent: how }), document.createTextNode(rest)];
+}
 row.onChange = () => {
   asks.forEach((e, i) => {
     e.setAttribute('aria-checked', String(ASKS[i] === row.ask));
@@ -56,9 +60,9 @@ row.onChange = () => {
 row.onBegin = (n) => events.forEach((e, i) => (e.className = i < n ? 'over' : i === n ? 'now' : ''));
 // Nothing is said before it has happened.
 row.onEnd = (n, byHand) => {
-  const [lead, how, rest] = answer(robots, row.ask!, ACCIDENTS[n]);
-  events[n].querySelector('p')!.replaceChildren(lead, Object.assign(document.createElement('b'), { textContent: how }), rest);
-  if (byHand) heard(lead + how + rest);
+  const told = sentence(row.ask!, ACCIDENTS[n]);
+  events[n].querySelector('p')!.replaceChildren(...told);
+  if (byHand) heard(told.map((e) => e.textContent).join(''));
 };
 asks.forEach((b, i) => {
   b.addEventListener('click', () => {
@@ -77,7 +81,7 @@ asks.forEach((b, i) => {
   });
 });
 
-const longest = ACCIDENTS.map((a) => ASKS.map((ask) => answer(robots, ask, a).join('')).sort((a, b) => b.length - a.length)[0]);
+const sentences = ACCIDENTS.map((a) => ASKS.map((ask) => sentence(ask, a)));
 
 // The same, as a table, for whoever can't see the piles.
 $('#all').append(
@@ -162,7 +166,7 @@ function layout() {
   film.put(limit, lx, ly, lw);
   film.put(check, x, y, L.tall ? L.W - x - 6 : 420, L.floor - y);
   for (const e of all<HTMLCanvasElement>('#events canvas')) icon(e);
-  row.layout(film.root.clientHeight, longest);
+  row.layout(film.root.clientHeight, sentences);
 }
 document.fonts.load('600 40px Jost').then(() => {
   setCalm(calm);

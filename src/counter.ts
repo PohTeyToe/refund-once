@@ -190,6 +190,10 @@ export const makeCat = (x: number, floor: number) => ({
   roll: s(0, 2.7, 0.45),
   hop: s(0, 4, 0.5),
   tail: s(0, 3, 0.35),
+  /** 1: the tail is stretched out to its tip, up to something. */
+  reach: s(0, 3.2, 0.8),
+  tipX: s(x - 110, 6, 0.75),
+  tipY: s(floor - 100, 6, 0.75),
   hx: s(x, 5, 0.75),
   hy: s(floor - 205, 5, 0.7),
   lx: s(0.4, 5.5, 0.8),
@@ -293,7 +297,7 @@ export abstract class Counter {
   leaving = false;
   power = true;
   shows = '';
-  plug = { in: true, x: 0, y: 0, a: 0, vx: 0, vy: 0, va: 0, by: null as null | 'cat' | 'hand', slack: 0, out: -9 };
+  plug = { in: true, x: 0, y: 0, a: 0, vx: 0, vy: 0, va: 0, by: null as null | 'cat' | 'tail' | 'hand', slack: 0, out: -9 };
   drawer = s(0, 5, 0.45);
   ping = s(0, 6, 0.3);
   /** The till's sign: 0 faces the customer, 1 the robot. */
@@ -330,7 +334,7 @@ export abstract class Counter {
   protected abstract get eager(): boolean;
   protected abstract rate(): number;
   /** How the cat pulls the plug right now (see `pull`), or null. */
-  protected abstract scheme(): number | null;
+  protected abstract scheme(): number | 'tail' | null;
   /** Something else the cat wants to do first. */
   protected abstract whim(): Act | null;
   /** The robot has seen what is on the counter. */
@@ -360,12 +364,12 @@ export abstract class Counter {
     if (this.fly.some((f) => !f.guest)) return 'KP'; // the money is still on its way
     return p === 'pre' ? 'KM' : p === 'reach' || p === 'giving' ? 'K1' : p === 'danger' ? 'K2' : p === 'safe' ? 'K3' : 'KR';
   }
-  cut(by: 'cat' | 'hand') {
+  cut(by: 'cat' | 'tail' | 'hand') {
     const { plug: p, L, R } = this;
     if (by === 'hand') this.touched();
     if (!p.in) return;
     if (!this.leaving && !this.events++) this.point = this.moment();
-    Object.assign(p, { in: false, by: by === 'cat' ? 'cat' : null, slack: 1, out: this.t, x: L.socket.x + 42 });
+    Object.assign(p, { in: false, by: by === 'hand' ? null : by, slack: 1, out: this.t, x: L.socket.x + 42 });
     if (by === 'hand') Object.assign(p, { vx: 460, vy: -330, va: 5 });
     this.power = false;
     this.robotDoes.stop();
@@ -679,6 +683,7 @@ export abstract class Counter {
     const { C } = this;
     C.lean.to = C.roll.to = 0;
     C.pL.out = C.pR.out = false;
+    C.reach.to = 0;
   }
   protected paw(p: Paw, x: number, y: number) {
     p.out = true;
@@ -732,14 +737,14 @@ export abstract class Counter {
     yield 0.1;
     this.sit();
   }
-  /** 0: a paw, and a look at you. 1: without even looking. 2: quick. 3: with somebody sitting on it. */
+  /** 0: a paw, and a look at you. 1: quick. 2: with somebody sitting on it. */
   private *pull(k: number): Act {
     const { C, plug: p, L } = this,
       { x, y } = L.socket,
       g = this.grip;
-    const big = [1, 0.7, 1.4, 1.7][k];
+    const big = [1, 1.4, 1.7][k];
     C.busy = true;
-    C.fast = [1.05, 2.1, 1.7, 1.15][k];
+    C.fast = [1.05, 1.7, 1.15][k];
     if (k === 0) {
       this.face({ pupil: 0.5 });
       this.look(L.robot, L.stand - 290);
@@ -753,14 +758,10 @@ export abstract class Counter {
       this.look(p.x, p.y);
       yield 0.06;
     } else if (k === 1) {
-      this.lookAtYou();
-      this.face({ lid: 0.27, pupil: 0.4 });
-      yield 0.12;
-    } else if (k === 2) {
       this.look(p.x, p.y);
       this.face({ sly: 1, lid: 0.3, pupil: 0.5, smile: 1 });
       yield 0.05;
-    } else if (k === 3) {
+    } else if (k === 2) {
       this.again();
       this.look(p.x, p.y - 60);
       this.face({ wide: 0.5, pupil: 0.5 });
@@ -785,13 +786,62 @@ export abstract class Counter {
     C.sq.d -= 1.2;
     this.paw(C.pL, x + g + 66 + 34 * big, y - 26 * big);
     this.cut('cat');
-    if (k !== 1) {
-      this.lookAtYou();
-      this.face({ wide: 0.6, pupil: 1 });
-    }
-    yield [0.36, 0.12, 0.3, 0.42][k];
+    this.lookAtYou();
+    this.face({ wide: 0.6, pupil: 1 });
+    yield [0.36, 0.3, 0.42][k];
     C.busy = false;
     yield* this.replug();
+  }
+  /** The robot keeps an eye on its paws. So it holds both of them up. */
+  protected *sneak(): Act {
+    const { C, R, plug: p } = this,
+      { x, y } = this.L.socket,
+      g = this.grip,
+      up = catGeom(C, this.L.floor).fl - 196;
+    const tail = (tx: number, ty: number) => {
+      C.tipX.to = tx;
+      C.tipY.to = ty;
+    };
+    C.busy = true;
+    C.fast = 1;
+    this.look(this.L.robot, this.L.stand - 290);
+    this.face({ wide: 0.5, pupil: 0.9, smile: 1, ear: -0.12 });
+    this.paw(C.pL, C.x - 98, up);
+    this.paw(C.pR, C.x + 98, up);
+    C.hop.d += 160;
+    yield 0.28;
+    this.seeCat();
+    R.brow.to = 1;
+    R.lid.to = 0.3;
+    yield 0.3;
+    C.tipX.set(C.x - 104);
+    C.tipY.set(this.L.floor - C.lift.v - 104);
+    C.reach.to = 1;
+    tail(x + g + 30, y - 30);
+    yield 0.24;
+    tail(x + g, y);
+    yield 0.2;
+    this.lookAtYou();
+    this.face({ sly: 1, lid: 0.3, pupil: 0.5, smile: 1 });
+    yield 0.34;
+    if (p.in) {
+      p.slack = 1;
+      yield 0.05;
+      tail(x + g + 84, y - 44);
+      this.cut('tail');
+      yield 0.5;
+      tail(x + g + 40, y);
+      yield 0.2;
+      tail(x + g, y);
+      yield 0.14;
+      if (!p.in && p.by === 'tail') {
+        this.plugIn('cat');
+        C.sq.d += 1.2;
+        yield 0.1;
+      }
+    }
+    C.busy = false;
+    this.sit();
   }
   protected *cat(): Act {
     const { C, R, plug: p, item } = this;
@@ -799,7 +849,7 @@ export abstract class Counter {
     this.sit();
     for (;;) {
       let act: Act | null = null,
-        style: number | null;
+        style: number | 'tail' | null;
       if (C.walk) {
         this.face({ pupil: 0.7 });
         C.lx.to = C.walk.to > C.walk.from ? 0.9 : -0.9;
@@ -816,7 +866,7 @@ export abstract class Counter {
       } else if ((act = this.whim())) yield* act;
       else if ((style = this.scheme()) !== null) {
         C.tries++;
-        yield* this.pull(style);
+        yield* style === 'tail' ? this.sneak() : this.pull(style);
       } else if (R.phase === 'done' && !C.told) yield* this.verdict();
       else {
         this.watch();
@@ -890,7 +940,7 @@ export abstract class Counter {
     } else {
       this.face({ lid: 0.27, pupil: 0.4, ear: 0.14 });
       C.tail.d += 11;
-      yield this.paid > 2 ? 0.4 : 0.75;
+      yield 0.75;
       C.lid.to = 1;
       yield 0.1;
       C.lid.to = 0.27;
@@ -969,6 +1019,11 @@ export abstract class Counter {
       p.x = Math.min(p.x, L.cat - 90);
     }
     p.slack = Math.max(0, p.slack - dt * 2.6);
+    if (p.by === 'tail') {
+      p.x = C.tipX.v - this.grip;
+      p.y = C.tipY.v + 2;
+      p.a = -clamp((p.x - L.socket.x) / 420, 0, 0.4);
+    }
     if (p.by === 'cat') {
       p.x = C.pL.x.v - this.grip;
       p.y = C.pL.y.v + 2;

@@ -74,8 +74,6 @@ async function film(width: number, height: number) {
   await page.waitForFunction(() => document.querySelector<HTMLElement>('#film')!.dataset.paid === '2', null, { timeout: 15_000 });
   await shot(o, 'film');
   assert.equal(await page.locator('#limit').evaluate((e) => getComputedStyle(e).opacity), '0');
-  // The cat overdoes it in the next round, and the page says that this wasn't measured.
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('#limit')!).opacity === '1', null, { timeout: 15_000 });
   assert.deepEqual(await said(page), [], 'nobody touched anything, so nothing is read out');
   await page.reload();
   await moment(page, '#film', 'danger');
@@ -97,6 +95,15 @@ async function film(width: number, height: number) {
   await heard(page, 3);
   assert.equal((await said(page))[2], 'The cat got paid once.');
   await shot(o, 'checked');
+  await page.reload();
+  // Pulled twice in one round, it pays a third time, and the page says that this wasn't measured.
+  for (const paid of [1, 2]) {
+    await moment(page, '#film', 'danger', paid);
+    await press('#film .plug');
+    await page.waitForFunction((n) => getComputedStyle(document.querySelector('#limit')!).opacity === String(n), paid - 1);
+  }
+  await heard(page, 1);
+  assert.equal((await said(page))[0], 'The cat got paid again and again. We only measured one crash, so two at most.');
   await done(o, 'film');
 }
 
@@ -106,7 +113,7 @@ async function seven(width: number, height: number) {
   const words = () => page.locator('#events').textContent().then((t) => t!.trim());
   const ended = (ask: number, accident: number) =>
     page.waitForFunction(([n, t]) => document.querySelectorAll('#events p')[+n].textContent === t, [accident, answer(robots, ASKS[ask], ACCIDENTS[accident]).join('')] as const, { timeout: 15_000 });
-  const counts = () => page.locator('#tools small').evaluateAll((all) => all.map((e) => e.textContent!.trim()));
+  const counts = () => page.locator('#tools small').evaluateAll((all) => all.map((e) => (e as HTMLElement).innerText.trim()));
   await page.locator('#real').evaluate((e) => e.scrollIntoView());
   assert.equal(await words(), '', 'nothing is said before it has happened');
   await ended(0, 0);
@@ -125,7 +132,7 @@ async function seven(width: number, height: number) {
         const its = ACCIDENTS.slice(0, accident + 1).map((a) => ending(r, ASKS[ask], a));
         return its.every(Boolean) ? its.reduce((n, e) => [n[0] + e![0], n[1] + e![2]], [0, 0]) : null;
       });
-      assert.deepEqual(await counts(), sums.map((e) => (e ? `paid twice: ${e[0]} of ${e[1]}` : 'no visit number')));
+      assert.deepEqual(await counts(), sums.map((e) => (e ? (width < 640 ? `twice: ${e[0]}/${e[1]}` : `paid twice: ${e[0]} of ${e[1]}`) : '')));
       // One banknote each, and the cat on top of them (or in the middle of a small hop).
       const up = await page.locator('#tools .cat').evaluateAll((cats) =>
         cats.map((c) => {
@@ -136,6 +143,8 @@ async function seven(width: number, height: number) {
       sums.forEach((e, i) => assert.ok(up[i] > (e?.[0] ?? 0) - 0.6 && up[i] < (e?.[0] ?? 0) + 6, `${robots[i].name}: ${up[i]} banknotes high instead of ${e?.[0] ?? 0}`));
     }
     assert.equal(await tall(), high, 'the page changes its height');
+    // Whoever can't ask is closed for this question, and only for this one.
+    assert.deepEqual(await page.locator('#tools b.none').evaluateAll((all) => all.filter((e) => e.checkVisibility()).map((e) => e.textContent)), ask === 1 ? ['can’t ask this'] : []);
     const seen = await page.locator('#real').evaluate((e) => [e.querySelector('#question')!, e.querySelector('#events')!].map((q) => q.getBoundingClientRect()).every((q) => q.top >= 0 && q.bottom <= innerHeight));
     assert.ok(seen, `${width}x${height}: the question and the answer don't fit on one screen`);
     if (ask === 1) await shot(o, 'seven-visit');
@@ -168,7 +177,7 @@ async function changes() {
   });
   assert.deepEqual(wrong, []);
   await page.waitForFunction((t) => document.querySelectorAll('#events p')[1].textContent === t, answer(robots, 'order', 'DUP').join(''), { timeout: 15_000 });
-  assert.deepEqual(new Set(await page.locator('#tools small').allTextContents()), new Set(['paid twice: 0 of 40']));
+  assert.deepEqual(new Set(await page.locator('#tools small').evaluateAll((all) => all.map((e) => (e as HTMLElement).innerText))), new Set(['paid twice: 0 of 40']));
   await done(o, 'changing the question 60 times');
 }
 

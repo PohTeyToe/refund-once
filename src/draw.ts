@@ -509,13 +509,16 @@ export function cat(C: Cat, floor: number, power: boolean, who = 0) {
     tw = C.tail.v;
   g.beginPath();
   g.moveTo(tx + 20, fl - 16);
+  // At rest it curls up behind the cat. Up to something, it goes where its tip is.
+  const to = C.reach.v,
+    [qx, qy] = [C.tipX.v, C.tipY.v];
   g.bezierCurveTo(
-    tx - 70 - W * 0.1,
-    fl - 6,
-    tx - 80 - W * 0.12 + tw * 20,
-    fl - 70 - tw * 10,
-    tx - 52 - W * 0.12 + tw * 34,
-    fl - 112 - Math.abs(tw) * 14,
+    lerp(tx - 70 - W * 0.1, tx - 50, to),
+    lerp(fl - 6, fl + 4, to),
+    lerp(tx - 80 - W * 0.12 + tw * 20, qx + 60, to),
+    lerp(fl - 70 - tw * 10, qy + 14, to),
+    lerp(tx - 52 - W * 0.12 + tw * 34, qx - 8, to),
+    lerp(fl - 112 - Math.abs(tw) * 14, qy, to),
   );
   line(F.coat, 21);
   // body, rolling on its base
@@ -722,11 +725,12 @@ function claw(x: number, y: number, a: number, grip: number) {
   }
   g.restore();
 }
-export function robotBack(R: Robot, L: Layout) {
+export function robotBack(R: Robot, L: Layout, pencil = true) {
   // the writing arm, behind the body
   const x = L.robot + R.lean.v * 0.3,
     f = L.stand;
   const a = hose(x + 72, f - 176 + R.drop.v * 0.2, R.rx.v, R.ry.v, 30);
+  if (pencil) {
   g.save();
   g.translate(R.rx.v + Math.cos(a) * 30, R.ry.v + Math.sin(a) * 30);
   g.rotate(0.62);
@@ -750,6 +754,7 @@ export function robotBack(R: Robot, L: Layout) {
   );
   rr(34, -8, 13, 16, 4, P.pink);
   g.restore();
+  }
   claw(R.rx.v, R.ry.v, a, 0.1);
 }
 export function robot(R: Robot, L: Layout, power: boolean) {
@@ -923,9 +928,24 @@ export function standing(R: Robot, L: Layout, cat: number, on: boolean) {
     ell(L.robot + k, L.stand - 9, 14, 14, P.ink);
     ell(L.robot + k, L.stand - 9, 5, 5, P.grey);
   }
-  robotBack({ ...R, writing: false }, L);
+  robotBack(R, L, false);
   robot(R, L, on);
   robotFront(R, L);
+  ell(cat, L.floor + 6, 96, 10, P.shade);
+}
+/* nobody can be asked here: the shutter is down */
+export function shut(L: Layout, cat: number) {
+  const [x, y, w, h] = [L.robot - 104, 300, 208, L.stand - 300];
+  ell(L.robot, L.stand + 4, 116, 12, P.shade);
+  rr(x, y, w, h, 6, P.steel);
+  for (let i = 0; i < 9; i++) rr(x + 12, y + 20 + i * 21, w - 24, 17, 3, P.grey);
+  rr(x + w / 2 - 24, y + h - 20, 48, 9, 4, P.ink);
+  for (let i = 0; i < 6; i++) {
+    g.beginPath();
+    g.roundRect(x - 14 + (i * (w + 28)) / 6, y - 14, (w + 28) / 6, 46, [0, 0, 16, 16]);
+    fill(i % 2 ? P.white : P.blue);
+  }
+  rr(x - 18, y - 22, w + 36, 14, 5, P.blue);
   ell(cat, L.floor + 6, 96, 10, P.shade);
 }
 /* thin banknotes, one on the other */
