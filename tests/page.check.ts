@@ -30,9 +30,9 @@ async function open(width: number, height: number, still = false) {
   return { page, errors, touch };
 }
 const coins = (page: Page, room: string) => page.locator(`#${room} svg text`, { hasText: /^\$32$/ }).count();
-const ending = async (page: Page, room: string, cause = '') => {
-  await page.waitForFunction(([r, c]) => document.getElementById(r)!.dataset.end?.startsWith(c), [room, cause], { timeout: 14_000 }).catch(async () => {
-    throw new Error(`${JSON.stringify(page.viewportSize())} ${room} ${cause}: no ending, it says "${await page.locator(`#${room} .say`).innerText()}"`);
+const ending = async (page: Page, room: string) => {
+  await page.waitForFunction((r) => document.getElementById(r)!.dataset.end, room, { timeout: 14_000 }).catch(async () => {
+    throw new Error(`${JSON.stringify(page.viewportSize())} ${room}: no ending, it says "${await page.locator(`#${room} .say`).innerText()}"`);
   });
   return page.locator(`#${room} h1, #${room} h2`).textContent();
 };
@@ -45,11 +45,11 @@ async function done(page: Page, errors: string[], name: string) {
 
 /** What can be done on each floor, in order, and how it ends. */
 const STORY = [
-  ['crash', 'lever', 'twice', 'Ada got paid twice.', 2],
-  ['request', 'lever', 'crash', 'Paid once.', 1],
-  ['request', 'bubble', 'again', 'Paid twice.', 2],
-  ['order', 'bubble', 'again', 'Paid once.', 1],
-  ['down', 'plug', 'down', 'Not paid.', 0],
+  ['crash', 'lever', 'Ada got paid twice.', 2],
+  ['request', 'lever', 'Paid once.', 1],
+  ['again', 'bubble', 'Paid twice.', 2],
+  ['order', 'bubble', 'Paid once.', 1],
+  ['down', 'plug', 'Not paid.', 0],
 ] as const;
 const middle = async (page: Page, room: string, what: string): Promise<[number, number]> => {
   const b = (await page.locator(`#${room} .${what}${what === 'bubble' ? '' : ' i'}`).boundingBox())!;
@@ -63,17 +63,18 @@ async function play(width: number, height: number, still = false) {
   const shot = async (what: string) => void (out && (await page.screenshot({ path: `${out}/${width}-${what}${still ? '-calm' : ''}.png` })));
   const floors = () => page.evaluate(() => [...document.querySelectorAll('section')].map((e) => Math.round(e.getBoundingClientRect().height)).join());
   const heights = await floors();
-  assert.equal(await page.locator('#request .bubble').isVisible(), false, `${name}: the second step is there before the first is done`);
-  for (const [room, what, cause, says, paid] of STORY) {
+  for (const [room, what, says, paid] of STORY) {
     await page.locator(`#${room}`).evaluate((e) => e.scrollIntoView({ block: 'start' }));
     await page.locator(`#${room} .${what}`).waitFor();
     await page.waitForTimeout(400);
     const at = await middle(page, room, what);
     await (touch ? page.touchscreen.tap(...at) : page.mouse.click(...at));
-    assert.equal(await ending(page, room, cause), says, `${name} ${room} ${cause}`);
-    assert.equal(await coins(page, room), paid, `${name} ${room} ${cause}: coins`);
-    assert.equal(await floors(), heights, `${name} ${room} ${cause}: a floor changed its height`);
-    await shot(`${room}-${cause}`);
+    assert.equal(await ending(page, room), says, `${name} ${room}`);
+    // Finished: nothing left that looks like something to press, but a quiet way to see it again.
+    assert.equal(await page.locator(`#${room} button:enabled:visible`).allTextContents().then((t) => t.join()), 'Replay', `${name} ${room}`);
+    assert.equal(await coins(page, room), paid, `${name} ${room}: coins`);
+    assert.equal(await floors(), heights, `${name} ${room}: a floor changed its height`);
+    await shot(room);
   }
   await page.waitForTimeout(5000);
   const before = await page.evaluate(() => (window as any).frames_);
@@ -82,26 +83,22 @@ async function play(width: number, height: number, still = false) {
   await done(page, errors, name);
 }
 
-/** By keyboard alone, and faster than anything can finish. */
+/** By keyboard alone, pressing far too often, and then once more from the start. */
 async function impatient() {
   const { page, errors } = await open(1280, 800);
   for (let i = 0; i < 2; i++) await page.keyboard.press('Tab');
-  for (let i = 0; i < 12; i++) await page.keyboard.press(i % 3 ? 'Enter' : 'Space', { delay: 20 });
-  assert.equal(await ending(page, 'crash'), 'Ada got paid twice.');
-  assert.equal(await coins(page, 'crash'), 2);
-  await page.locator('#request .lever').press('Enter');
-  await page.locator('#request .bubble').waitFor({ timeout: 14_000 });
-  for (let i = 0; i < 10; i++) {
-    await page.locator(`#request .${i % 3 ? 'bubble' : 'lever'}`).dispatchEvent('click');
-    await page.waitForTimeout((i * 97) % 400);
+  for (let round = 0; round < 2; round++) {
+    for (let i = 0; i < 12; i++) await page.keyboard.press(i % 3 ? 'Enter' : 'Space', { delay: 20 });
+    assert.equal(await ending(page, 'crash'), 'Ada got paid twice.');
+    assert.equal(await coins(page, 'crash'), 2);
+    assert.equal(await page.evaluate(() => document.activeElement!.textContent), 'Replay');
+    await page.keyboard.press('Enter');
+    await page.locator('#crash .lever:enabled:focus').waitFor();
+    assert.equal(await coins(page, 'crash'), 1);
+    assert.equal(await page.locator('h1').textContent(), 'Drop the AI agent.');
   }
-  await page.locator('#request .bubble').dispatchEvent('click');
-  assert.equal(await ending(page, 'request', 'again'), 'Paid twice.');
-  assert.equal(await coins(page, 'request'), 2);
   // What Tab reaches brings its whole floor along.
-  await page.evaluate(() => scrollTo(0, 0));
-  await page.locator('#crash .lever').focus();
-  for (const room of ['request', 'order', 'down']) {
+  for (const room of ['request', 'again', 'order', 'down']) {
     for (let i = 0; i < 4 && !(await page.locator(`#${room} :focus`).count()); i++) await page.keyboard.press('Tab');
     await page.waitForTimeout(150);
     const [top, floor, height] = await page.locator(`#${room}`).evaluate((e) => [e.querySelector('.wall')!.getBoundingClientRect().top, e.querySelector('.ground')!.getBoundingClientRect().top, innerHeight]);
@@ -127,10 +124,11 @@ async function drag() {
   await page.mouse.up();
   assert.equal(await ending(page, 'crash'), 'Ada got paid twice.');
   // Let go outside the window: the next key press still counts.
+  await page.locator('#crash .replay').click();
+  await page.locator('#crash .lever:enabled').waitFor();
   await move(-12, -30);
   await page.mouse.move(x, -40, { steps: 4 });
   await page.mouse.up();
-  await page.evaluate(() => delete document.getElementById('crash')!.dataset.end);
   await page.locator('#crash .lever').press('Enter');
   assert.equal(await ending(page, 'crash'), 'Ada got paid twice.');
   await done(page, errors, 'dragged');
@@ -153,7 +151,7 @@ async function thumb() {
     const box = (await page.locator(`#${room} .${what}`).boundingBox())!;
     await swipe(...(await middle(page, room, what)), -90);
     assert.equal(await page.evaluate(() => scrollY), start, `${what}: the knob scrolls`);
-    await (what === 'lever' ? swipe(box.x + box.width / 2, box.y + box.height - 8, -90) : swipe(box.x + box.width - 14, box.y + box.height / 2, -90));
+    await (what === 'lever' ? swipe(box.x + box.width / 2, box.y + box.height - 8, -90) : swipe(box.x + 14, box.y + box.height / 2, -90));
     assert.ok((await page.evaluate(() => scrollY)) > start + 40, `${what}: the rest doesn't scroll`);
   }
   await done(page, errors, 'thumb');

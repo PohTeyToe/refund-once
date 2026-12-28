@@ -61,11 +61,10 @@ export function limb(a: P, b: P, len: number, side: number) {
   return `M${a[0]} ${a[1]}Q${(a[0] + b[0]) / 2 - (dy / d) * sag} ${(a[1] + b[1]) / 2 + (dx / d) * sag} ${b[0]} ${b[1]}`;
 }
 
-/** A numbered tag, one unit wide, hanging from the middle of its top. */
+/** A numbered tag, one unit wide, placed by the middle of its top. */
 export function drawTag(parent: Element, text: string, fill: string) {
   const g = el(parent, 'g');
   el(g, 'path', { fill, d: 'M-.44 0H.44Q.5 0 .5 .06V.4Q.5 .46 .44 .46H-.44Q-.5 .46-.5 .4V.06Q-.5 0-.44 0Z' });
-  el(g, 'circle', { fill: C.pink, cy: 0.075, r: 0.035 });
-  set(word(g, text, C.cream), text.length > 5 ? { y: 0.325, 'font-size': 0.168 } : { y: 0.345, 'font-size': 0.215 });
+  set(word(g, text, C.cream), { y: 0.29, 'font-size': text.length > 5 ? 0.165 : 0.215 });
   return g;
 }

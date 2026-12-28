@@ -4,9 +4,7 @@
 import { C, clamp, drawTag, ease, el, limb, linear, mix, mixP, out, over, type P, reduced, set, sleep, Spring, word } from './draw.ts';
 import { Pull } from './pull.ts';
 
-/** Thrown inside the agent's work when the visitor pulls something else. */
-export class Stopped extends Error {}
-type Coin = { at: P; hand: 0 | 1 | null; g: Element };
+type Coin = { at: P; size: number; hand: 0 | 1 | null; g: Element };
 type Tag = { text: string; g: Element };
 type Sent = Tag & { from: P; t: number; to: number }; // on its way from the wall to its place above Payments, or there
 export type Start =
@@ -21,10 +19,10 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
   const svg = root.querySelector('svg')!;
   const lines = [...root.querySelectorAll<HTMLElement>('.wall')]; // the second one is there once Ada has asked again
   const q = (s: string) => root.querySelector(s)!.getBoundingClientRect();
-  const lever = root.querySelector<HTMLElement>('.lever'); // only where there is one does the floor open
+  const lever = root.querySelector<HTMLButtonElement>('.lever'); // only where there is one does the floor open
   const plugButton = root.querySelector<HTMLElement>('.plug');
   const bubble = root.querySelector<HTMLElement>('.bubble');
-  const L = { w: 0, h: 0, floor: 0, x: 0, half: 0, H: 1, ada: 0, pay: [0, 0] as P, lever: 0, knob: 0, boxes: [] as { x: number; y: number; s: number }[], small: false };
+  const L = { w: 0, h: 0, floor: 0, x: 0, half: 0, H: 1, ada: 0, pay: [0, 0] as P, lever: 0, tray: 0, knob: 0, boxes: [] as { x: number; y: number; s: number }[], small: false };
 
   // ---- parts, back to front
   const uid = root.id;
@@ -34,11 +32,10 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
   const heapG = el(svg, 'g');
   const payG = el(svg, 'g');
   const adaG = el(svg, 'g');
-  const trayG = el(svg, 'g');
-  const noteG = el(svg, 'g'); // in front of the tray's rope
+  const noteG = el(svg, 'g');
   const agentG = el(svg, 'g', { 'clip-path': `url(#${uid}-open)` });
   const tile = el(svg, 'g');
-  const trayFront = el(svg, 'g');
+  const trayG = el(svg, 'g', { visibility: plugButton ? 'visible' : 'hidden' });
   const boardG = el(svg, 'g');
   const leverG = el(svg, 'g', { visibility: lever ? 'visible' : 'hidden' }); // in front of the agent's arm
   const pole = el(leverG, 'path', { stroke: C.ink, 'stroke-linecap': 'round' });
@@ -71,6 +68,7 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
   const payName = word(payG, 'PAYMENTS', C.cream);
 
   // The agent. Hands are in body heights from its feet, unless they hold on to something in the room.
+  const WAITING = 0.47; // Ada's mouth when she has no money yet: a straight line
   const REST = { left: [-0.3, -0.18] as P, right: [0.3, -0.18] as P };
   const A = { on: true, x: 0, y: 0, rot: 0, sx: 1, sy: 1, look: [0, 0] as P, wide: 1, mouth: 0.4, step: 0, brush: 0, ...REST, touch: null as P | null, grip: null as P | null };
   const limbs = [0, 1].map(() => el(agentG, 'path', { fill: 'none', stroke: C.blue, 'stroke-linecap': 'round' }));
@@ -94,20 +92,17 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
   const adaMouth = el(adaG, 'path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
   const adaName = word(adaG, 'ADA', C.cream);
 
-  // The tray where an order waits for a person, let down from the ceiling when it is needed
-  const trayRope = el(trayG, 'path', { fill: 'none', stroke: C.ink, 'stroke-linejoin': 'round' });
-  const trayBox = el(trayFront, 'path', { fill: C.ink });
-  const trayName = word(trayFront, 'FOR A PERSON', C.cream);
+  // The box where an order waits for a person
+  const trayBox = el(trayG, 'path', { fill: C.ink });
+  const trayName = ['FOR A', 'PERSON'].map((t) => word(trayG, t, C.cream));
   el(tile, 'path', { fill: C.cream, stroke: C.ink, 'stroke-width': 0.05, d: 'M-.5-.29H.5V.29H-.5Z' });
-  set(word(tile, 'ADA $32', C.ink), { y: 0.02, 'font-size': 0.19 });
+  set(word(tile, 'ADA $32', C.ink), { y: -0.02, 'font-size': 0.165 });
 
-  const S = { door: 0, heap: 0, heapHop: 0, tray: 0, tile: 0, tiled: 0, bubble: 1 };
+  const S = { door: 0, heap: 0, heapHop: 0, tile: 0, tiled: 0, bubble: 1 };
   let coins: Coin[] = [];
   let board: Sent[] = []; // the numbers Payments has paid, above its head
   let notes: Tag[] = []; // the number of each request, beside its line on the wall
-  let requests = 1;
   let pull = null as Pull | null;
-  let quiet = false; // the lever has had its turn
 
   function measure() {
     const r = root.getBoundingClientRect();
@@ -122,9 +117,11 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
     L.H = L.half / 0.3;
     L.small = L.H > L.w * 0.25;
     L.ada = L.small ? L.H * 0.44 : L.w * 0.137;
-    const gap = (L.ada + L.H * 0.31 + L.x - L.H * 0.2) / 2 + L.H * 0.02;
-    L.pay = L.small ? [gap, L.floor - L.H * (lever ? 0.95 : 0.78)] : [L.w * 0.335, L.floor - L.H * 0.72];
-    L.lever = L.small ? gap : L.w * 0.462;
+    // On a phone Payments hangs above the other two, so that nothing has to cross a face or a name.
+    const between = (a: number, b: number) => (L.ada + L.H * a + L.x - L.H * b) / 2;
+    L.pay = L.small ? [Math.max(between(0.31, 0.2), L.ada + L.H * 0.68), L.floor - L.H * 1.36] : [L.w * 0.335, L.floor - L.H * 0.72];
+    L.lever = L.small ? between(0.3, 0.3) : L.w * 0.462;
+    L.tray = L.small ? between(0.41, 0.34) : L.w * 0.483;
     L.knob = L.small ? Math.max(28, L.H * 0.165) : L.H * 0.17;
     L.boxes = lines.map((l) => ((b) => ({ x: b.left - r.left, y: b.top - r.top, s: b.width }))(l.querySelector('.box')!.getBoundingClientRect()));
     if (!busy) {
@@ -151,14 +148,16 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
   const inPalm = (i: number): P => ((p) => [p[0], p[1] - coinR() * 0.75] as P)(palm(i));
   const mouthAt = (): P => [L.pay[0], L.pay[1] + L.H * 0.05];
   const TAG = 0.37; // how wide a tag is, in body heights
-  const boardAt = (i: number): P => [L.pay[0], L.pay[1] - L.H * (0.47 + i * 0.2)];
-  const socketAt = (): P => [L.pay[0] + L.H * 0.2, L.pay[1] - L.H * 0.42];
-  const payDoorstep = (): P => [L.pay[0] + L.H * (L.small ? 0.315 : 0.33), L.pay[1] + L.H * (L.small ? 0.16 : 0.06)];
+  // Where a second number may come, the first leaves room for it.
+  const pair = opts.numbers === 'request' && opts.start === 'done';
+  const boardAt = (i: number): P => [L.pay[0] + (pair ? (i * 0.4 - (L.small ? 0.05 : 0.12)) * L.H : 0), L.pay[1] - L.H * 0.45];
+  const plugSide = () => (L.small ? -1 : 1);
+  const socketAt = (): P => [L.pay[0] + plugSide() * L.H * 0.2, L.pay[1] - L.H * 0.42];
+  const payDoorstep = (): P => [L.pay[0] + L.H * (L.small ? 0.24 : 0.33), L.pay[1] + L.H * (L.small ? 0.29 : 0.06)];
   const boxHand = (): P => ((b) => [b.x + b.s * 0.2 + L.H * 0.07, b.y + b.s * 0.5 + L.H * 0.1] as P)(L.boxes[0]);
   const noteAt = (i: number): P => ((b) => [b.x + b.s * 1.35 + noteSize() / 2, b.y + b.s * 0.5 - noteSize() * 0.23] as P)(L.boxes[i]);
   const noteSize = () => ((b) => Math.min(b.s * 2.6, L.w - 6 - (b.x + b.s * 1.35)))(L.boxes[0]);
-  // Over the agent's head on a phone; between the cords and the writing on a desktop.
-  const trayAt = (): P => [L.small ? L.boxes[0].x + L.boxes[0].s + L.H * 0.06 : L.w * 0.503, mix(-L.H * 0.3, L.floor - L.H * (L.small ? 1.2 : 0.62), S.tray)];
+  const tileAt = (): P => [L.tray, L.floor - L.H * 0.3];
   const shoulder = (side: number): P => [A.x + side * 0.3 * L.H, L.floor - 0.18 * L.H];
   const toPage = ([hx, hy]: P): P => {
     const rad = (A.rot * Math.PI) / 180, [X, Y] = [hx * L.H * A.sx, hy * L.H * A.sy];
@@ -229,19 +228,19 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
       const y = L.h - u * (0.1 + 0.05 * i) - (i === all.length - 1 ? S.heapHop * u * 0.12 : 0);
       set(g, { transform: `translate(${L.x + [0, -0.07, 0.07][i % 3] * u} ${y}) rotate(${[7, -13, 16][i % 3]}) scale(${u * 0.88})` });
     });
-    for (const c of coins) set(c.g, { transform: `translate(${c.hand === null ? c.at : inPalm(c.hand)}) scale(${coinR()})` });
+    for (const c of coins) set(c.g, { transform: `translate(${c.hand === null ? c.at : inPalm(c.hand)}) scale(${coinR() * c.size})` });
   }
 
   /** How far the visitor has pulled by now. The trapdoor and the plug follow the hand, and go back with it. */
   const held = () => (pull ? clamp(pull.p.x) : 0);
   function drawLever() {
     if (!lever) return;
-    const u = L.H, a = held() * (L.small ? 0.52 : 0.68), len = leverLength(), r = L.knob;
+    const u = L.H, a = held() * (L.small ? 0.3 : 0.68), len = leverLength(), r = L.knob;
     const tip: P = [L.lever + Math.sin(a) * len * 0.9, L.floor - Math.cos(a) * len];
     set(pole, { d: `M${L.lever} ${L.floor}L${tip}`, 'stroke-width': u * 0.05 });
     set(foot, { d: `M${L.lever - u * 0.13} ${L.floor + 1}a${u * 0.13} ${u * 0.13} 0 0 1 ${u * 0.26} 0z` });
-    set(knob, { cx: tip[0], cy: tip[1], r: r * 0.95, 'stroke-width': r * 0.1, fill: quiet ? C.pink : C.red });
-    set(pullWord, { x: tip[0], y: tip[1] + r * 0.17, 'font-size': r * 0.48, fill: quiet ? C.red : C.cream });
+    set(knob, { cx: tip[0], cy: tip[1], r: r * 0.95, 'stroke-width': r * 0.1, stroke: lever.disabled ? C.ink : C.red, fill: lever.disabled ? C.ink : C.red });
+    set(pullWord, { x: tip[0], y: tip[1] + r * 0.17, 'font-size': r * 0.48, opacity: lever.disabled ? 0 : 1 });
   }
 
   function drawPayments() {
@@ -251,10 +250,10 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
     if (plugButton) {
       plugButton.querySelector('span')!.style.visibility = pay.asleep > 0.1 ? 'hidden' : 'visible';
       // The plug sits in the wall above until somebody pulls it; then it hangs down at the side.
-      const [sx, sy] = socketAt(), off = Math.max(clamp(pay.asleep), held() * 0.3);
-      const [px, py] = [mix(sx, x + w + u * 0.08, off), mix(sy, y + h * 0.9, off)];
+      const [sx, sy] = socketAt(), side = plugSide(), hang = x + side * (w + u * 0.09), off = Math.max(clamp(pay.asleep), held() * 0.3);
+      const [px, py] = [mix(sx, hang, off), mix(sy, y + h * 0.9, off)];
       set(socket, { d: `M${sx - u * 0.095} ${sy - u * 0.11}h${u * 0.19}v${u * 0.13}h${-u * 0.19}z`, 'stroke-width': u * 0.018 });
-      set(cable, { d: `M${x + u * 0.06} ${top + 2}C${x + u * 0.06} ${top - u * 0.12} ${mix(px, x + w + u * 0.08, off)} ${mix(top - u * 0.02, top - u * 0.2, off)} ${px} ${py + (off < 0.5 ? u * 0.1 : -u * 0.1)}`, 'stroke-width': u * 0.022 });
+      set(cable, { d: `M${x + side * u * 0.06} ${top + 2}C${x + side * u * 0.06} ${top - u * 0.12} ${mix(px, hang, off)} ${mix(top - u * 0.02, top - u * 0.2, off)} ${px} ${py + (off < 0.5 ? u * 0.1 : -u * 0.1)}`, 'stroke-width': u * 0.022 });
       set(plug, { transform: `translate(${px} ${py}) rotate(${180 * off}) scale(${u})`, d: 'M-.085-.02H.085V.08Q.085 .15 0 .15-.085 .15-.085 .08ZM-.05-.08H-.02V0H-.05ZM.02-.08H.05V0H.02Z' });
     }
     const r = u * 0.062, ey = top + u * 0.125, shut = tired > 0.85;
@@ -294,15 +293,14 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
   }
 
   function drawTray() {
-    const u = L.H, [x, y] = trayAt(), w = u * 0.27, on = S.tray > 0.01 ? 'visible' : 'hidden';
-    for (const g of [trayG, trayFront]) g.setAttribute('visibility', on);
-    set(trayRope, { d: `M${x} -4V${y - u * 0.26}L${x - w} ${y}M${x} ${y - u * 0.26}L${x + w} ${y}`, 'stroke-width': Math.max(3, u * 0.016) });
-    set(trayBox, { d: `M${x - w * 1.08} ${y}H${x + w * 1.08}L${x + w * 0.98} ${y + u * 0.115}H${x - w * 0.98}Z` });
-    set(trayName, { x, y: y + u * 0.077, 'font-size': u * 0.052 });
-    // The order: in the hand that brings it, then lying in the tray.
-    const [hx, hy] = hands[L.small ? 1 : 0];
+    if (!plugButton) return;
+    const u = L.H, x = L.tray, w = u * 0.21, top = L.floor - u * 0.23;
+    set(trayBox, { d: `M${x - w} ${top}H${x + w}L${x + w * 0.93} ${L.floor + 1}H${x - w * 0.93}Z` });
+    trayName.forEach((t, i) => set(t, { x, y: top + u * (0.093 + i * 0.085), 'font-size': u * 0.061 }));
+    // The order: beside the hand that brings it, then standing in the box.
+    const [hx, hy] = hands[0];
     tile.setAttribute('visibility', S.tile > 0.01 ? 'visible' : 'hidden');
-    set(tile, { transform: `translate(${mixP([hx.x, hy.x - u * 0.05], [x - u * 0.02, y - u * 0.075], S.tiled)}) rotate(${mix(6, -7, S.tiled)}) scale(${Math.max(0.001, S.tile) * u * 0.34})` });
+    set(tile, { transform: `translate(${mixP([hx.x - u * 0.17, hy.x - u * 0.03], tileAt(), S.tiled)}) scale(${Math.max(0.001, S.tile) * u * 0.34})` });
   }
 
   function drawAgent() {
@@ -350,29 +348,23 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
     requestAnimationFrame(frame);
   }
 
-  let pace = 1;
-  let take = 0; // goes up whenever the visitor starts something new, which stops what was going on
-  /** Runs f from 0 to 1. A free one goes on when the visitor pulls something else. */
-  function tween(ms: number, f: (t: number) => void, curve = ease, free = false) {
-    const mine = take;
-    const dead = () => !free && mine !== take;
-    if (dead()) return Promise.reject(new Stopped());
+  /** Runs f from 0 to 1. */
+  function tween(ms: number, f: (t: number) => void, curve = ease) {
     if (reduced()) {
       f(1);
       wake();
       return pause(Math.min(ms, 380));
     }
     busy++;
-    return new Promise<void>((done, stop) => {
+    return new Promise<void>((done) => {
       const t0 = performance.now();
       const run = (now: number) => {
-        const t = clamp((now - t0) / (ms * pace));
-        if (!dead()) f(curve(t));
-        if (t < 1 && !dead()) return;
+        const t = clamp((now - t0) / ms);
+        f(curve(t));
+        if (t < 1) return;
         live.delete(run);
         busy--;
-        if (dead()) stop(new Stopped());
-        else done();
+        done();
       };
       live.add(run);
       wake();
@@ -380,11 +372,9 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
   }
   /** A rest, so that the eye can follow. */
   async function pause(ms: number) {
-    const mine = take;
     busy++;
-    await sleep(ms * pace);
+    await sleep(ms);
     busy--;
-    if (mine !== take) throw new Stopped();
   }
   /** Moves any of the agent's numbers and pairs to new values together. */
   function pose(ms: number, to: Partial<typeof A>, curve = ease) {
@@ -408,7 +398,7 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
     el(g, 'circle', { r: 1, fill: C.yellow, stroke: C.ink, 'stroke-width': 0.075 });
     set(word(g, '$32', C.ink), { y: 0.2, 'font-size': 0.57 });
     coinG.prepend(g); // a new coin comes past behind the ones she holds
-    const c: Coin = { at: mouthAt(), hand: null, g };
+    const c: Coin = { at: mouthAt(), size: 1, hand: null, g };
     coins.push(c);
     return c;
   }
@@ -422,106 +412,94 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
   };
 
   const room = {
-    /** Whoever has seen a story once gets it faster the next time. */
-    seenBefore: (yes: boolean) => void (pace = yes ? 0.55 : 1),
+    wake,
+    pause,
     paid: () => coins.length,
 
-    /** Whatever was going on, stop, and get everyone back to where this pull begins. */
-    async ready(start: Start) {
-      const paid = start === 'before' ? 0 : 1, number = opts.numbers && paid ? 1 : 0;
-      const there = !busy && A.on && !A.y && Math.abs(A.x - L.x) < 2 && !S.tile && coins.length === paid && board.length === number && notes.length <= 1;
-      take++;
-      if (there) return;
-      requests = 1;
+    /** Everyone back to where the story began. */
+    async reset() {
+      const paid = opts.start === 'before' ? 0 : 1;
       notes.splice(1).forEach(drop);
-      board.splice(number).forEach(drop);
-      if (board[0]) board[0].t = 1;
-      const away = !A.on || Math.abs(A.x - L.x) > L.H * 0.4 || A.y > 1;
-      if (away) {
-        Object.assign(A, { on: true, y: 0, x: A.on && !A.y ? Math.min(A.x, L.w + L.H * 0.3) : L.w + L.H * 0.3, brush: 0, touch: null, grip: null, ...REST });
-        handsLoose = false;
-      } else letGo();
-      const extra = coins.slice(paid).map((c) => ({ c, from: c.hand === null ? c.at : inPalm(c.hand) }));
+      board.splice(paid).forEach(drop);
+      paySays.textContent = '';
+      if (opts.start === 'paid') Object.assign(A, { grip: shoulder(1), brush: 1 });
+      const extra = coins.splice(paid).map((c) => ({ c, from: inPalm(c.hand!) }));
       for (const { c } of extra) c.hand = null;
-      if (paid && coins[0]) coins[0].hand = 1;
       const [s, a, p, ada] = [{ ...S }, { ...A }, { ...pay }, { ...Ada, lift: [...Ada.lift] }];
-      pay.look = [0, 0.1];
-      await tween(away ? 460 : 280, (t) => {
-        for (const k of ['door', 'heapHop', 'tray', 'tile'] as const) S[k] = s[k] * (1 - t);
-        Object.assign(A, { x: mix(a.x, L.x, t), step: away ? t * 4 : 0, rot: mix(a.rot, 0, t), sx: mix(a.sx, 1, t), sy: mix(a.sy, 1, t), wide: mix(a.wide, 1, t), mouth: mix(a.mouth, 0.4, t), look: mixP(a.look, [0, 0], t) });
-        if (!away) Object.assign(A, { left: mixP(a.left, REST.left, t), right: mixP(a.right, REST.right, t) });
+      await tween(320, (t) => {
+        Object.assign(S, { tile: s.tile * (1 - t), bubble: mix(s.bubble, 1, t) });
+        if (a.grip) Object.assign(A, { grip: mixP(a.grip, boxHand(), t), rot: 3 * t, look: [0.9 * t, -t] });
         Object.assign(pay, { mouth: p.mouth * (1 - t), asleep: p.asleep * (1 - t) });
-        Object.assign(Ada, { joy: mix(ada.joy, paid * 0.35, t), sad: ada.sad * (1 - t), lift: [ada.lift[0] * (1 - t), mix(ada.lift[1], paid, t)] });
-        for (const { c, from } of extra) c.at = mixP(from, mouthAt(), t);
-      }, out);
+        Object.assign(Ada, { joy: mix(ada.joy, paid * 0.35, t), sad: mix(ada.sad, paid ? 0 : WAITING, t), lift: [ada.lift[0], ada.lift[1] * (1 - t)] });
+        for (const { c, from } of extra) {
+          c.at = mixP(from, mouthAt(), t);
+          set(c.g, { transform: `translate(${c.at}) scale(${coinR()})` });
+        }
+      });
       for (const { c } of extra) c.g.remove();
-      coins = coins.slice(0, paid);
-      if (paid && !coins[0]) newCoin().hand = 1;
-      Object.assign(S, { tiled: 0 });
-      Object.assign(A, { step: 0, brush: 0 });
-      Ada.look = paid ? [0.5, -0.6] : [1, -0.1];
-      await pause(120);
+      S.tiled = 0;
+      pay.look = [0, 0.1];
+      Ada.look = paid ? [-0.5, -0.6] : [1, -0.1];
+      wake();
     },
 
     /** Looks up at its note. */
     async read() {
       await pose(200, { look: [0.75, -0.9] });
-      await pause(420);
+      await pause(320);
     },
-    /** Turns to Payments. If the request has a number, that goes there: onto the same number, or beside the others. */
-    async ask() {
+    async reach() {
       A.touch = shoulder(-1);
-      pay.look = [1, 0.1];
-      await pose(360, { touch: payDoorstep(), look: [-1, -0.2], rot: L.small ? 0 : -4 });
-      if (!opts.numbers || pay.asleep) return pause(200);
-      const i = notes.length - 1, { text } = notes[i], same = board.find((n) => n.text === text);
-      const sent = send(text, noteAt(i), same?.to ?? board.length, 0);
-      await pause(120);
-      await tween(620, (t) => (sent.t = t));
-      if (same) drop(board.pop()!);
-      await pause(380);
+      pay.look = [1, L.small ? 0.8 : 0.1];
+      await pose(360, { touch: payDoorstep(), look: [-1, L.small ? -0.8 : -0.2], rot: L.small ? 0 : -4 });
+      await pause(200);
     },
-    /** A coin for Ada. Once Payments has let go of it, no crash stops it. */
-    async pay() {
-      const i = coins.length ? 0 : 1; // the first goes in the hand nearer to Payments
-      const c = newCoin(), mine = take;
-      busy++;
-      await tween(180, (t) => (pay.mouth = t), ease, true);
-      await tween(680, (t) => {
-        if (!coins.includes(c)) return;
-        Ada.lift[i] = Math.min(1, t * 1.6);
-        const p = mixP(mouthAt(), inPalm(i), t);
-        c.at = [p[0], p[1] - Math.sin(t * Math.PI) * L.H * (L.small ? (i ? 0.2 : 0.42) : i ? 0.3 : 0.4)];
-      }, linear, true);
-      if (coins.includes(c)) {
-        c.hand = i;
-        dip[i].v = reduced() ? 0 : 3;
-        Ada.look = [i ? 0.6 : -0.6, -0.9];
-        const was = Ada.joy;
-        await tween(260, (t) => ((Ada.joy = mix(was, i ? 0.35 : 1, t)), (pay.mouth = 1 - t)), ease, true);
+    async lower() {
+      await pose(280, { touch: shoulder(-1), rot: 0, look: [0, 0] });
+      Object.assign(A, { touch: null, left: REST.left });
+      await pause(160);
+    },
+    /** Asks Payments for the money. If the request has a number, that goes there too: onto the same number, or
+     *  beside the other one. */
+    async ask() {
+      await room.reach();
+      if (opts.numbers) {
+        const i = notes.length - 1, { text } = notes[i], same = board.find((n) => n.text === text);
+        const sent = send(text, noteAt(i), same?.to ?? board.length, 0);
+        await tween(620, (t) => (sent.t = t));
+        if (same) drop(board.pop()!);
+        await pause(260);
       }
-      busy--;
-      if (mine !== take) throw new Stopped();
+      await room.lower();
+    },
+    /** A second coin for Ada, into the hand that is still free, and her face with it. */
+    async pay() {
+      const c = newCoin();
+      c.size = 0;
+      await tween(180, (t) => (pay.mouth = t));
+      await tween(620, (t) => {
+        Ada.lift[1] = Math.min(1, t * 1.6);
+        // Out sideways, small enough for the mouth, so that it doesn't cover any eyes.
+        const [from, to] = [mouthAt(), inPalm(1)];
+        c.at = [mix(from[0], to[0], t), mix(from[1], to[1], t * t)];
+        c.size = mix(0.3, 1, Math.min(1, t * 1.5));
+      }, linear);
+      c.hand = 1;
+      dip[1].v = reduced() ? 0 : 3;
+      Ada.look = [0.6, -0.9];
+      const was = Ada.joy;
+      await tween(260, (t) => ((Ada.joy = mix(was, 1, t)), (pay.mouth = 1 - t)));
     },
     /** Payments has paid this number before, and says so. */
     async refuse() {
       pay.look = [0, -1.1];
       await pause(520);
       paySays.textContent = 'PAID';
-      pay.look = [1, 0.1];
+      pay.look = [1, L.small ? 0.8 : 0.1];
       await tween(260, (t) => (pay.mouth = t));
-      await pause(300);
+      await pause(200);
     },
-    async back() {
-      await pose(300, { touch: shoulder(-1), rot: 0, look: [0, 0] });
-      Object.assign(A, { touch: null, left: REST.left });
-      if (paySays.textContent) await tween(200, (t) => (pay.mouth = 1 - t));
-      paySays.textContent = '';
-    },
-
-    /** Calls `gone` when the agent has landed at the bottom. */
-    async drop(gone = () => {}) {
-      take++;
+    async drop() {
       await tween(130, (t) => (S.door = t), out);
       letGo();
       // The moment before gravity.
@@ -537,9 +515,7 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
       Object.assign(A, { on: false, brush: 0 });
       S.heap++;
       await tween(300, (t) => (S.heapHop = Math.sin(t * Math.PI)), linear);
-      gone();
       await tween(180, (t) => (S.door = 1 - t));
-      await pause(100);
     },
     async enter() {
       Object.assign(A, { on: true, x: L.w + L.H * 0.4, y: 0, rot: 0, sx: 1, sy: 1, wide: 1, mouth: 0.4, look: [-0.9, 0], ...REST, brush: 0, touch: null, grip: null });
@@ -547,7 +523,6 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
       const from = A.x;
       await tween(L.small ? 480 : 600, (t) => ((A.x = mix(from, L.x, t)), (A.step = t * (L.small ? 3 : 4))), linear);
       A.step = 0;
-      await pause(180);
     },
     /** Ada tries again: there is a second request on the wall, with its number. */
     async adaAsks() {
@@ -555,7 +530,7 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
       await tween(260, (t) => (S.bubble = 1 + Math.sin(t * Math.PI) * 0.12), linear);
       await pause(260);
       await tween(160, (t) => (S.bubble = 1 - t));
-      request(++requests);
+      request(2);
       wake();
       await pause(900);
     },
@@ -567,44 +542,38 @@ export function createRoom(root: HTMLElement, opts: { numbers?: 'request' | 'ord
     /** Knocks, waits for an answer, knocks again. */
     async knock() {
       for (let i = 0; i < 2; i++) {
-        await tween(420, (t) => (A.touch = [payDoorstep()[0] + (1 - Math.abs(Math.sin(t * Math.PI * 2))) * L.H * 0.09, payDoorstep()[1]]), linear);
-        await pause(380);
+        // From the side, or from below.
+        await tween(400, (t) => {
+          const off = (1 - Math.abs(Math.sin(t * Math.PI * 2))) * L.H * 0.08, [x, y] = payDoorstep();
+          A.touch = L.small ? [x, y + off] : [x + off, y];
+        }, linear);
+        await pause(300);
       }
     },
-    /** The order goes into the tray, and stays there. */
+    /** The order goes into the box and stays there, and Ada sees that. */
     async leaveOrder() {
-      await room.back();
-      await tween(360, (t) => (S.tray = t));
-      const side = L.small ? 'grip' : 'touch';
-      A[side] = shoulder(L.small ? 1 : -1);
+      const [x, y] = tileAt(), at: P = [x + L.H * 0.17, y + L.H * 0.03];
+      A.touch = shoulder(-1);
       await tween(180, (t) => (S.tile = t), over);
-      const to = trayAt();
-      await pose(400, { [side]: [to[0] + L.H * (L.small ? 0.02 : 0.08), to[1] - L.H * 0.08], look: [L.small ? 0.3 : -0.9, -1] });
-      await tween(140, (t) => (S.tiled = t));
-      await pose(260, { [side]: shoulder(L.small ? 1 : -1), look: [0, 0] });
-      Object.assign(A, { grip: null, touch: null, ...REST });
-      Ada.look = [1, -0.4];
-      await tween(300, (t) => (Ada.sad = t));
+      await pose(260, { touch: [at[0], at[1] - L.H * 0.14], look: [-0.9, 0.6] });
+      await pose(200, { touch: at });
+      S.tiled = 1;
+      await pose(240, { touch: shoulder(-1), look: [0, 0] });
+      Object.assign(A, { touch: null, left: REST.left });
+      Ada.look = [1, 0.3];
+      await tween(260, (t) => (Ada.sad = mix(WAITING, 1, t)));
     },
 
     /** The lever or the plug. */
     onPull(button: HTMLButtonElement, fire: () => void) {
       pull = new Pull(button, fire, wake);
     },
-    /** The lever steps back, and Ada has something to say. */
-    async next() {
-      quiet = true;
-      await tween(320, (t) => (S.bubble = t), over);
-    },
-    showBubble(on: boolean) {
-      S.bubble = on ? 1 : 0;
-      wake();
-    },
   };
 
-  if (opts.start !== 'before') {
-    newCoin().hand = 1;
-    Object.assign(Ada, { lift: [0, 1], joy: 0.35, look: [0.5, -0.6] });
+  if (opts.start === 'before') Ada.sad = WAITING;
+  else {
+    newCoin().hand = 0;
+    Object.assign(Ada, { lift: [1, 0], joy: 0.35, look: [-0.5, -0.6] });
     if (opts.start === 'paid') Object.assign(A, { grip: [0, 0], brush: 1, rot: 3, look: [0.9, -1] }); // measure() puts the hand at the box
   }
   if (opts.numbers) {

@@ -122,16 +122,18 @@ It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
 
 ## The page
 
-One building, cut open. Each floor has one thing to do and one thing to see. The page says "number" where this README says key.
+One building, cut open. Each floor has one thing to press and one thing to see, and stays as it ended. The page says "number" where
+this README says key.
 
 1. **The crash.** The lever opens the trapdoor right after the refund, with no key.
-2. **The usual fix**, a number per request (the key from the tool call id). It holds when the agent crashes. Then Ada asks again.
-3. **The order number** (the key from the order, asking the payment service first). Ada asks again.
-4. **Payments is down.** Nothing is paid and the order is left for a person. This one is the refund code alone, without an agent
+2. **The usual fix**, a number per request (the key from the tool call id). It holds when the agent crashes.
+3. **Ada asks again**, still with a number per request, and is paid twice.
+4. **The order number** (the key from the order, asking the payment service first). Ada asks again.
+5. **Payments is down.** Nothing is paid and the order is left for a person. This one is the refund code alone, without an agent
    (`data/frameworks/cases.json`).
-5. **The coins.** How many of 100 runs paid twice, rounded, per guard, over all runs in the first table above. A screen reader gets a table per
-   framework.
-6. **For programmers**, folded (`#programmers` opens it): the exact counts, the restart from older saved state, the crash with instant answers, and the fix in a few lines. The code
+6. **How often Ada got paid twice.** One coin for each of 100 runs that did, rounded, per guard, over all runs in the first table above. A screen
+   reader gets a table per framework.
+7. **For programmers**, folded (`#programmers` opens it): the exact counts, also of each scene, the restart from older saved state, the crash with instant answers, and the fix in a few lines. The code
    is the idea only: `refundOrder` in `bench/src/agent/refund.ts` also keeps a ledger row, compares the amounts and waits out an
    outage before it leaves the order for a person.
 

@@ -1,146 +1,82 @@
-// What a pull means, step by step. How it ends comes from data/: whether Ada was paid again in the agent
-// runs where the same thing went wrong.
+// The five scenes, step by step. Each has one thing to press, plays once from there, and stays as it ended. How
+// it ends comes from data/: whether Ada was paid again in the agent runs where the same thing went wrong.
+// The words only change while nothing moves.
 import data from 'virtual:page-data';
-import { createRoom, Stopped } from './room.ts';
+import { createRoom, type Start } from './room.ts';
 
+type Room = ReturnType<typeof createRoom>;
+type Say = (head: string, line?: string) => void;
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
 
-/** How most of them ended, and how many that is. */
-function ending(all: number[]) {
-  const often = (n: number) => all.filter((r) => r === n).length;
-  const refunds = [0, 1, 2].sort((a, b) => often(b) - often(a))[0];
-  return { refunds, tests: tests(often(refunds), all.length) };
-}
-const tests = (n: number, of: number) => (n === of ? `in all ${of} tests` : `in ${n}\u00a0of\u00a0${of} tests`);
+/** How often Ada was paid in most of these runs. tests/page.test.ts makes sure it was in all of them. */
+const refunds = (runs: number[]) => (runs.filter((r) => r > 1).length > runs.length / 2 ? 2 : 1);
 
-/** A floor's own words, and a way to start one of its stories that stops the one before. */
-function floor(root: HTMLElement, room: ReturnType<typeof createRoom>) {
-  const told = new Set<string>();
-  const [head, line] = [$('h1,h2', root), $('.line', root)];
-  return {
-    say(h: string, l = '') {
-      if (head.textContent !== h) head.textContent = h;
-      line.textContent = l;
-    },
-    tell(name: string, story: () => Promise<unknown>) {
-      delete root.dataset.end;
-      room.seenBefore(told.has(name));
-      story().catch((e) => {
-        if (!(e instanceof Stopped)) throw e;
-      });
-    },
-    end(name: string, refunds: number) {
-      told.add(name);
-      root.dataset.end = `${name} ${refunds}`;
-    },
+function scene(id: string, opts: { numbers?: 'request' | 'order'; start: Start }, press: 'lever' | 'bubble' | 'plug', play: (room: Room, say: Say) => Promise<unknown>) {
+  const root = $(`#${id}`), button = $<HTMLButtonElement>(`.${press}`, root), replay = $<HTMLButtonElement>('.replay', root);
+  const [head, line] = [$('h1,h2', root), $('.line', root)], first = [head.textContent!, line.textContent!] as const;
+  const room = createRoom(root, opts);
+  const say: Say = (h, l = '') => {
+    head.textContent = h;
+    line.textContent = l;
   };
+  const go = async () => {
+    const byKey = button.matches(':focus-visible');
+    button.disabled = true;
+    await play(room, say);
+    replay.hidden = false;
+    if (byKey) replay.focus({ preventScroll: true });
+    root.dataset.end = String(room.paid());
+  };
+  if (press === 'bubble') button.addEventListener('click', go);
+  else room.onPull(button, go);
+  replay.addEventListener('click', async () => {
+    const byKey = replay.matches(':focus-visible');
+    replay.hidden = true;
+    delete root.dataset.end;
+    say(...first);
+    await room.reset();
+    button.disabled = false;
+    room.wake();
+    if (byKey) button.focus({ preventScroll: true });
+  });
 }
 
-/** 1. It crashes after paying, and pays again. */
-export function crashFloor(root: HTMLElement) {
-  const room = createRoom(root, { start: 'paid' });
-  const { say, tell, end } = floor(root, room);
-  const { refunds, tests } = ending(data.runs['unguarded|K2']);
-  room.onPull($<HTMLButtonElement>('.lever', root), () =>
-    tell('twice', async () => {
-      await room.ready('paid');
-      say('Crash.');
-      await room.drop(() => say('It comes back.', 'All it knows is what’s on the wall.'));
-      await room.enter();
-      await room.read();
-      await room.ask();
-      if (refunds > 1) await room.pay();
-      say('Ada got paid twice.', `With nothing to stop it, that happened ${tests}.`);
-      end('twice', refunds);
-      await room.back();
-    }),
-  );
-}
+/** 1 and 2. It pays, crashes, and comes back. */
+const crash = (paid: number, back: string, verdict: [string, string]) => async (room: Room, say: Say) => {
+  await room.drop();
+  say('Crash.');
+  await room.pause(600);
+  await room.enter();
+  say('It’s back.', back);
+  await room.pause(1100);
+  await room.read();
+  await room.ask();
+  await (paid > 1 ? room.pay() : room.refuse());
+  say(...verdict);
+};
 
-/** 2. The usual fix gives each request a number. It stops the crash, then Ada asks again. */
-export function requestFloor(root: HTMLElement) {
-  const room = createRoom(root, { numbers: 'request', start: 'paid' });
-  const { say, tell, end } = floor(root, room);
-  const bubble = $('.bubble', root);
-  let shown = false;
-  room.showBubble(false);
-  room.onPull($<HTMLButtonElement>('.lever', root), () =>
-    tell('crash', async () => {
-      const { refunds, tests } = ending(data.runs['key|K2']);
-      if (shown) room.showBubble(true);
-      await room.ready('paid');
-      say('Crash.');
-      await room.drop(() => say('It comes back.', 'The number is still on the wall.'));
-      await room.enter();
-      await room.read();
-      await room.ask();
-      if (refunds > 1) await room.pay();
-      else await room.refuse();
-      say('Paid once.', `Payments had already paid No. 1, ${tests}.`);
-      end('crash', refunds);
-      await room.back();
-      if (!shown) await room.next();
-      shown = true;
-    }),
-  );
-  bubble.addEventListener('click', () =>
-    tell('again', async () => {
-      const { refunds, tests } = ending(data.runs['key|DUP']);
-      room.showBubble(true);
-      await room.ready('done');
-      say('Ada asks again.');
-      await room.adaAsks();
-      await room.read();
-      await room.ask();
-      if (refunds > 1) await room.pay();
-      else await room.refuse();
-      say('Paid twice.', `Her new message got a new number, ${tests}.`);
-      end('again', refunds);
-      await room.back();
-      await room.next();
-    }),
-  );
-}
+/** 3 and 4. Ada asks again. */
+const again = (paid: number, verdict: [string, string]) => async (room: Room, say: Say) => {
+  await room.adaAsks();
+  await room.read();
+  await room.ask();
+  await (paid > 1 ? room.pay() : room.refuse());
+  say(...verdict);
+};
 
-/** 3. The order's own number stays the same, however often somebody asks. */
-export function orderFloor(root: HTMLElement) {
-  const room = createRoom(root, { numbers: 'order', start: 'done' });
-  const { say, tell, end } = floor(root, room);
-  const { refunds, tests } = ending(data.runs['order|DUP']);
-  $('.bubble', root).addEventListener('click', () =>
-    tell('again', async () => {
-      room.showBubble(true);
-      await room.ready('done');
-      say('Ada asks again.');
-      await room.adaAsks();
-      await room.read();
-      await room.ask();
-      if (refunds > 1) await room.pay();
-      else await room.refuse();
-      say('Paid once.', `Same order, same number, ${tests}.`);
-      end('again', refunds);
-      await room.back();
-      await room.next();
-    }),
-  );
-}
-
-/** 4. When Payments doesn't answer, the agent doesn't guess. Tried on the refund code alone. */
-export function downFloor(root: HTMLElement) {
-  const room = createRoom(root, { numbers: 'order', start: 'before' });
-  const { say, tell, end } = floor(root, room);
-  const c = data.down;
-  room.onPull($<HTMLButtonElement>('.plug', root), () =>
-    tell('down', async () => {
-      await room.ready('before');
-      say('Payments is down.');
-      await room.payDown();
-      await room.read();
-      await room.ask();
-      await room.knock();
-      say('Not paid.', `The order waits for a person, ${tests(c.forAPerson, c.orders)} of the refund code by itself.`);
-      end('down', c.twice ? 2 : c.once ? 1 : 0);
-      await room.leaveOrder();
-    }),
-  );
+export function tell() {
+  const { runs } = data;
+  scene('crash', { start: 'paid' }, 'lever', crash(refunds(runs['unguarded|K2']), 'All it knows is what’s on the wall.', ['Ada got paid twice.', 'Nothing told it that she already had her money.']));
+  scene('request', { numbers: 'request', start: 'paid' }, 'lever', crash(refunds(runs['key|K2']), 'The number is still on the wall.', ['Paid once.', 'Payments had already paid No. 1.']));
+  scene('again', { numbers: 'request', start: 'done' }, 'bubble', again(refunds(runs['key|DUP']), ['Paid twice.', 'Her new message got a new number.']));
+  scene('order', { numbers: 'order', start: 'done' }, 'bubble', again(refunds(runs['order|DUP']), ['Paid once.', 'Same order, same number.']));
+  scene('down', { numbers: 'order', start: 'before' }, 'plug', async (room, say) => {
+    await room.payDown();
+    await room.read();
+    await room.reach();
+    await room.knock();
+    await room.lower();
+    await room.leaveOrder();
+    say('Not paid.', 'The order waits for a person.');
+  });
 }

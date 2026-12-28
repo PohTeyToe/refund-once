@@ -32,6 +32,7 @@
         <div class="say" aria-live="polite">
           <h1>Drop the AI agent.</h1>
           <p class="line">It has refunded Ada, but hasn’t ticked the box yet.</p>
+          <button class="replay" type="button" hidden>Replay</button>
         </div>
         <p class="wall"><b class="unseen">On the wall: </b><span>Refund Ada</span> <span>$32<i class="box" role="img" aria-label="not ticked"></i></span></p>
         <button class="lever" type="button"><i></i><span>Pull the lever</span></button>
@@ -44,10 +45,23 @@
         <div class="say" aria-live="polite">
           <h2>The usual fix is a number.</h2>
           <p class="line">Every request gets one, and Payments pays each number once.</p>
+          <button class="replay" type="button" hidden>Replay</button>
         </div>
         <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
-        <p class="wall two">Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
         <button class="lever" type="button"><i></i><span>Pull the lever</span></button>
+        <div class="ground left"></div>
+        <div class="ground right"></div>
+        <svg aria-hidden="true" focusable="false"></svg>
+      </section>
+
+      <section class="room solid" id="again">
+        <div class="say" aria-live="polite">
+          <h2>What if Ada asks again?</h2>
+          <p class="line"></p>
+          <button class="replay" type="button" hidden>Replay</button>
+        </div>
+        <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="ticked"></i></p>
+        <p class="wall two">Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
         <button class="bubble" type="button">Ask again</button>
         <div class="ground left"></div>
         <div class="ground right"></div>
@@ -58,6 +72,7 @@
         <div class="say" aria-live="polite">
           <h2>Use the order number.</h2>
           <p class="line">Ada can ask as often as she likes.</p>
+          <button class="replay" type="button" hidden>Replay</button>
         </div>
         <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="ticked"></i></p>
         <p class="wall two">Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
@@ -71,6 +86,7 @@
         <div class="say" aria-live="polite">
           <h2>What if Payments is down?</h2>
           <p class="line"></p>
+          <button class="replay" type="button" hidden>Replay</button>
         </div>
         <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
         <button class="plug" type="button" aria-label="Unplug Payments"><i></i><span aria-hidden="true">Unplug</span></button>
@@ -83,13 +99,13 @@
         <svg aria-hidden="true" focusable="false"></svg>
         <div class="ground"></div>
         <ul class="guards" aria-hidden="true">
-          <li>No number</li>
-          <li>A number per request</li>
-          <li>The order number</li>
+          <li><b></b>No number</li>
+          <li><b></b>A number per request</li>
+          <li><b></b>The order number</li>
         </ul>
         <div class="say">
-          <h2>Money Ada shouldn’t have.</h2>
-          <p class="line">How many of 100 tests paid twice, after a crash or a second message.</p>
+          <h2>How often Ada got paid twice.</h2>
+          <p class="line">In tests with a crash or a second message.</p>
         </div>
         <div class="unseen"><table><caption>Agent runs that paid twice after a crash or a second message, by framework and guard</caption></table></div>
       </section>
@@ -111,6 +127,7 @@ async function refundOnce(order) {
 }</code></pre>
           <button id="copy" type="button">Copy</button>
           <p id="counts"></p>
+          <p id="scenes"></p>
           <p id="old"></p>
           <p id="instant"></p>
           <p>The scripted model always asks for the refund again when it is asked again. A real one might not.</p>

@@ -20,7 +20,7 @@ export class Pull {
     };
     let from: P | null = null, dragged = false;
     this.knob.addEventListener('pointerdown', (e) => {
-      if (e.button) return;
+      if (e.button || button.disabled) return;
       from = [e.clientX, e.clientY];
       dragged = false;
       this.held = true;

@@ -10,6 +10,8 @@ export function heaps(root: HTMLElement) {
   const svg = root.querySelector('svg')!;
   const labels = [...root.querySelectorAll<HTMLElement>('.guards li')];
 
+  SHOWN.forEach((a, i) => (labels[i].querySelector('b')!.textContent = `${coins(a.id)} of 100`));
+
   function draw() {
     const r = root.getBoundingClientRect(), floor = root.querySelector('.ground')!.getBoundingClientRect().top - r.top;
     if (!r.width) return;
@@ -40,7 +42,7 @@ export function heaps(root: HTMLElement) {
         el(ada, 'circle', { cx: side * 0.081, cy: n ? -0.645 : -0.67, r: 0.025, fill: C.ink });
       }
       el(ada, 'path', { 'stroke-width': 0.018, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d: n ? 'M-.07-.57Q0-.4 .07-.57Z' : 'M-.04-.57Q0-.535 .04-.57', fill: n ? C.ink : 'none', stroke: n ? C.ink : C.cream });
-      set(word(ada, String(n), C.cream), { y: -0.17, 'font-size': 0.2 });
+      set(word(ada, 'ADA', C.cream), { y: -0.16, 'font-size': 0.13 });
     });
     el(svg, 'path', { d: `M0 ${floor + 5}H${r.width}`, stroke: C.ink, 'stroke-width': 10 });
   }

@@ -45,13 +45,14 @@ test('out of 100 is rounded, and only 0 when it never happened', () => {
   assert.deepEqual([[540, 1100], [240, 960], [1, 1000], [0, 1100]].map(([twice, runs]) => inHundred({ twice, runs })), [49, 25, 1, 0]);
 });
 
-// The sentences in src/story.ts explain one ending each. If the data ever disagrees, they have to change.
-test('the endings are the ones the sentences explain', () => {
-  const most = (key: string, refunds: number) => assert.ok(page.runs[key].filter((r) => r === refunds).length > page.runs[key].length / 2, `${key} mostly isn't ${refunds}`);
-  most('unguarded|K2', 2);
-  most('key|K2', 1);
-  most('key|DUP', 2);
-  assert.ok(page.runs['order|DUP'].every((r) => r === 1));
+// Each scene in src/story.ts shows one ending, and the page says it was always that one. If the data ever
+// disagrees, both have to change.
+test('every scene ended the same way every time', () => {
+  const always = (key: string, refunds: number) => assert.ok(page.runs[key].length > 0 && page.runs[key].every((r) => r === refunds), `${key} isn't always ${refunds}`);
+  always('unguarded|K2', 2);
+  always('key|K2', 1);
+  always('key|DUP', 2);
+  always('order|DUP', 1);
   assert.deepEqual([page.down.never, page.down.forAPerson], [page.down.orders, page.down.orders]);
 });
 
