@@ -1,126 +1,98 @@
-@font-face { font-family: Dela; src: url(/fonts/dela.woff2) format('woff2'); font-display: swap; }
-@font-face { font-family: Schibsted; src: url(/fonts/schibsted.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
-
-:root {
-  --pink: #ffb4cd;
-  --red: #c3122f;
-  --blue: #1b3bff;
-  --yellow: #ffd21f;
-  --ink: #26060f;
-  --cream: #fff3ea;
-  /* One building, cut open. The shaft runs down through every floor at the same place; room.ts reads its
-     sizes back from the elements, so the numbers live only here. */
-  --floor: max(58svh, 330px);
-  --shaft: 61vw;
-  --h: min(max(33svh, 170px), 21.5vw);
-  --shaft-w: calc(var(--h) * 0.6);
-  --pad: clamp(20px, 4.4vw, 84px);
-  --h1: min(6.6vw, 11svh, 116px);
-  --h2: min(5.4vw, 9.4svh, 96px);
-  --line: clamp(20px, 1.75vw, 30px);
-  /* The most a floor ever has to say: two lines of headline, two of text, and Replay. */
-  --says: calc(2.06 * var(--h1) + 3.4 * var(--line) + 98px);
-}
-* { box-sizing: border-box; margin: 0; }
-html { background: var(--red); color: var(--ink); -webkit-text-size-adjust: 100%; }
-body { font: 500 19px/1.35 Schibsted, system-ui, sans-serif; overflow-x: clip; position: relative; }
-a { color: inherit; text-underline-offset: 0.2em; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+@font-face { font-family: Jost; font-weight: 600; src: url('/fonts/jost-600.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: Jost; font-weight: 500; src: url('/fonts/jost-500.woff2') format('woff2'); font-display: swap; }
+:root { --wall: #8cc4b9; --floor: #d9563f; --ink: #1b1830; --white: #f6f8f3; --yellow: #ffd338; --note: #1f7d4f; }
+* { box-sizing: border-box; }
+html { background: var(--ink); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); font: 500 clamp(18px, 1.15vw, 24px)/1.35 Jost, Futura, sans-serif; -webkit-tap-highlight-color: transparent; }
+p, h1, h2 { margin: 0; }
+h1, h2 { font-weight: 600; line-height: 1.06; }
+a { color: inherit; text-underline-offset: 4px; }
+button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
+.words :focus-visible, footer :focus-visible { outline-color: var(--yellow); }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-header { position: absolute; z-index: 4; top: 9px; left: var(--pad); font: 400 19px/1.2 Dela, sans-serif; }
-header a { display: block; padding: 11px 0; text-decoration: none; }
+/* A counter: a drawing with real buttons laid over it. --u is one unit of the drawing. */
+.stage { contain: content; position: relative; overflow: hidden; background: var(--floor); }
+#tools canvas { position: absolute; top: 0; left: calc(-40 * var(--k)); width: calc(420 * var(--k)); height: calc(572 * var(--k)); will-change: transform; }
+/* The money comes up out of the floor. */
+#tools i { position: absolute; top: 0; left: 0; width: 100%; height: calc(566 * var(--k)); clip-path: inset(-99px -40px 0); }
+#tools button::before { content: ''; position: absolute; z-index: -1; top: 0; left: -100vw; right: -100vw; height: calc(504 * var(--k)); background: var(--wall); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage canvas { touch-action: pan-y; }
+#film { height: 100vh; height: 100svh; min-height: 420px; }
+#seven { height: min(100svh, calc(44.6vw + 130px)); min-height: 440px; }
+.plug, #check, #checks, #again { position: absolute; font-weight: 600; }
+.plug { cursor: grab; text-align: left; touch-action: none; outline-offset: -6px; }
+.plug span { position: absolute; top: 50%; right: var(--sign); translate: 0 -50%; font-size: max(13px, calc(29 * var(--u))); line-height: 1.02; white-space: nowrap; }
+.tall .plug span { top: calc(9 * var(--u)); left: calc(12 * var(--u)); right: auto; translate: none; font-size: calc(28 * var(--u)); }
+#check { display: flex; align-items: center; gap: 0.55em; font-size: max(13px, calc(25 * var(--u))); line-height: 1.08; text-align: left; }
+.tall #check { font-size: calc(26 * var(--u)); }
+#check i { position: relative; flex: none; width: 3.2em; height: 1.9em; border-radius: 1em; background: var(--ink); }
+#check i::after { content: ''; position: absolute; left: 0.22em; top: 0.22em; width: 1.46em; height: 1.46em; border-radius: 50%; background: var(--white); transition: transform 0.09s; }
+#check[aria-checked='true'] i { background: var(--note); }
+#check[aria-checked='true'] i::after { transform: translateX(1.3em); }
+[data-light='dark'] :is(#check, #checks) { color: var(--white); }
+.words { position: absolute; inset: auto 0 0; display: flex; align-items: end; gap: 10px 26px; padding: 12px 40px 22px; color: #fff; }
+.words p { padding-bottom: 6px; }
+.words p a { display: inline-block; padding: 10px 0; margin: -10px 0; }
+.pause { min-height: 44px; margin-bottom: -4px; text-decoration: underline; text-underline-offset: 4px; }
+h1 { flex: 1; font-size: clamp(22px, min(3.3vw, 5.6vh), 64px); }
+h1 span { display: block; text-wrap: balance; }
+h1 .end { white-space: nowrap; }
+h1 b, #answer b { color: var(--yellow); font-weight: 600; }
+.tall .words { flex-wrap: wrap; padding: 10px 20px 10px; gap: 2px 18px; }
+.tall h1 { flex: 1 0 100%; font-size: clamp(21px, 7vw, 46px); }
+.tall .words p { font-size: 16px; padding: 0; }
+.tall .words .pause { margin: 0 0 0 auto; font-size: 16px; }
 
-/* ---- the rooms */
-.room, .heaps { position: relative; background: var(--pink); user-select: none; -webkit-user-select: none; }
-/* Always as high as the longest thing it says, so nothing below it moves while somebody plays. */
-.room { min-height: max(100svh, calc(var(--floor) + var(--says))); display: flex; }
-.room > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
-.room + .room::before, .heaps::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 8px; background: var(--ink); }
-.ground { position: absolute; top: var(--floor); bottom: 0; background: var(--red); }
-.ground.left { left: 0; width: calc(var(--shaft) - var(--shaft-w) / 2); }
-.ground.right { right: 0; left: calc(var(--shaft) + var(--shaft-w) / 2); }
+/* All seven at once */
+#real { padding: 44px 40px 0; background: var(--wall); }
+h2 { font-size: clamp(28px, 3.6vw, 54px); text-wrap: balance; }
+#real > p { margin-top: 8px; }
+#towers { contain: content; position: relative; margin: 10px -40px 0; padding: 0 40px; background: var(--floor); }
+#tools { isolation: isolate; display: grid; grid-template-columns: repeat(7, 1fr); }
+/* As high as the drawing is (572 of 340 wide), and the name under it. */
+#tools button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: start; padding: 169% 6px 18px; color: #fff; font-weight: 600; line-height: 1.12; text-wrap: balance; border-radius: 0; }
+#tools small { margin-top: 5px; font-size: 1em; font-weight: 500; font-variant-numeric: tabular-nums; }
+#tools button[aria-checked='true'] span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+#tools :focus-visible, #tools button:focus-visible { outline: 4px solid #fff; outline-offset: -4px; }
 
-/* Nobody falls here, so the floor is closed. */
-.solid .say { width: 100%; }
-.solid .ground.right::before { content: ''; position: absolute; inset: 0 auto 0 calc(-1 * var(--shaft-w) - 2px); width: calc(var(--shaft-w) + 4px); background: inherit; }
+/* One of them */
+#checks { display: grid; grid-template-columns: auto auto auto 1fr; grid-template-rows: 1fr 1.5fr; align-items: center; gap: 0 calc(10 * var(--u)); font-size: max(13px, calc(23 * var(--u))); }
+#checks p { grid-column: 1 / -1; }
+#checks button { min-height: max(44px, calc(56 * var(--u))); padding: 0 0.8em; border: 3px solid var(--ink); border-radius: 10px; white-space: nowrap; }
+[data-light='dark'] #checks button { border-color: var(--white); }
+#checks button[aria-checked='true'], [data-light='dark'] #checks button[aria-checked='true'] { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.tall #checks p { padding-left: calc(66 * var(--u)); font-size: calc(21 * var(--u)); line-height: 1.05; }
+.tall #checks { grid-template: calc(48 * var(--u)) repeat(3, minmax(0, 1fr)) / 1fr; gap: calc(8 * var(--u)); font-size: calc(24 * var(--u)); }
+.tall #checks button { min-height: 0; height: 100%; padding: 0 0.6em; text-align: left; }
+#again { min-height: 44px; padding: 0 16px; border: 3px solid #fff; border-radius: 10px; color: #fff; }
+.tall #again { padding: 0 calc(20 * var(--u)); font-size: calc(24 * var(--u)); }
+#answer b { white-space: nowrap; }
+#answer { flex: 1; font-weight: 600; font-size: clamp(21px, min(2.5vw, 4.4vh), 46px); line-height: 1.12; text-wrap: balance; }
+#seven .words { padding-top: 74px; pointer-events: none; }
+#seven .words > * { pointer-events: auto; }
+#seven.tall { height: calc(163vw + 170px); max-height: max(100svh, 700px); }
+#seven.tall .words { min-height: 168px; padding-top: 12px; align-content: space-between; }
+#seven.tall #answer { flex: 1 0 100%; font-size: clamp(20px, 5.9vw, 40px); min-height: 3.4em; }
 
-.wall { position: absolute; left: 54vw; top: max(10svh, 50px); font: 400 min(3.05vw, 58px)/1.1 Dela, Impact, sans-serif; letter-spacing: -0.03em; white-space: nowrap; }
-.wall b { font-size: 1px; }
-.wall.two { transform: translateY(1.35em); visibility: hidden; }
-.wall .box { display: inline-block; width: 0.84em; height: 0.84em; margin-left: 0.42em; vertical-align: -0.1em; }
-.first .wall { left: var(--pad); top: max(9.5svh, 52px); font-size: min(8.1vw, max(14svh, 62px)); }
+footer { padding: 34px 40px 40px; background: var(--ink); color: var(--white); }
+footer small { display: block; margin-top: 18px; font-size: 16px; }
+summary { width: fit-content; padding: 10px 0; font-weight: 600; font-size: 22px; cursor: pointer; }
+details p { max-width: 70ch; margin-top: 14px; }
+pre { overflow-x: auto; max-width: 760px; margin: 10px 0; padding: 18px 20px; border-radius: 10px; background: #0f0d1e; font-size: 15px; line-height: 1.5; }
+#copy { min-height: 44px; padding: 0 18px; border: 2px solid var(--white); border-radius: 10px; }
+.links a { margin-right: 18px; }
 
-.say { position: relative; z-index: 2; color: var(--cream); padding: calc(var(--floor) + 34px) 24px 8px var(--pad); width: calc(var(--shaft) - var(--shaft-w) / 2); }
-h1, h2 { font: 400 var(--h2)/1.03 Dela, Impact, sans-serif; letter-spacing: -0.035em; text-wrap: balance; }
-h1 { font-size: var(--h1); }
-.line { margin-top: 0.75em; font-size: var(--line); line-height: 1.3; max-width: 26em; text-wrap: pretty; }
+.calm #film .plug, .calm #check { display: none; }
 
-/* For whoever wants to see it again. It must not look like the next step. */
-.replay { margin-top: 10px; padding: 11px 0; min-width: 44px; font-size: 17px; text-align: left; text-decoration: underline; text-underline-offset: 0.25em; }
-[hidden] { display: none; }
-button:disabled { cursor: default; }
-
-/* What can be touched. Of the lever and the plug only the knob can be dragged; a thumb anywhere else scrolls
-   the page. room.ts puts them in place. */
-.lever, .plug, .bubble { position: absolute; z-index: 3; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.lever i, .plug i { display: block; border-radius: 50%; touch-action: none; }
-.lever { display: flex; align-items: flex-start; border-radius: 48px; }
-.lever i { width: var(--knob); height: var(--knob); }
-.lever span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.lever:focus-visible { outline-offset: -2px; }
-/* On Ada's side, so that it doesn't end up in the agent's hand. */
-.plug { display: flex; flex-direction: row-reverse; align-items: center; transform: translate(calc(26px - 100%), -26px); font-weight: 700; font-size: 20px; border-radius: 26px; padding-left: 12px; }
-.plug i { width: 52px; height: 52px; margin-left: clamp(2px, 1vw, 20px); }
-.bubble { background: var(--red); color: var(--cream); font: 400 18px/1 Dela, sans-serif; padding: 13px 16px 15px; transform: translate(-50%, -100%); transform-origin: 50% 100%; white-space: nowrap; }
-.bubble::after { content: ''; position: absolute; left: 50%; top: 99%; width: 16px; height: 14px; margin-left: -8px; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-
-/* ---- the heaps */
-.heaps { --floor: max(63svh, 390px); min-height: 88svh; padding-top: var(--floor); display: flow-root; }
-.heaps > svg { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; z-index: 1; touch-action: pan-y; }
-.heaps .ground { inset-inline: 0; }
-.guards { position: relative; z-index: 2; list-style: none; padding: 26px var(--pad) 0; display: grid; grid-template-columns: repeat(3, 1fr); color: var(--cream); font-weight: 700; font-size: 22px; line-height: 1.25; text-align: center; }
-.guards b { display: block; font: 400 1.55em/1.2 Dela, sans-serif; white-space: nowrap; }
-
-.heaps .say { width: auto; padding: 30px var(--pad) 40px; }
-.heaps .line { max-width: 38em; }
-
-/* ---- the end, and the part for programmers */
-footer { background: var(--red); color: var(--cream); padding: 0 var(--pad) 28px; }
-small { font-size: 17px; line-height: 1.45; }
-details { margin-top: 10px; }
-summary { width: fit-content; cursor: pointer; font-weight: 700; padding: 12px 0; text-decoration: underline; text-underline-offset: 0.25em; list-style: none; }
-summary::-webkit-details-marker { display: none; }
-details > * + * { margin-top: 24px; }
-details p { max-width: 46em; line-height: 1.45; }
-pre { font: 500 clamp(12px, 4vw, 24px)/1.45 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 16px; }
-#copy { font: 400 20px/1 Dela, sans-serif; background: var(--cream); color: var(--ink); padding: 16px 24px 18px; min-width: 8.6em; }
-#copy:hover { background: var(--yellow); }
-#copy:active { transform: translateY(2px); }
-.links { font-weight: 700; }
-.links a { display: inline-block; padding: 12px 0; margin-right: 26px; }
-
-.say:focus { outline: none; } /* only a place for the keyboard to wait */
-.say :focus-visible, footer :focus-visible { outline-color: var(--cream); }
-/* High contrast: the drawing keeps its colours, as a picture would; the words around it follow the reader's. */
-@media (forced-colors: active) {
-  .room, .heaps, footer { forced-color-adjust: none; }
-  .say, .guards, pre, footer p, small, #copy { forced-color-adjust: auto; }
-}
-
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  :root { --floor: max(50svh, 340px); --shaft: 77vw; --h: min(max(23svh, 152px), 47vw); --pad: 20px; --h1: min(12.6vw, 88px); --h2: min(9vw, 52px); --line: min(4.5vw, 24px); --says: calc(3.09 * var(--h1) + 4 * var(--line) + 100px); }
-  .room { --floor: max(54svh, 350px); }
-  header { top: 3px; font-size: 17px; }
-  .wall { left: var(--pad); top: max(4.6svh, 28px); font-size: min(7vw, 46px); }
-  .first .wall { top: 48px; font-size: min(8.3vw, 60px); }
-  .say { padding-top: calc(var(--floor) + 26px); padding-right: 10px; }
-  .line { line-height: 1.32; margin-top: 0.6em; }
-  .bubble { font-size: clamp(13px, 4.1vw, 16px); padding: 0.8em 0.9em 0.9em; }
-  .plug { font-size: 17px; }
-  .guards { font-size: 16px; padding: 18px 8px 0; }
-  .guards b { font-size: min(1.2em, 4.9vw); }
-  .heaps { --floor: max(58svh, 340px); }
-  .heaps .say { padding: 28px var(--pad) 34px; }
+@media (max-aspect-ratio: 95/100) {
+  #real { padding: 34px 20px 0; }
+  #towers { margin: 10px -20px 0; padding: 0 10px; }
+  /* Four and three. */
+  #tools { grid-template-columns: repeat(8, 1fr); font-size: clamp(12px, 3.4vw, 20px); }
+  #tools button { grid-column: span 2; padding: 171% 3px 14px; }
+  #tools button:nth-child(5) { grid-column: 2 / span 2; }
+  footer { padding: 28px 20px 34px; }
 }

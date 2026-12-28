@@ -1,19 +1,27 @@
-// Plays the built page like a visitor, in the Chrome that is already installed: every story, at phone and desktop
-// size, by touch, mouse and keyboard. Fails on a wrong ending, a script error, sideways scrolling, a floor that
-// changes its height or a page that keeps moving on its own. Screenshots go to the folder named, if any.
+// Plays the built page like a visitor, at phone and desktop size, by touch, mouse and keyboard, in the Chrome that is
+// already installed. Fails on a wrong ending, a script error, sideways scrolling, or anything that moves while it is
+// out of view, hidden, paused or not wanted. Screenshots go to the folder named, if any.
 //   npm run build && node tests/page.check.ts [folder]
 // BROWSER=firefox or webkit runs it there instead; BROWSER_PATH points at a browser of your own.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import playwright, { type Page } from 'playwright-core';
 import { preview } from 'vite';
+import { answer } from '../src/answers.ts';
+import type { Check, Point } from '../src/counter.ts';
+import { pageData } from '../src/page-data.ts';
 
 const out = process.argv[2];
 const engine = (process.env.BROWSER ?? 'chromium') as 'chromium' | 'firefox' | 'webkit';
-const server = await preview({ preview: { port: 7070 } });
+const server = await preview({ preview: { port: { chromium: 7070, firefox: 7071, webkit: 7072 }[engine], strictPort: true } });
+const url = server.resolvedUrls!.local[0];
 const executablePath = process.env.BROWSER_PATH;
 const browser = await playwright[engine].launch({ executablePath, channel: engine === 'chromium' && !executablePath ? 'chrome' : undefined });
+const json = (f: string) => JSON.parse(readFileSync(new URL(`../data/frameworks/${f}`, import.meta.url), 'utf8'));
+const { robots } = pageData(json('results.json'), json('cases.json'));
 
-async function open(width: number, height: number, still = false) {
+type Open = { page: Page; errors: string[]; touch: boolean; name: string; press: (sel: string) => Promise<void> };
+async function open(width: number, height: number, still = false, hash = ''): Promise<Open> {
   const touch = width < 760;
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, reducedMotion: still ? 'reduce' : 'no-preference' });
   const page = await context.newPage();
@@ -24,123 +32,175 @@ async function open(width: number, height: number, still = false) {
     const raf = requestAnimationFrame;
     (window as any).frames_ = 0;
     window.requestAnimationFrame = (f) => ((window as any).frames_++, raf(f));
+    // Every round the visitor is told about, in order.
+    (window as any).said = [];
+    addEventListener('DOMContentLoaded', () => new MutationObserver(() => (window as any).said.push(document.querySelector('#heard')!.textContent)).observe(document.querySelector('#heard')!, { childList: true }));
   });
-  await page.goto('http://localhost:7070/');
-  await page.evaluate(() => document.fonts.ready);
-  return { page, errors, touch };
+  await page.goto(url + hash);
+  await page.waitForFunction(() => document.querySelector<HTMLElement>('#film .plug')!.style.width && (document.body.classList.contains('calm') || document.querySelector<HTMLElement>('#film')!.dataset.phase));
+  const press = async (sel: string) => {
+    const box = (await page.locator(sel).boundingBox())!;
+    const at: [number, number] = [box.x + box.width / 2, box.y + box.height / 2];
+    await (touch ? page.touchscreen.tap(...at) : page.mouse.click(...at));
+  };
+  return { page, errors, touch, press, name: `${width}x${height}${still ? ' calm' : ''}` };
 }
-const coins = (page: Page, room: string) => page.locator(`#${room} svg text`, { hasText: /^\$32$/ }).count();
-const ending = async (page: Page, room: string) => {
-  await page.waitForFunction((r) => document.getElementById(r)!.dataset.end, room, { timeout: 14_000 }).catch(async () => {
-    throw new Error(`${JSON.stringify(page.viewportSize())} ${room}: no ending, it says "${await page.locator(`#${room} .say`).innerText()}"`);
-  });
-  return page.locator(`#${room} h1, #${room} h2`).textContent();
-};
-async function done(page: Page, errors: string[], name: string) {
+async function done({ page, errors, name }: Open, what: string) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `${name}: scrolls sideways`);
   assert.deepEqual(errors, [], `${name}: script errors`);
   await page.context().close();
-  console.log(`${engine} ${name}: fine`);
+  console.log(`${engine} ${name} ${what}: fine`);
 }
-
-/** What can be done on each floor, in order, and how it ends. */
-const STORY = [
-  ['crash', 'lever', 'Ada got paid twice.', 2],
-  ['request', 'lever', 'Paid once.', 1],
-  ['again', 'bubble', 'Paid twice.', 2],
-  ['order', 'bubble', 'Paid once.', 1],
-  ['down', 'plug', 'Not paid.', 0],
-] as const;
-const middle = async (page: Page, room: string, what: string): Promise<[number, number]> => {
-  const b = (await page.locator(`#${room} .${what}${what === 'bubble' ? '' : ' i'}`).boundingBox())!;
-  return [b.x + b.width / 2, b.y + b.height / 2];
+const shot = async ({ page, name }: Open, what: string) => void (out && (await page.screenshot({ path: `${out}/${engine}-${name.replace(' ', '-')}-${what}.png` })));
+const now = (page: Page, stage: string) => page.locator(stage).evaluate((e: HTMLElement) => ({ ...e.dataset }) as Record<string, string>);
+const said = (page: Page) => page.evaluate(() => (window as any).said as string[]);
+/** Runs inside the page, frame by frame, so that a short moment isn't missed. */
+const moment = (page: Page, stage: string, phase: string, paid = 0) =>
+  page.waitForFunction(([s, p, n]) => {
+    const d = document.querySelector<HTMLElement>(s)!.dataset;
+    return d.phase === p && d.light === 'lit' && +d.paid! >= +n;
+  }, [stage, phase, String(paid)] as const, { timeout: 25_000, polling: 'raf' });
+const heard = (page: Page, n: number) => page.waitForFunction((n) => (window as any).said.length >= n, n, { timeout: 25_000 });
+const still = async (page: Page, why: string) => {
+  await page.waitForTimeout(300);
+  const before = await page.evaluate(() => (window as any).frames_);
+  await page.waitForTimeout(500);
+  assert.ok((await page.evaluate(() => (window as any).frames_)) - before <= 1, `still drawing: ${why}`);
 };
 
-/** The whole page in turn, each story ending with the coins its sentence claims. */
-async function play(width: number, height: number, still = false) {
-  const { page, errors, touch } = await open(width, height, still);
-  const name = `${width}x${height}${still ? ' calm' : ''}`;
-  const shot = async (what: string) => void (out && (await page.screenshot({ path: `${out}/${width}-${what}${still ? '-calm' : ''}.png` })));
-  const floors = () => page.evaluate(() => [...document.querySelectorAll('section')].map((e) => Math.round(e.getBoundingClientRect().height)).join());
-  const heights = await floors();
-  for (const [room, what, says, paid] of STORY) {
-    await page.locator(`#${room}`).evaluate((e) => e.scrollIntoView({ block: 'start' }));
-    await page.locator(`#${room} .${what}`).waitFor();
-    await page.waitForTimeout(400);
-    const at = await middle(page, room, what);
-    const before = await page.locator(`#${room} :is(h1, h2)`).textContent();
-    await (touch ? page.touchscreen.tap(...at) : page.mouse.click(...at));
-    await page.waitForFunction(([r, was]) => document.querySelector(`#${r} :is(h1, h2)`)!.textContent !== was, [room, before], { timeout: 400 }).catch(() => assert.fail(`${name} ${room}: the words don't answer the press`));
-    assert.equal(await ending(page, room), says, `${name} ${room}`);
-    // Finished: nothing left that looks like something to press, but a quiet way to see it again.
-    assert.equal(await page.locator(`#${room} button:enabled:visible`).allTextContents().then((t) => t.join()), 'Replay', `${name} ${room}`);
-    assert.equal(await coins(page, room), paid, `${name} ${room}: coins`);
-    assert.equal(await floors(), heights, `${name} ${room}: a floor changed its height`);
-    await shot(room);
-  }
-  await page.waitForTimeout(5000);
-  const before = await page.evaluate(() => (window as any).frames_);
-  await page.waitForTimeout(600);
-  assert.equal(await page.evaluate(() => (window as any).frames_), before, `${name}: still drawing while nothing happens`);
-  await done(page, errors, name);
+/** The plug at the top, at the moment that counts and at one that doesn't; the switch; the cat. */
+async function film(width: number, height: number) {
+  const o = await open(width, height), { page, press } = o;
+  // Hands off for the first round: it plays by itself.
+  await page.waitForFunction(() => document.querySelector<HTMLElement>('#film')!.dataset.paid === '2', null, { timeout: 15_000 });
+  await shot(o, 'film');
+  assert.deepEqual(await said(page), [], 'nobody touched anything, so nothing is read out');
+  await page.reload();
+  await moment(page, '#film', 'danger');
+  await press('#film .plug');
+  assert.equal((await now(page, '#film')).light, 'dark', 'the light answers at once');
+  await heard(page, 1);
+  assert.deepEqual(await said(page), ['The cat got paid twice.']);
+  assert.match(await page.locator('h1').innerText(), /paid twice\.$/);
+  await moment(page, '#film', 'pre');
+  await press('#film .plug');
+  await heard(page, 2);
+  assert.equal((await said(page))[1], 'The cat got paid once.');
+  assert.match(await page.locator('h1').innerText(), /paid once\.$/);
+  await press('#check');
+  assert.equal(await page.locator('#check').getAttribute('aria-checked'), 'true');
+  await moment(page, '#film', 'danger');
+  await press('#film .plug');
+  await heard(page, 3);
+  assert.equal((await said(page))[2], 'The cat got paid once.');
+  await shot(o, 'checked');
+  await done(o, 'film');
 }
 
-/** By keyboard alone, pressing far too often, and then once more from the start. */
-async function impatient() {
-  const { page, errors } = await open(1280, 800);
-  for (let i = 0; i < 2; i++) await page.keyboard.press('Tab');
-  for (let round = 0; round < 2; round++) {
-    for (let i = 0; i < 12; i++) await page.keyboard.press(i % 3 ? 'Enter' : 'Space', { delay: 20 });
-    assert.equal(await page.evaluate(() => document.activeElement!.className), 'say', 'the keyboard lost its place');
-    assert.equal(await ending(page, 'crash'), 'Ada got paid twice.');
-    assert.equal(await coins(page, 'crash'), 2);
-    assert.equal(await page.evaluate(() => document.activeElement!.textContent), 'Replay');
-    await page.keyboard.press('Enter');
-    await page.locator('#crash .lever:enabled:focus').waitFor();
-    assert.equal(await coins(page, 'crash'), 1);
-    assert.equal(await page.locator('h1').textContent(), 'Drop the AI agent.');
-  }
-  // What Tab reaches brings its whole floor along.
-  for (const room of ['request', 'again', 'order', 'down']) {
-    for (let i = 0; i < 4 && !(await page.locator(`#${room} :focus`).count()); i++) await page.keyboard.press('Tab');
-    await page.waitForTimeout(150);
-    const [top, floor, height] = await page.locator(`#${room}`).evaluate((e) => [e.querySelector('.wall')!.getBoundingClientRect().top, e.querySelector('.ground')!.getBoundingClientRect().top, innerHeight]);
-    assert.ok(top > -2 && floor < height, `${room}: the scene is out of view (${top}, ${floor} of ${height})`);
-  }
-  await done(page, errors, 'keyboard, very fast');
+/** The seven: pick one, pick what it checks, make something go wrong. The sentence is the measured one. */
+async function seven(width: number, height: number) {
+  const o = await open(width, height), { page, press } = o;
+  const tell = (tool: number, check: Check, point: Point | 'cannot') => answer(robots, { tool, check, point }).join('');
+  const words = () => page.locator('#answer').textContent();
+  await page.locator('#real').scrollIntoViewIfNeeded();
+  await page.locator('#tools button').nth(1).click();
+  assert.equal(await words(), tell(1, 'nothing', 'K2'), 'the answer is there at once');
+  assert.deepEqual(await page.locator('#tools [aria-checked=true]').count(), 1);
+  await page.waitForTimeout(1500);
+  await shot(o, 'towers');
+  await page.locator('#seven').evaluate((e) => e.scrollIntoView({ block: 'end' }));
+  await page.waitForFunction(() => document.querySelector('#who')!.textContent === 'LangGraph');
+  await moment(page, '#seven', 'danger');
+  await press('#seven .plug');
+  await page.waitForFunction(() => document.querySelector<HTMLElement>('#seven')!.dataset.paid === '2', null, { timeout: 15_000 });
+  await shot(o, 'seven');
+  await page.locator('#checks button').nth(1).click();
+  assert.equal(await words(), tell(1, 'job', 'K2'));
+  await page.waitForFunction(() => document.querySelector<HTMLElement>('#seven')!.dataset.phase === 'pre' && document.querySelector<HTMLElement>('#seven')!.dataset.paid === '0');
+  await press('#again');
+  await page.waitForFunction((t) => document.querySelector('#answer')!.textContent === t, tell(1, 'job', 'DUP'), { timeout: 25_000 });
+  assert.equal((await now(page, '#seven')).paid, '2');
+  await page.locator('#checks button').nth(2).click();
+  assert.equal(await words(), tell(1, 'order', 'DUP'));
+  const numbers = robots.map((r) => `${r.arms.order!.DUP[0]} of ${r.arms.order!.DUP[2]}`).join();
+  await page.waitForFunction((t) => [...document.querySelectorAll('#tools small')].map((e) => e.textContent).join() === t, numbers, { timeout: 3000 });
+  await page.locator('#checks button').nth(1).click();
+  await page.locator('#tools button').nth(3).click();
+  assert.equal(await words(), tell(3, 'job', 'cannot'));
+  await page.waitForFunction(() => document.querySelectorAll('#tools small')[3].textContent === 'can’t', null, { timeout: 3000 });
+  await done(o, 'seven');
 }
 
-/** Dragged halfway and let go: nothing happened. Dragged all the way: it did. */
-async function drag() {
-  const { page, errors } = await open(1440, 900);
-  const [x, y] = await middle(page, 'crash', 'lever');
-  const move = async (dx: number, dy: number) => {
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x + dx, y + dy, { steps: 6 });
-  };
-  await move(25, 4);
+/** Nothing moves that isn't in view, and a plug held in the hand comes back when it is let go. */
+async function quiet() {
+  const o = await open(1440, 900), { page } = o;
+  await page.locator('#programmers summary').click();
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  // Tall enough to leave every scene behind.
+  await page.evaluate(() => (document.querySelector('footer')!.style.minHeight = '1400px'));
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await still(page, 'everything is out of view');
+  await page.evaluate(() => scrollTo(0, 0));
+  await moment(page, '#film', 'pre');
+  for (const y of [900, 1800, 200, 2400, 0]) await page.evaluate((y) => scrollTo(0, y), y);
+  await moment(page, '#film', 'pre');
+  // A hidden tab: the browser says so, and the page stops asking for frames.
+  const hide = (hidden: boolean) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  await hide(true);
+  await still(page, 'the tab is hidden');
+  await hide(false);
+  await moment(page, '#film', 'pre');
+  await page.locator('#film .pause').click();
+  await still(page, 'paused');
+  assert.equal(await page.locator('#film .pause').textContent(), 'Play');
+  // A hand on the plug ends the pause. Dragged out, let go in the air, it falls and the cat puts it back.
+  const box = (await page.locator('#film .plug').boundingBox())!, [x, y] = [box.x + box.width - 60, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  assert.equal((await now(page, '#film')).light, 'dark');
+  await page.mouse.move(x + 160, y - 90, { steps: 8 });
+  await page.waitForTimeout(1500);
+  assert.equal((await now(page, '#film')).light, 'dark', 'held, it stays out');
+  await page.mouse.move(x + 160, -40, { steps: 4 });
   await page.mouse.up();
-  await page.waitForTimeout(300);
-  assert.equal(await page.locator('h1').textContent(), 'Drop the AI agent.');
-  await move(70, 20);
-  await page.mouse.up();
-  assert.equal(await ending(page, 'crash'), 'Ada got paid twice.');
-  // Let go outside the window: the next key press still counts.
-  await page.locator('#crash .replay').click();
-  await page.locator('#crash .lever:enabled').waitFor();
-  await move(-12, -30);
-  await page.mouse.move(x, -40, { steps: 4 });
-  await page.mouse.up();
-  await page.locator('#crash .lever').press('Enter');
-  assert.equal(await ending(page, 'crash'), 'Ada got paid twice.');
-  await done(page, errors, 'dragged');
+  await page.mouse.move(x + 160, 60, { steps: 2 }); // let go outside the window, and back again
+  await page.waitForFunction(() => document.querySelector<HTMLElement>('#film')!.dataset.light === 'lit', null, { timeout: 5000 });
+  await done(o, 'out of view, hidden, paused, dragged');
 }
 
-/** A thumb on the knob pulls. Anywhere else it scrolls the page. */
+/** By keyboard alone. */
+async function keyboard() {
+  const o = await open(1280, 800), { page } = o;
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement!.className), 'plug');
+  await moment(page, '#film', 'danger');
+  await page.keyboard.press('Enter');
+  assert.equal((await now(page, '#film')).light, 'dark');
+  await page.keyboard.press('Space');
+  assert.equal((await now(page, '#film')).light, 'lit');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Space');
+  assert.equal(await page.locator('#check').getAttribute('aria-checked'), 'true');
+  await page.locator('#tools button').first().focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.evaluate(() => document.activeElement!.querySelector('span')!.textContent), robots[2].name);
+  assert.ok((await page.locator('#answer').textContent())!.includes(robots[2].name));
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.evaluate(() => document.activeElement!.textContent), 'its job number');
+  await done(o, 'by keyboard');
+}
+
+/** A thumb scrolls the page, except on the plug. */
 async function thumb() {
   if (engine !== 'chromium') return;
-  const { page, errors } = await open(390, 844);
+  const o = await open(390, 844), { page } = o;
   const cdp = await page.context().newCDPSession(page);
   const swipe = async (x: number, y: number, by: number) => {
     const at = (y: number) => [{ x, y }];
@@ -148,44 +208,69 @@ async function thumb() {
     for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(y + (by * i) / 10) });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await page.waitForTimeout(250);
+    return page.evaluate(() => scrollY);
   };
-  for (const [room, what] of [['crash', 'lever'], ['down', 'plug']]) {
-    const start = await page.evaluate((id) => (document.getElementById(id)!.scrollIntoView(), scrollY), room);
-    const box = (await page.locator(`#${room} .${what}`).boundingBox())!;
-    await swipe(...(await middle(page, room, what)), -90);
-    assert.equal(await page.evaluate(() => scrollY), start, `${what}: the knob scrolls`);
-    await (what === 'lever' ? swipe(box.x + box.width / 2, box.y + box.height - 8, -90) : swipe(box.x + 14, box.y + box.height / 2, -90));
-    assert.ok((await page.evaluate(() => scrollY)) > start + 40, `${what}: the rest doesn't scroll`);
-  }
-  await done(page, errors, 'thumb');
+  const box = (await page.locator('#film .plug').boundingBox())!;
+  assert.equal(await swipe(box.x + box.width / 2, box.y + box.height - 30, -90), 0, 'the plug scrolls');
+  assert.ok((await swipe(200, 300, -160)) > 60, 'the rest doesn’t scroll');
+  await done(o, 'thumb');
+}
+
+/** Less motion: nothing moves, the story is told in pictures, and the seven still answer. */
+async function calm(width: number, height: number) {
+  const o = await open(width, height, true), { page } = o;
+  await still(page, 'less motion was asked for');
+  await shot(o, 'film');
+  await page.locator('#tools button').nth(4).click();
+  assert.equal(await page.locator('#answer').textContent(), answer(robots, { tool: 4, check: 'nothing', point: 'K2' }).join(''));
+  await page.locator('#checks button').nth(1).click();
+  await page.locator('#again').click();
+  assert.equal(await page.locator('#answer').textContent(), answer(robots, { tool: 4, check: 'job', point: 'DUP' }).join(''));
+  await page.locator('#seven .plug').click();
+  assert.equal(await page.locator('#answer').textContent(), answer(robots, { tool: 4, check: 'job', point: 'K2' }).join(''));
+  await still(page, 'less motion was asked for');
+  await shot(o, 'seven');
+  await page.locator('#film .pause').click();
+  await moment(page, '#film', 'danger');
+  await done(o, 'less motion');
 }
 
 /** The part for programmers: closed at first, opened by keyboard or by its own link. */
 async function programmers() {
-  const { page, errors } = await open(1280, 800);
+  const o = await open(1280, 800), { page } = o;
   const code = page.locator('#programmers code');
   assert.equal(await code.isVisible(), false);
   await page.locator('#programmers summary').press('Enter');
   assert.equal(await code.isVisible(), true);
   assert.ok((await page.locator('#counts').textContent())!.includes(' agent runs with no key'));
-  await page.goto('about:blank');
-  await page.goto('http://localhost:7070/#programmers');
-  await code.waitFor();
-  const { top } = await page.locator('#programmers').evaluate((e) => e.getBoundingClientRect().toJSON());
-  assert.ok(top > -2 && top < 800, `its own link doesn't lead there (${top})`);
-  await done(page, errors, 'for programmers');
+  await done(o, 'for programmers');
+  const own = await open(390, 844, false, '#programmers');
+  await own.page.locator('#programmers code').waitFor();
+  const { top } = await own.page.locator('#programmers').evaluate((e) => e.getBoundingClientRect().toJSON());
+  assert.ok(top > -2 && top < 844, `its own link doesn't lead there (${top})`);
+  await done(own, 'its own link');
 }
 
 async function sizes() {
   for (const [w, h] of [[320, 568], [360, 640], [844, 390], [768, 1024], [1024, 768], [1024, 600], [1920, 1080]]) {
-    const { page, errors } = await open(w, h);
-    if (out) await page.screenshot({ path: `${out}/${w}x${h}-all.png`, fullPage: true });
-    await done(page, errors, `${w}x${h}`);
+    const o = await open(w, h), { page } = o;
+    // Everything to press is on the screen and big enough for a finger.
+    for (const b of await page.locator('button:visible, summary').all()) {
+      const r = (await b.boundingBox())!, name = (await b.textContent())!.trim();
+      assert.ok(r.x > -2 && r.x + r.width < w + 2, `${o.name}: "${name}" is cut off`);
+      assert.ok(r.height >= 24 && r.width >= 24, `${o.name}: "${name}" is too small (${Math.round(r.width)}x${Math.round(r.height)})`);
+    }
+    await page.setViewportSize({ width: h, height: w });
+    await page.waitForTimeout(150);
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(150);
+    if (out) await page.screenshot({ path: `${out}/${engine}-${w}x${h}-all.png`, fullPage: true });
+    await done(o, 'layout');
   }
 }
 
 // Three at a time: more would only measure how busy the machine is.
-const work = [() => play(390, 844), () => play(1440, 900), sizes, () => play(1280, 720), () => play(390, 664, true), impatient, drag, thumb, programmers];
+const work = [() => film(390, 844), () => film(1440, 900), () => seven(1440, 900), () => seven(390, 844), quiet, sizes, keyboard, () => calm(390, 664), () => calm(1280, 720), thumb, programmers];
 await Promise.all([0, 1, 2].map(async () => {
   for (let next; (next = work.shift()); ) await next();
 }));

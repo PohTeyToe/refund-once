@@ -3,118 +3,81 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Refund Once: drop the AI agent, watch it pay twice</title>
-    <meta name="description" content="Crash an AI agent just after it refunds a customer, and it comes back and pays again. Break the usual fix, then see the one that held." />
+    <title>Refund Once: crash an AI while it pays, get paid twice</title>
+    <meta name="description" content="A cat finds out that a robot forgets what it paid when you pull its plug. Try it, then crash seven real AI tools and see which ones pay twice." />
     <link rel="canonical" href="https://refund-once.vercel.app/" />
-    <meta name="theme-color" content="#ffb4cd" />
+    <meta name="theme-color" content="#8cc4b9" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Refund Once" />
     <meta property="og:url" content="https://refund-once.vercel.app/" />
-    <meta property="og:title" content="Drop the AI agent, watch it pay twice" />
-    <meta property="og:description" content="Crash it just after a refund and it comes back and pays again. Then try the fixes." />
+    <meta property="og:title" content="If an AI crashes while it’s paying you, you get paid twice" />
+    <meta property="og:description" content="Pull the robot’s plug and see. Then try the seven real AI tools that were crashed for this." />
     <meta property="og:image" content="https://refund-once.vercel.app/share.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Refund Once. A blue AI agent hangs in the air over an open trapdoor. Beside it Ada holds a $32 coin, and on the wall the box after “Refund Ada $32” is still empty." />
+    <meta property="og:image:alt" content="A black cat sits on two banknotes at a refund counter, holding the plug it has just pulled. Behind the counter a robot hangs its head in the dark. The till says: Paid twice." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Drop the AI agent, watch it pay twice" />
-    <meta name="twitter:description" content="Crash it just after a refund and it comes back and pays again. Then try the fixes." />
+    <meta name="twitter:title" content="If an AI crashes while it’s paying you, you get paid twice" />
+    <meta name="twitter:description" content="Pull the robot’s plug and see. Then try the seven real AI tools that were crashed for this." />
     <meta name="twitter:image" content="https://refund-once.vercel.app/share.png" />
-    <link rel="preload" href="/fonts/dela.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jost-600.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <header><a href="https://github.com/PohTeyToe/refund-once">Refund Once</a></header>
     <main>
-      <section class="room first" id="crash">
-        <div class="say" aria-live="polite">
-          <h1>Drop the AI agent.</h1>
-          <p class="line">It has refunded Ada, but hasn’t ticked the box yet.</p>
-          <button class="replay" type="button" hidden>Replay</button>
+      <section class="stage" id="film">
+        <canvas role="img" aria-label="At a refund counter a cat hands in a chewed toy mouse. The robot pays one banknote. Before it can write that down, the cat pulls its plug. The robot wakes up, sees the toy, finds nothing on its list and pays again. The till knows better, but nobody asks it."></canvas>
+        <button class="plug" type="button"><span>Pull<br />the plug</span></button>
+        <button id="check" type="button" role="switch" aria-checked="false"><i></i><span>Check the number first</span></button>
+        <div class="words">
+          <h1><span>If an AI crashes while it’s paying you,</span> <span class="end">you get paid <b id="word">twice.</b></span></h1>
+          <p>Made-up shop, real crashes</p>
+          <p><a href="#real">Crash seven real ones</a></p>
+          <button class="pause" type="button">Pause</button>
         </div>
-        <p class="wall"><b class="unseen">On the wall: </b><span>Refund Ada</span> <span>$32<i class="box" role="img" aria-label="not ticked"></i></span></p>
-        <button class="lever" type="button"><i></i><span>Pull the lever</span></button>
-        <div class="ground left"></div>
-        <div class="ground right"></div>
-        <svg aria-hidden="true" focusable="false"></svg>
       </section>
 
-      <section class="room" id="request">
-        <div class="say" aria-live="polite">
-          <h2>The usual fix is a number.</h2>
-          <p class="line">Every request gets one, and Payments pays each number once.</p>
-          <button class="replay" type="button" hidden>Replay</button>
+      <section id="real">
+        <h2>Seven real AI tools. Take one.</h2>
+        <p>Each banknote is a test in which it paid twice.</p>
+        <div id="towers">
+          <div id="tools" role="radiogroup" aria-label="Which tool is behind the counter">
+            <button type="button" role="radio"><span></span><small></small></button>
+            <button type="button" role="radio"><span></span><small></small></button>
+            <button type="button" role="radio"><span></span><small></small></button>
+            <button type="button" role="radio"><span></span><small></small></button>
+            <button type="button" role="radio"><span></span><small></small></button>
+            <button type="button" role="radio"><span></span><small></small></button>
+            <button type="button" role="radio"><span></span><small></small></button>
+          </div>
         </div>
-        <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
-        <button class="lever" type="button"><i></i><span>Pull the lever</span></button>
-        <div class="ground left"></div>
-        <div class="ground right"></div>
-        <svg aria-hidden="true" focusable="false"></svg>
       </section>
 
-      <section class="room solid" id="again">
-        <div class="say" aria-live="polite">
-          <h2>What if Ada asks again?</h2>
-          <p class="line"></p>
-          <button class="replay" type="button" hidden>Replay</button>
+      <section class="stage" id="seven" aria-label="Crash one yourself">
+        <canvas role="img" aria-label="The same counter with one of the seven tools behind it. Pull its plug, or let the cat come back with the same toy."></canvas>
+        <button class="plug" type="button"><span>Pull<br />the plug</span></button>
+        <div id="checks" role="radiogroup" aria-label="The robot checks">
+          <p aria-hidden="true"><span id="who"></span> checks</p>
+          <button type="button" role="radio">nothing</button>
+          <button type="button" role="radio">its job number</button>
+          <button type="button" role="radio">the tag number</button>
         </div>
-        <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="ticked"></i></p>
-        <p class="wall two">Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
-        <button class="bubble" type="button">Ask again</button>
-        <div class="ground left"></div>
-        <div class="ground right"></div>
-        <svg aria-hidden="true" focusable="false"></svg>
-      </section>
-
-      <section class="room solid" id="order">
-        <div class="say" aria-live="polite">
-          <h2>Use the order number.</h2>
-          <p class="line">Ada can ask as often as she likes.</p>
-          <button class="replay" type="button" hidden>Replay</button>
+        <button id="again" type="button">Bring the toy back</button>
+        <div class="words">
+          <p id="answer"></p>
+          <button class="pause" type="button">Pause</button>
         </div>
-        <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="ticked"></i></p>
-        <p class="wall two">Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
-        <button class="bubble" type="button">Ask again</button>
-        <div class="ground left"></div>
-        <div class="ground right"></div>
-        <svg aria-hidden="true" focusable="false"></svg>
       </section>
+      <p class="unseen" id="heard" aria-live="polite"></p>
+      <div class="unseen"><table id="all"><caption>Runs that paid twice, for each tool and what it checks</caption></table></div>
+    </main>
 
-      <section class="room solid" id="down">
-        <div class="say" aria-live="polite">
-          <h2>What if Payments is down?</h2>
-          <p class="line"></p>
-          <button class="replay" type="button" hidden>Replay</button>
-        </div>
-        <p class="wall"><b class="unseen">On the wall: </b>Refund Ada $32<i class="box" role="img" aria-label="not ticked"></i></p>
-        <button class="plug" type="button" aria-label="Unplug Payments"><i></i><span aria-hidden="true">Unplug</span></button>
-        <div class="ground left"></div>
-        <div class="ground right"></div>
-        <svg aria-hidden="true" focusable="false"></svg>
-      </section>
-
-      <section class="heaps" id="all">
-        <svg aria-hidden="true" focusable="false"></svg>
-        <div class="ground"></div>
-        <ul class="guards" aria-hidden="true">
-          <li><b></b>No number</li>
-          <li><b></b>A number per request</li>
-          <li><b></b>The order number</li>
-        </ul>
-        <div class="say">
-          <h2>Money Ada shouldn’t have.</h2>
-          <p class="line">How many of 100 tests paid her twice, after a crash or a second message.</p>
-        </div>
-        <div class="unseen"><table><caption>Agent runs that paid twice after a crash or a second message, by framework and guard</caption></table></div>
-      </section>
-
-      <footer>
-        <small>Ada, the shop, the money and the AI’s answers are made up; the crashes are real. By Abdallah Safi.</small>
-        <details id="programmers">
-          <summary>For programmers</summary>
-          <pre tabindex="0"><code>// The idea. The real one retries.
+    <footer>
+      <details id="programmers">
+        <summary>For programmers</summary>
+        <pre tabindex="0"><code>// The idea. The real one retries.
 async function refundOnce(order) {
   // the number: an idempotency key
   const key = `refund:${order.id}`
@@ -125,17 +88,15 @@ async function refundOnce(order) {
     return leaveForAPerson(order)
   }
 }</code></pre>
-          <button id="copy" type="button">Copy</button>
-          <p id="counts"></p>
-          <p id="scenes"></p>
-          <p id="old"></p>
-          <p id="instant"></p>
-          <p>The scripted model always asks for the refund again when it is asked again. A real one might not.</p>
-          <p>Tested on, and not affiliated with, <span id="makers"></span>. Crash and resume was measured before in <a href="https://arxiv.org/abs/2608.03836">Resume Means Resume</a>.</p>
-          <p class="links"><a href="https://github.com/PohTeyToe/refund-once/blob/main/bench/src/agent/refund.ts">The real guard</a> <a href="https://github.com/PohTeyToe/refund-once#readme">Data and limits</a></p>
-        </details>
-      </footer>
-    </main>
+        <button id="copy" type="button">Copy</button>
+        <p id="counts"></p>
+        <p id="limits"></p>
+        <p>The scripted model always asks for the refund again when it is asked again. A real one might not.</p>
+        <p>Tested on, and not affiliated with, <span id="makers"></span>. Crash and resume was measured before in <a href="https://arxiv.org/abs/2608.03836">Resume Means Resume</a>.</p>
+        <p class="links"><a href="https://github.com/PohTeyToe/refund-once/blob/main/bench/src/agent/refund.ts">The real guard</a> <a href="https://github.com/PohTeyToe/refund-once#readme">Data and limits</a></p>
+      </details>
+      <small>The shop, the money and the AI’s answers are made up; the crashes are real. By Abdallah Safi, <a href="https://github.com/PohTeyToe/refund-once">on GitHub</a>.</small>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
