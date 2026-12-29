@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { cells, COMPARED, extra, FRAMEWORKS, HARMLESS, pick, RUNS, SITUATIONS, tally, why, type Arm, type Point } from '../src/model.ts';
+import { cells, COMPARED, COMPARED_RUNS, FRAMEWORKS, HARMLESS, pick, RUNS, SITUATIONS, tally, why, type Arm, type Point } from '../src/model.ts';
 
-const { cells: results, meta } = JSON.parse(readFileSync(new URL('../data/frameworks/results.json', import.meta.url), 'utf8'));
+const { cells: results, variants, meta } = JSON.parse(readFileSync(new URL('../data/frameworks/results.json', import.meta.url), 'utf8'));
 
 test('every cell has the runs, refunds, replies and crashes of the full results', () => {
   assert.equal(RUNS.length, meta.totalRuns);
@@ -57,11 +57,17 @@ test('the scoreboard says what the runs say', () => {
   assert.deepEqual((['K2', 'KP', 'OLD', 'DUP'] as Point[]).map((p) => twice('key', p) > 0), [false, false, true, true]);
 });
 
-test('the money chart compares the same runs and adds up to the full results', () => {
+test('the money bars compare the same refunds', () => {
   assert.deepEqual(COMPARED.map((f) => f.id), FRAMEWORKS.map((f) => f.id).filter((f) => f !== 'crewai'));
-  const groups: Point[][] = [['K2'], ['KP'], ['OLD'], ['DUP'], HARMLESS], ends = (arm: Arm) => extra(arm, groups).map((b) => b.at(-1)! / 100);
-  assert.deepEqual(ends('unguarded'), [7668, 15336, 23004, 30672, 30672]);
-  assert.deepEqual(ends('key'), [0, 0, 7668, 15336, 15336]);
-  assert.deepEqual(ends('order'), [0, 0, 0, 0, 0]);
-  for (const arm of ['unguarded', 'key', 'order'] as Arm[]) assert.deepEqual(extra(arm, groups).map((b) => b.length), [120, 120, 120, 120, 480]);
+  const what = (arm: Arm) => COMPARED_RUNS(arm).map((r) => `${r.config} ${r.point} ${r.owed}`).sort();
+  for (const [arm, extra] of [['unguarded', 30672], ['key', 15336], ['order', 0]] as [Arm, number][]) {
+    const t = tally(COMPARED_RUNS(arm));
+    assert.deepEqual([t.runs, (t.paid - t.owed) / 100], [960, extra], arm);
+    assert.deepEqual(what(arm), what('order'), arm);
+  }
+});
+
+test('the note under the scoreboard names the frameworks where one ID per request paid twice after a plain crash', () => {
+  const twice = variants.filter((v: any) => v.arm === 'key' && v.paidTwice > 0);
+  assert.deepEqual(twice.map((v: any) => [v.stack, v.point]), [['ai-sdk-key-variant-instant', 'K2'], ['langgraph-key-variant-instant-async', 'K2']]);
 });

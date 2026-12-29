@@ -65,11 +65,8 @@ export const pick = (framework: string, arm?: Arm, point?: Point) =>
 
 /** The frameworks that were run with all three protections, so their money can be compared. CrewAI has no ID for a request. */
 export const COMPARED = FRAMEWORKS.filter((f) => PROTECTIONS.every((p) => RUNS.some((r) => r.config === f.id && r.arm === p.id)));
-/** Money sent on top of what was owed, added up run after run: a list for each group of situations. */
-export const extra = (arm: Arm, groups: Point[][]): number[][] => {
-  let sum = 0;
-  return groups.map((g) => COMPARED.flatMap((f) => g.flatMap((p) => pick(f.id, arm, p))).map((r) => (sum += r.paid - r.owed)));
-};
+/** Their runs in every situation where something goes wrong: the same refunds for each protection. */
+export const COMPARED_RUNS = (arm: Arm) => COMPARED.flatMap((f) => pick(f.id, arm).filter((r) => r.point !== 'K0'));
 
 export const money = (cents: number) => `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const dollars = (cents: number) => `$${Math.round(cents / 100).toLocaleString('en-US')}`;

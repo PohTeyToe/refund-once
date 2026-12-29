@@ -1,14 +1,14 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { columns, dollars, FRAMEWORKS, HARMLESS, pick, PROTECTIONS, situationName, SITUATIONS, tally, type Arm, type Point } from './model';
+import { columns, COMPARED_RUNS, dollars, FRAMEWORKS, HARMLESS, pick, PROTECTIONS, situationName, SITUATIONS, tally, type Arm, type Point } from './model';
 import { Bank, Replay } from './icons';
 import { Logo } from './logos';
-import { MoneyChart } from './MoneyChart';
+import { Money } from './Money';
 import { Steps } from './Steps';
 
 /** The scoreboard's columns: the four ways to pay twice, then every other crash in one. */
 const WAYS: { points: Point[]; name: string }[] = [
   ...(['K2', 'KP', 'OLD', 'DUP'] as Point[]).map((p) => ({ points: [p], name: situationName(p) })),
-  { points: HARMLESS, name: 'Crash earlier or later' },
+  { points: HARMLESS, name: 'Other crashes' },
 ];
 /** Every framework ended the same way (tests/model.test.ts), so the recordings of one stand for all. */
 const SHOWN = 'langgraph';
@@ -16,7 +16,7 @@ const STEP = 480;
 const n = (x: number) => x.toLocaleString('en-US');
 
 const count = (arm: Arm, points: Point[]) => tally(points.flatMap((p) => pick('all', arm, p)));
-const BEST = tally(pick('all', 'order'));
+const BEST = tally(COMPARED_RUNS('order'));
 const BOARD = PROTECTIONS.map((p) => ({ ...p, twice: WAYS.map((w) => count(p.id, w.points).twice > 0) }));
 /** What the address asks for, as in #/?point=OLD. Back and reload keep the choice. */
 const asked = () => SITUATIONS.find((s) => s.id === new URLSearchParams(window.location.hash.split('?')[1]).get('point'))?.id;
@@ -48,27 +48,28 @@ export function Results() {
   return (
     <div className="results">
       <h1>Will your AI agent refund a customer twice?</h1>
-      <p className="answer">Not with <a href="#/fix">one ID per order</a>: {n(BEST.twice)} of {n(BEST.runs)} test runs paid twice.</p>
+      <p className="answer">Not if <a href="#/fix">each order gets one refund ID</a>: {n(BEST.twice)} of {n(BEST.runs)} test refunds were paid twice.</p>
 
       <div className="panel">
-      <MoneyChart ways={WAYS} at={WAYS.findIndex(here)} choose={choose} />
+      <Money />
       {/* The roles are written out because phones lay the table out on its side, which makes browsers forget them. */}
       <table className="board" role="table" aria-label="What each protection stops">
         <thead role="rowgroup">
           <tr role="row">
-            <td role="cell" />
+            <td role="cell" className="hint">Pick one to replay it</td>
             {WAYS.map((w) => <th key={w.name} role="columnheader" scope="col" className={here(w) ? 'here' : ''}><button type="button" aria-pressed={here(w)} onClick={() => choose(w)}>{w.name}</button></th>)}
           </tr>
         </thead>
         <tbody role="rowgroup">
           {BOARD.map((p) => (
             <tr key={p.id} role="row">
-              <th role="rowheader" scope="row" className={p.id}>{p.name}</th>
-              {WAYS.map((w, i) => <td key={w.name} role="cell" className={here(w) ? 'here' : ''} onClick={() => choose(w)}><span className={p.twice[i] ? 'twice' : 'once'}><span className="long">Paid </span>{p.twice[i] ? 'twice' : 'once'}</span></td>)}
+              <th role="rowheader" scope="row">{p.name}</th>
+              {WAYS.map((w, i) => <td key={w.name} role="cell" className={here(w) ? 'here' : ''} onClick={() => choose(w)}><span className={p.twice[i] ? 'twice' : 'once'}><span className="long">Paid </span>{p.twice[i] ? 'twice' : 'once'}{p.id === 'key' && w.points[0] === 'K2' && '*'}</span></td>)}
             </tr>
           ))}
         </tbody>
       </table>
+      <p className="but">* With instant answers it also paid twice, on LangGraph and the Vercel AI SDK. <a href="#/method">Details</a></p>
       </div>
 
       <section className="lanes" aria-label={situationName(point)}>
@@ -93,7 +94,7 @@ export function Results() {
               </ul>
               <p className="end">
                 <strong>{dollars(times * run.owed)}</strong>
-                <a href={`#/runs?point=${point}&arm=${p.id}`}>{end === 'twice' ? 'Twice' : 'Once'} in all {t.runs} runs</a>
+                <a href={`#/runs?point=${point}&arm=${p.id}`}>See all {t.runs} runs</a>
               </p>
             </div>
           );

@@ -1,5 +1,5 @@
 :root {
-  --page: #dcefe4; --paper: #fff; --ink: #0b2119; --soft: #46594f; --line: #b9d4c5; --coin: #a9dfc1; --green: #0b5a3e; --red: #d42f17; --band: #234b3b; --line-no: #ff6a4d; --line-request: #ffc24a; --line-order: #6fe0ab;
+  --page: #dcefe4; --paper: #fff; --ink: #0b2119; --soft: #46594f; --line: #b9d4c5; --coin: #a9dfc1; --green: #0b5a3e; --red: #d42f17; --band: #234b3b;
   font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 1.4; color: var(--ink); background: var(--page);
   -webkit-text-size-adjust: 100%;
 }
@@ -31,35 +31,25 @@ main { max-width: 1440px; margin: 0 auto; padding: 24px 40px 20px; }
 /* What goes wrong, against each protection */
 .answer { margin-top: 8px; font-size: 20px; }
 .answer a { font-weight: 700; }
-/* The chart and the scoreboard share their columns */
+/* The money, and what goes wrong against each protection */
 .panel { margin: 16px 0; padding: 18px 20px 14px; border-radius: 16px; background: var(--ink); color: #fff; }
-.money { display: grid; grid-template-columns: 172px minmax(0, 1fr); margin: 0; }
-.money figcaption strong { display: block; font-size: 18px; font-weight: 750; }
-.money figcaption span { color: #a9c4b7; font-size: 14px; }
-.plot { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); height: 190px; }
-.plot > div { border-radius: 12px 12px 0 0; cursor: pointer; }
-.plot > div:hover { background: #16352a; }
-.plot > .here { background: var(--band) !important; }
-.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.line { fill: none; stroke-width: 4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.line.unguarded { stroke: var(--line-no); }
-.line.key { stroke: var(--line-request); }
-.line.order { stroke: var(--line-order); }
-.area { stroke: none; opacity: 0.2; }
-.area.unguarded { fill: var(--line-no); }
-.area.key { fill: var(--line-request); }
-.area.order { fill: none; }
-.plot svg { animation: draw 1.4s ease-out; }
-@keyframes draw { from { clip-path: inset(-10px 100% -10px 0); } to { clip-path: inset(-10px 0 -10px 0); } }
-.plot b { position: absolute; right: 10px; transform: translateY(calc(-100% - 5px)); font-size: 22px; font-weight: 800; letter-spacing: -0.02em; pointer-events: none; }
-:is(.plot b, .bars b).unguarded, .bars .unguarded b { color: var(--line-no); }
-:is(.plot b, .bars b).key, .bars .key b { color: var(--line-request); }
-:is(.plot b, .bars b).order, .bars .order b { color: var(--line-order); }
-.bars { display: none; }
+.money { margin: 0 0 16px; }
+.money figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.money figcaption strong { font-size: 19px; font-weight: 750; }
+.money figcaption span, .hint { color: #a9c4b7; font-size: 15px; }
+.money ul { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 8px; }
+.money li { display: grid; grid-template-columns: 172px minmax(0, 1fr) 112px; align-items: center; font-weight: 750; font-size: 15.5px; }
+.money li > i { height: 32px; border-radius: 8px; background: #16352a; overflow: hidden; }
+.money i i { display: block; height: 100%; background: linear-gradient(90deg, var(--red), #ff6a4d); transform-origin: left; animation: grow 0.9s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes grow { from { transform: scaleX(0); } }
+.money b { padding-left: 14px; font-size: 25px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; color: #6fe0ab; }
+.money .some { color: #ff7d63; }
+.hint { font-weight: 400; vertical-align: middle; }
 .board { width: 100%; margin: 0; border-collapse: collapse; table-layout: fixed; }
-.board thead td { width: 172px; }
-.board thead th { padding: 0 3px; font-weight: 400; vertical-align: bottom; }
-.board button { width: 100%; height: 52px; padding: 6px 8px; border: 0; border-radius: 10px 10px 0 0; background: none; font-weight: 700; line-height: 1.15; }
+.board thead td { width: 172px; padding: 0; }
+.board thead .here { border-radius: 12px 12px 0 0; }
+.board thead th { padding: 0; font-weight: 400; vertical-align: bottom; }
+.board button { width: 100%; height: 52px; padding: 6px 8px; border: 0; border-radius: 12px 12px 0 0; background: none; color: inherit; font-weight: 700; line-height: 1.15; }
 .board button:hover { background: #16352a; }
 .board button[aria-pressed='true'] { background: none; color: #fff; }
 .board tbody th { padding: 0; text-align: left; font-size: 15.5px; white-space: nowrap; font-weight: 750; }
@@ -70,10 +60,9 @@ main { max-width: 1440px; margin: 0 auto; padding: 24px 40px 20px; }
 .board tbody .twice { background: var(--red); color: #fff; }
 .board .here { background: var(--band); }
 .board button[aria-pressed='true']:hover { background: none; }
+.but { margin: 8px 0 0; font-size: 14px; color: #a9c4b7; }
+.but a { color: inherit; }
 .board button:focus-visible { outline-color: #fff; outline-offset: -3px; }
-.board tbody th::before { content: ''; display: inline-block; width: 14px; height: 4px; margin-right: 8px; border-radius: 2px; vertical-align: middle; background: var(--line-order); }
-.board tbody .unguarded::before { background: var(--line-no); }
-.board tbody .key::before { background: var(--line-request); }
 
 /* The same moment under each protection */
 .lanes { background: var(--paper); border-radius: 14px; padding: 14px 24px 8px; }
@@ -110,8 +99,8 @@ main { max-width: 1440px; margin: 0 auto; padding: 24px 40px 20px; }
 .bank .twice { background: #fde4de; color: #a31f0c; }
 @keyframes drop { from { opacity: 0; transform: translateY(-12px); } }
 .end strong { display: block; font-size: 36px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
-.end a { font-size: 14px; font-weight: 600; color: var(--soft); opacity: 0; transition: opacity 0.2s; }
-.lane:is(.twice, .once) .end a, .end a:focus-visible { opacity: 1; }
+.end a { font-size: 14px; font-weight: 600; color: var(--soft); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.lane:is(.twice, .once) .end a, .end a:focus-visible { opacity: 1; pointer-events: auto; }
 .lane.twice .end strong { color: var(--red); }
 .lane.once .end strong { color: var(--green); }
 .tested { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin: 20px 0 16px; }
@@ -122,10 +111,6 @@ main { max-width: 1440px; margin: 0 auto; padding: 24px 40px 20px; }
 .sheet th .logo { display: inline-block; margin-right: 8px; font-size: 17px; vertical-align: -3px; }
 .results > .small { margin-top: 6px; }
 
-/* The fix has the same row of choices */
-.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
-.tabs button { border: 0; background: transparent; padding: 7px 13px; border-radius: 8px; font-weight: 600; }
-.tabs button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 
 /* All runs */
 .filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0; }
@@ -165,8 +150,10 @@ main { max-width: 1440px; margin: 0 auto; padding: 24px 40px 20px; }
 /* The fix */
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 48px; }
 .fix .two { margin-top: 26px; }
-.tabs { margin: 0 0 12px -4px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 12px -4px; }
+.tabs button { border: 0; background: transparent; padding: 7px 13px; border-radius: 8px; font-weight: 600; }
 .tabs button:hover { background: #c8e3d4; }
+.tabs button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .snippet { position: relative; background: var(--ink); color: #e9f6ef; border-radius: 14px; min-height: 262px; }
 .snippet pre { margin: 0; padding: 24px 26px; overflow-x: auto; font: 15.5px/1.65 ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace; }
 .snippet mark { background: #6fe0ab; color: var(--ink); border-radius: 4px; padding: 2px 4px; }
@@ -207,7 +194,10 @@ details ul { margin: 6px 0 8px; }
   h1 { font-size: 34px; }
   .answer { margin-top: 3px; font-size: 18px; }
   .panel { margin: 8px 0 12px; padding: 12px 20px 8px; }
-  .plot { height: 130px; }
+  .money { margin-bottom: 8px; }
+  .money ul { margin-top: 6px; gap: 5px; }
+  .money li > i { height: 24px; }
+  .money b { font-size: 21px; }
   .board button { height: 44px; }
   .board tbody td > span { padding: 5px 4px; }
   .lanes { padding: 10px 24px 4px; }
@@ -220,7 +210,7 @@ details ul { margin: 6px 0 8px; }
   .top nav { order: 3; width: calc(100% + 36px); margin: 4px -18px 0; padding: 0 8px; overflow-x: auto; }
   .top nav a { padding: 9px 10px; white-space: nowrap; border-top: 0; font-size: 15px; }
   main { padding: 18px 18px 26px; }
-  .money { grid-template-columns: 150px minmax(0, 1fr); }
+  .money li { grid-template-columns: 150px minmax(0, 1fr) 112px; }
   .board thead td { width: 150px; }
   .board tbody th { font-size: 14px; white-space: normal; }
   .board button { font-size: 15px; }
@@ -246,21 +236,14 @@ details ul { margin: 6px 0 8px; }
   .tested .logo { font-size: 21px; }
   .answer { font-size: 17px; }
   .panel { margin: 14px -8px; padding: 16px 12px 10px; }
-  .money { display: block; }
-  .money figcaption { display: flex; justify-content: space-between; align-items: baseline; }
-  .plot { display: none; }
-  .bars { display: grid; gap: 9px; margin: 12px 0 18px; }
-  .bars p { display: grid; grid-template-columns: 1fr auto; gap: 3px; font-size: 15px; font-weight: 600; }
-  .bars b { font-size: 18px; font-weight: 800; }
-  .bars p > i { grid-column: 1 / -1; height: 14px; border-radius: 7px; background: #16352a; overflow: hidden; }
-  .bars i i { display: block; height: 100%; background: var(--line-order); }
-  .bars .unguarded i i { background: var(--line-no); }
-  .bars .key i i { background: var(--line-request); }
+  .money li { grid-template-columns: 1fr auto; gap: 3px; }
+  .money li > i { order: 3; grid-column: 1 / -1; height: 16px; }
+  .money b { font-size: 20px; }
   /* On its side: a row for each thing that goes wrong, a column for each protection */
   .board { display: grid; grid-auto-flow: column; grid-template: repeat(6, auto) / minmax(0, 1.55fr) repeat(3, minmax(0, 1fr)); }
   .board :is(thead, tbody, tr) { display: contents; }
   .board :is(thead th, tbody td), .board tbody tr:last-child td { padding: 3px; border-radius: 0; }
-  .board tbody th::before { display: block; margin: 0 auto 5px; }
+  .board .hint { align-self: end; width: auto; padding: 0 12px 5px 8px; font-size: 13px; line-height: 1.2; }
   .board tbody th { align-self: end; padding: 0 3px 5px; font-size: 13.5px; white-space: normal; line-height: 1.15; text-align: center; }
   .board button { height: 100%; min-height: 40px; padding: 4px 8px; border-radius: 8px; text-align: left; }
   .board tbody td > span { display: grid; place-items: center; height: 100%; padding: 4px 2px; }

@@ -25,7 +25,7 @@ export function Method() {
           <li>The AI and the payment service took a quarter of a second to answer. When both answered instantly, one ID per request also paid twice after a plain crash: 8 of 20 times on LangGraph, 20 of 20 on the Vercel AI SDK.</li>
           <li>Stripe itself refuses a second full refund of the same charge. This payment service doesn’t, like a payout or store credit.</li>
           <li>CrewAI doesn’t hand its tools an ID for the request, so that protection wasn’t built or tested there. Its “old backup” runs repeat the plain crash.</li>
-          <li>The money chart adds up the same runs for each protection, on the six frameworks that were tested with all three.</li>
+          <li>The money bars add up the same refunds for each protection, on the six frameworks that were tested with all three.</li>
           <li>On Temporal and the OpenAI Agents SDK, “old backup restored” is a reset of the run to before the refund.</li>
           <li>Temporal, DBOS and the Workflow SDK have their own answer to a customer who asks twice. It wasn’t tested, and neither were partial refunds.</li>
         </ul>
