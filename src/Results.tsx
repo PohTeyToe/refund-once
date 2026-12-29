@@ -1,35 +1,33 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { columns, FRAMEWORKS, frameworkName, HARMLESS, pick, PROTECTIONS, situationName, SITUATIONS, tally, type Arm, type Point } from './model';
-import { Asks, Bill, Bolt, OldSave, Replay, Restarts } from './icons';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { columns, dollars, FRAMEWORKS, HARMLESS, pick, PROTECTIONS, situationName, SITUATIONS, tally, type Arm, type Point } from './model';
+import { Bank, Replay } from './icons';
+import { Logo } from './logos';
+import { MoneyChart } from './MoneyChart';
 import { Steps } from './Steps';
 
 /** The scoreboard's columns: the four ways to pay twice, then every other crash in one. */
-const WAYS: { points: Point[]; name: string; short: string; icon: ReactNode }[] = [
-  { points: ['K2'], name: 'Crash right after paying', short: 'Crash after paying', icon: <Bolt /> },
-  { points: ['KP'], name: 'Crash while paying', short: 'Crash while paying', icon: <Bill /> },
-  { points: ['OLD'], name: 'Old backup restored', short: 'Old backup', icon: <OldSave /> },
-  { points: ['DUP'], name: 'Customer asks twice', short: 'Asks twice', icon: <Asks /> },
-  { points: HARMLESS, name: 'Crash at another moment', short: 'Other crash', icon: <Restarts /> },
+const WAYS: { points: Point[]; name: string }[] = [
+  ...(['K2', 'KP', 'OLD', 'DUP'] as Point[]).map((p) => ({ points: [p], name: situationName(p) })),
+  { points: HARMLESS, name: 'Crash earlier or later' },
 ];
+/** Every framework ended the same way (tests/model.test.ts), so the recordings of one stand for all. */
+const SHOWN = 'langgraph';
 const STEP = 480;
 const n = (x: number) => x.toLocaleString('en-US');
 
 const count = (arm: Arm, points: Point[]) => tally(points.flatMap((p) => pick('all', arm, p)));
-/** What the address asks for, as in #/?point=OLD&framework=crewai. Back and reload keep the choice. */
-const asked = () => {
-  const q = new URLSearchParams(window.location.hash.split('?')[1]);
-  return { point: SITUATIONS.find((s) => s.id === q.get('point'))?.id, framework: FRAMEWORKS.find((f) => f.id === q.get('framework'))?.id };
-};
+const BEST = tally(pick('all', 'order'));
+const BOARD = PROTECTIONS.map((p) => ({ ...p, twice: WAYS.map((w) => count(p.id, w.points).twice > 0) }));
+/** What the address asks for, as in #/?point=OLD. Back and reload keep the choice. */
+const asked = () => SITUATIONS.find((s) => s.id === new URLSearchParams(window.location.hash.split('?')[1]).get('point'))?.id;
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Results() {
-  const [first] = useState(asked);
-  const [point, setPoint] = useState<Point>(first.point ?? 'K2');
-  const [framework, setFramework] = useState(first.framework ?? 'langgraph');
+  const [point, setPoint] = useState<Point>(() => asked() ?? 'K2');
   const [round, setRound] = useState(0);
   const heads = columns(point);
   // Kept with what it belongs to, so a new choice starts empty and not with the end of the last one.
-  const now = `${point} ${framework} ${round}`;
+  const now = `${point} ${round}`;
   const [at, setAt] = useState({ now, seen: 0 });
   const seen = still() ? 99 : at.now === now ? at.seen : 0;
 
@@ -41,68 +39,67 @@ export function Results() {
     return () => window.clearInterval(timer);
   }, [now]);
 
-  const choose = (p: Point, f: string) => {
-    setPoint(p); setFramework(f); setRound((r) => r + 1);
-    window.history.replaceState(null, '', `#/?point=${p}&framework=${f}`);
+  const choose = (w: (typeof WAYS)[number]) => {
+    setPoint(w.points[0]); setRound((r) => r + 1);
+    window.history.replaceState(null, '', `#/?point=${w.points[0]}`);
   };
-  const best = tally(pick('all', 'order'));
+  const here = (w: (typeof WAYS)[number]) => w.points.includes(point);
 
   return (
     <div className="results">
       <h1>Will your AI agent refund a customer twice?</h1>
-      <p className="answer">Not with <a href="#/fix">one ID per order</a>: {n(best.twice)} of {n(best.runs)} test runs paid twice.</p>
+      <p className="answer">Not with <a href="#/fix">one ID per order</a>: {n(BEST.twice)} of {n(BEST.runs)} test runs paid twice.</p>
 
-      <table className="board">
-        <thead>
-          <tr>
-            <td />
-            {WAYS.map((w) => (
-              <th key={w.name} scope="col">
-                <button type="button" aria-pressed={w.points.includes(point)} aria-label={w.name} onClick={() => choose(w.points[0], framework)}>
-                  {w.icon}<span className="long">{w.name}</span><span className="short">{w.short}</span>
-                </button>
-              </th>
-            ))}
+      <div className="panel">
+      <MoneyChart ways={WAYS} at={WAYS.findIndex(here)} choose={choose} />
+      {/* The roles are written out because phones lay the table out on its side, which makes browsers forget them. */}
+      <table className="board" role="table" aria-label="What each protection stops">
+        <thead role="rowgroup">
+          <tr role="row">
+            <td role="cell" />
+            {WAYS.map((w) => <th key={w.name} role="columnheader" scope="col" className={here(w) ? 'here' : ''}><button type="button" aria-pressed={here(w)} onClick={() => choose(w)}>{w.name}</button></th>)}
           </tr>
         </thead>
-        <tbody>
-          {PROTECTIONS.map((p) => (
-            <tr key={p.id}>
-              <th scope="row">{p.name}</th>
-              {WAYS.map((w) => {
-                const twice = count(p.id, w.points).twice > 0;
-                return <td key={w.name} className={w.points.includes(point) ? 'here' : ''} onClick={() => choose(w.points[0], framework)}><span className={twice ? 'twice' : 'once'}><span className="long">{twice ? 'Paid twice' : 'Paid once'}</span><span className="short">{twice ? 'Twice' : 'Once'}</span></span></td>;
-              })}
+        <tbody role="rowgroup">
+          {BOARD.map((p) => (
+            <tr key={p.id} role="row">
+              <th role="rowheader" scope="row" className={p.id}>{p.name}</th>
+              {WAYS.map((w, i) => <td key={w.name} role="cell" className={here(w) ? 'here' : ''} onClick={() => choose(w)}><span className={p.twice[i] ? 'twice' : 'once'}><span className="long">Paid </span>{p.twice[i] ? 'twice' : 'once'}</span></td>)}
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
 
       <section className="lanes" aria-label={situationName(point)}>
         <header>
           <h2 aria-live="polite">{situationName(point)}</h2>
+          <span className="of">A {dollars(pick(SHOWN, 'order', point)[0].owed)} refund</span>
           {!still() && <button type="button" className="play" onClick={() => setRound((r) => r + 1)}><Replay />Replay</button>}
-          <label>Recorded on <select value={framework} onChange={(e) => choose(point, e.target.value)}>{FRAMEWORKS.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
           <div className="heads" aria-hidden="true">
             <div className="cols" style={{ '--n': heads.length } as CSSProperties}>{heads.map((c, i) => <span key={i}>{c.name}</span>)}</div>
+            <span>The customer’s bank</span>
           </div>
         </header>
         {PROTECTIONS.map((p) => {
-          const run = pick(framework, p.id, point)[0], t = count(p.id, [point]);
-          const times = run ? heads.slice(0, seen).filter((c) => c.step === 'paid' || (c.step === 'pays again?' && run.paid > run.owed)).length : 0;
-          const over = seen > heads.length;
+          const run = pick(SHOWN, p.id, point)[0], t = count(p.id, [point]), end = t.twice ? 'twice' : 'once';
+          const times = heads.slice(0, seen).filter((c) => c.step === 'paid' || (c.step === 'pays again?' && run.paid > run.owed)).length;
           return (
-            <div key={p.id} className={`lane ${over && run ? (run.paid > run.owed ? 'twice' : 'once') : ''}`}>
+            <div key={p.id} className={`lane ${seen > heads.length ? end : ''}`}>
               <h3>{p.name}</h3>
-              {run ? <Steps run={run} seen={seen} /> : <p className="cannot">Not tested on {frameworkName(framework)}</p>}
+              <Steps run={run} seen={seen} />
+              <ul className="bank" aria-label="The customer’s bank">
+                {Array.from({ length: times }, (_, i) => <li key={i} className={i ? 'twice' : ''}><Bank /><span>Refund<span className="long"> received</span></span><b>+{dollars(run.owed)}</b></li>)}
+              </ul>
               <p className="end">
-                {run && <><strong>${(times * run.owed) / 100}</strong>
-                <a href={`#/runs?point=${point}&arm=${p.id}`} aria-label={`Paid ${t.twice ? 'twice' : 'once'} in all ${t.runs} runs. Open them`}><span className="long">{t.twice ? 'Twice' : 'Once'} in all {t.runs} runs</span><span className="short">All {t.runs} runs</span></a></>}
+                <strong>{dollars(times * run.owed)}</strong>
+                <a href={`#/runs?point=${point}&arm=${p.id}`}>{end === 'twice' ? 'Twice' : 'Once'} in all {t.runs} runs</a>
               </p>
             </div>
           );
         })}
       </section>
+      <p className="tested"><span>Tested on</span>{FRAMEWORKS.map((f) => <a key={f.id} href={`#/runs?framework=${f.id}`}><Logo of={f.id} />{f.name}</a>)}</p>
       <p className="small">Made-up shop, scripted AI, real crashes. <a href="#/method">How it was tested</a></p>
     </div>
   );

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { ARM_NAMES, dollars, FRAMEWORKS, frameworkName, money, RUNS, situationName, SITUATIONS, tally, why, type Arm } from './model';
+import { Logo } from './logos';
 import { Steps } from './Steps';
 
 const PAGE = 40;
@@ -43,7 +44,7 @@ export function Runs() {
             {found.slice(0, many).map((r) => (
               <Fragment key={r.id}>
                 <tr className={open === r.id ? 'open' : ''} onClick={() => setOpen(open === r.id ? null : r.id)}>
-                  <th scope="row"><button type="button" aria-expanded={open === r.id}>{frameworkName(r.config)}</button><small>{ARM_NAMES[r.arm]}</small></th>
+                  <th scope="row"><button type="button" aria-expanded={open === r.id}><Logo of={r.config} />{frameworkName(r.config)}</button><small>{ARM_NAMES[r.arm]}</small></th>
                   <td className="what">{situationName(r.point)}<small>{ARM_NAMES[r.arm]}</small></td>
                   <td className="track"><Steps run={r} /></td>
                   <td className={`num ${r.paid > r.owed ? 'bad' : ''}`}>{money(r.paid)}</td>

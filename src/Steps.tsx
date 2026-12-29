@@ -18,7 +18,7 @@ const short = (cents: number) => (cents % 100 ? money(cents) : `$${cents / 100}`
 function Mark({ run, cell }: { run: Run; cell: Cell }) {
   switch (cell.step) {
     case 'paid': return <b className={`coin ${cell.second ? 'twice' : ''}`}>{short(run.owed)}</b>;
-    case 'refused': case 'found': return <b className="coin no">{short(run.owed)}</b>;
+    case 'refused': case 'found': return <b className="coin no">$0</b>;
     case 'crash': return <i className="mark crash"><Bolt /></i>;
     case 'restored': return <i className="mark"><OldSave /></i>;
     case 'up': return <i className="mark"><Restarts /></i>;

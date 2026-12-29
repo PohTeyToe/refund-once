@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { cells, FRAMEWORKS, HARMLESS, pick, RUNS, SITUATIONS, tally, why, type Arm, type Point } from '../src/model.ts';
+import { cells, COMPARED, extra, FRAMEWORKS, HARMLESS, pick, RUNS, SITUATIONS, tally, why, type Arm, type Point } from '../src/model.ts';
 
 const { cells: results, meta } = JSON.parse(readFileSync(new URL('../data/frameworks/results.json', import.meta.url), 'utf8'));
 
@@ -55,4 +55,13 @@ test('the scoreboard says what the runs say', () => {
   assert.deepEqual(SITUATIONS.map((s) => s.id).filter((p) => !HARMLESS.includes(p)).sort(), ['DUP', 'K2', 'KP', 'OLD']);
   for (const p of ['K2', 'KP', 'OLD', 'DUP'] as Point[]) assert.ok(twice('unguarded', p) > 0, p);
   assert.deepEqual((['K2', 'KP', 'OLD', 'DUP'] as Point[]).map((p) => twice('key', p) > 0), [false, false, true, true]);
+});
+
+test('the money chart compares the same runs and adds up to the full results', () => {
+  assert.deepEqual(COMPARED.map((f) => f.id), FRAMEWORKS.map((f) => f.id).filter((f) => f !== 'crewai'));
+  const groups: Point[][] = [['K2'], ['KP'], ['OLD'], ['DUP'], HARMLESS], ends = (arm: Arm) => extra(arm, groups).map((b) => b.at(-1)! / 100);
+  assert.deepEqual(ends('unguarded'), [7668, 15336, 23004, 30672, 30672]);
+  assert.deepEqual(ends('key'), [0, 0, 7668, 15336, 15336]);
+  assert.deepEqual(ends('order'), [0, 0, 0, 0, 0]);
+  for (const arm of ['unguarded', 'key', 'order'] as Arm[]) assert.deepEqual(extra(arm, groups).map((b) => b.length), [120, 120, 120, 120, 480]);
 });

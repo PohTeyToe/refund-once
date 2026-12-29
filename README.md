@@ -124,7 +124,7 @@ It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
 
 ## The page
 
-- **Results**: a scoreboard of what goes wrong against three protections, paid once or paid twice. Pick a column to replay one recorded run under each protection, on any of the seven frameworks.
+- **Results**: the money sent twice, and a scoreboard of what goes wrong against three protections. Pick a column to replay one recorded run of it under each protection.
   Until somebody picks one, it goes through four examples.
 - **All runs**: the 4,238 runs with filters, each with its steps and times. The address keeps the filters, as in `#/runs?framework=crewai&point=K2`.
 - **The fix**: the three protections in code, and the refund code alone when the payment service or the database fails.

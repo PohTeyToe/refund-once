@@ -12,3 +12,4 @@ export const Restarts = line(<><path d="M20 12a8 8 0 1 1-2.5-5.8" /><path d="M20
 export const OldSave = line(<><path d="M4 12a8 8 0 1 0 2.5-5.8" /><path d="M4 3v4.5h4.5M12 8v4.5l3 1.5" /></>);
 export const Bolt = solid('M13.5 2 5 13.5h5.5L9.5 22 19 10h-6z');
 export const Replay = line(<><path d="M4 12a8 8 0 1 0 2.5-5.8" /><path d="M4 3v4.5h4.5" /></>);
+export const Bank = line(<path d="M4 9.500 12 4l8 5.500zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16" />);
