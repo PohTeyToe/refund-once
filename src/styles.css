@@ -34,9 +34,13 @@ main { max-width: 1440px; margin: 0 auto; padding: 24px 40px 20px; }
 .job::before { content: ''; position: absolute; left: 50px; right: 24px; top: 21px; height: 4px; background: var(--ink); }
 .node { position: relative; width: 60px; text-align: center; }
 .node svg { margin: 0 auto; width: 46px; height: 46px; padding: 10px; border-radius: 50%; background: var(--ink); color: #fff; }
-.node span { display: block; width: 110px; margin: 6px 0 0 -25px; font-size: 14px; font-weight: 600; }
+.node .short { display: none; }
+.node .long { display: block; width: 110px; margin: 6px 0 0 -25px; font-size: 14px; font-weight: 600; }
 .bolt { position: relative; width: 44px; height: 44px; margin-top: 1px; padding: 0; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: #fff; font-size: 22px; transition: transform 0.15s; }
 .bolt:hover { transform: scale(1.12); }
+.bolt::before { content: attr(data-tip); position: absolute; z-index: 2; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%); padding: 5px 11px; border-radius: 7px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; display: none; pointer-events: none; }
+.bolt:is(:hover, :focus-visible)::before { display: block; }
+.bolt:last-child::before { left: auto; right: -6px; transform: none; }
 .bolt.bad { color: var(--red); border-color: var(--red); }
 .bolt[aria-pressed='true'] { background: var(--ink); color: #fff; outline: 4px solid #fff; transform: scale(1.12); }
 .bolt.bad[aria-pressed='true'] { background: var(--red); border-color: var(--red); color: #fff; }
@@ -82,7 +86,6 @@ main { max-width: 1440px; margin: 0 auto; padding: 24px 40px 20px; }
 .dots svg { width: 100%; }
 .dots .once { fill: #5fb88a; }
 .dots .twice { fill: var(--red); }
-.dots .none { fill: none; stroke: #9db5a8; }
 .frameworks, .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .frameworks { border-top: 1px solid #dcebe3; padding-top: 12px; }
 .frameworks button, .tabs button { border: 0; background: transparent; padding: 7px 13px; border-radius: 8px; font-weight: 600; }
@@ -92,7 +95,7 @@ main { max-width: 1440px; margin: 0 auto; padding: 24px 40px 20px; }
 
 /* All runs */
 .filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0; }
-.filters select { width: 100%; padding: 11px 10px; border: 0; border-radius: 8px; background: #fff; font-weight: 600; }
+.filters select { appearance: none; width: 100%; padding: 11px 32px 11px 12px; border: 0; border-radius: 8px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.500 5 5 5-5' fill='none' stroke='%230b2119' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center / 12px; font-weight: 600; text-overflow: ellipsis; }
 .share { display: flex; flex-wrap: wrap; gap: 4px 40px; margin-bottom: 18px; font-size: 18px; }
 .share div { flex: 0 0 100%; height: 18px; border-radius: 9px; background: #7cc9a1; overflow: hidden; margin-bottom: 4px; }
 .share i { display: block; height: 100%; background: var(--red); transition: width 0.4s; }
@@ -103,6 +106,7 @@ main { max-width: 1440px; margin: 0 auto; padding: 24px 40px 20px; }
 .sheet tbody th { font-weight: 400; width: 24%; }
 .sheet th button { border: 0; background: none; padding: 0; font-weight: 700; display: block; }
 .sheet small { color: var(--soft); font-size: 14px; }
+.what small { display: none; }
 .sheet .what { width: 24%; }
 .sheet .num { text-align: right; font-weight: 800; font-size: 19px; }
 .sheet tr:not(.more-of) { cursor: pointer; }
@@ -188,11 +192,14 @@ details ul { margin: 6px 0 8px; }
 }
 @media (max-width: 720px) {
   .job { padding: 0; }
-  .job::before { left: 14px; right: 12px; top: 15px; height: 3px; }
-  .node { width: 26px; padding-top: 4px; }
-  .node svg { width: 26px; height: 26px; padding: 5px; }
-  .node span { display: none; }
-  .bolt { width: 32px; height: 32px; border-width: 2px; font-size: 17px; }
+  .job::before { left: 14px; right: 12px; top: 18px; height: 3px; }
+  .node { width: 28px; padding-top: 5px; }
+  .node svg { width: 28px; height: 28px; padding: 6px; }
+  .node .long { display: none; }
+  .node .short { display: block; width: 60px; margin: 7px 0 0 -16px; font-size: 13px; font-weight: 600; }
+  .bolt { width: 38px; height: 38px; margin-top: 0; border-width: 2px; font-size: 20px; }
+  .bolt[aria-pressed='true'] { transform: none; outline-width: 3px; }
+  .bolt::before { content: none; }
   .bolt::after { content: ''; position: absolute; inset: -8px 0; }
   .others { gap: 8px; }
   .others button { padding: 9px 4px; border-width: 2px; font-size: 14px; }
@@ -204,15 +211,16 @@ details ul { margin: 6px 0 8px; }
   .coin { min-width: 46px; height: 46px; font-size: 15px; padding: 0 5px; }
   .mark { width: 32px; height: 32px; font-size: 18px; }
   .end span { font-size: 15px; }
-  .frameworks { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 10px 14px 0; scrollbar-width: none; }
-  .frameworks button { white-space: nowrap; padding: 7px 10px; font-size: 15px; }
+  .frameworks { gap: 2px; margin: 0 -8px; }
+  .frameworks button { white-space: nowrap; padding: 8px; font-size: 14px; }
   .filters { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .filters select { font-size: 16px; padding: 10px 6px; }
+  .filters select { font-size: 16px; padding: 10px 26px 10px 10px; background-position: right 9px center; }
   .share { font-size: 16px; gap: 2px 24px; }
   .share strong { font-size: 23px; }
   .sheet tr:not(.more-of) { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 10px 14px; border-bottom: 1px solid #e4eee8; }
   .sheet tr:not(.more-of) > :is(td, th) { width: auto; padding: 0; border: 0; }
-  .sheet .what { grid-column: 1; grid-row: 2; font-size: 15px; }
+  .sheet .what { grid-column: 1 / -1; grid-row: 2; font-size: 15px; }
+  .what small { display: inline; margin-left: 8px; }
   .sheet .num { grid-column: 2; grid-row: 1; }
   .sheet th small { display: none; }
   .track { grid-column: 1 / -1; padding-top: 6px !important; }
@@ -222,7 +230,7 @@ details ul { margin: 6px 0 8px; }
   .more-of li > .mark { margin: 7px 0; }
   .more-of p { font-size: 16px; }
   .snippet { min-height: 0; }
-  .snippet pre { padding: 16px 16px 62px; font-size: 13px; }
+  .snippet pre { padding: 16px 14px 58px; font-size: 12.5px; }
   .tabs button { padding: 7px 9px; font-size: 15px; }
   .cases { font-size: 15px; }
   .cases thead th { font-size: 13px; padding: 0 3px 6px; }

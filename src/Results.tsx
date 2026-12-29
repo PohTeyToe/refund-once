@@ -1,13 +1,13 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { columns, FRAMEWORKS, frameworkName, pick, PROTECTIONS, situationName, tally, type Arm, type Point } from './model';
-import { Asks, Bill, Bolt, Decides, OldSave, Pause, Play, Saves, Tells } from './icons';
+import { Asks, Bill, Bolt, OldSave, Pause, Play, Saves, Tells } from './icons';
 import { Steps } from './Steps';
 
-/** The agent's job from left to right, with the moments where it was crashed. */
-const JOB: ({ node: ReactNode; name: string } | { crash: Point })[] = [
-  { node: <Asks />, name: 'Customer asks' }, { node: <Decides />, name: 'AI decides' }, { crash: 'KM' }, { crash: 'K1' }, { crash: 'KP' },
-  { node: <Bill />, name: 'Money sent' }, { crash: 'K2' }, { node: <Saves />, name: 'Refund saved' }, { crash: 'K3' },
-  { node: <Tells />, name: 'Customer told' }, { crash: 'KR' },
+/** The agent's job from left to right, with the moments where it was crashed. KM ends like K1 and is only in All runs. */
+const JOB: ({ node: ReactNode; name: string; short: string } | { crash: Point })[] = [
+  { node: <Asks />, name: 'Customer asks', short: 'Asks' }, { crash: 'K1' }, { crash: 'KP' },
+  { node: <Bill />, name: 'Money sent', short: 'Paid' }, { crash: 'K2' }, { node: <Saves />, name: 'Refund saved', short: 'Saved' }, { crash: 'K3' },
+  { node: <Tells />, name: 'Customer told', short: 'Told' }, { crash: 'KR' },
 ];
 const OTHERS: { point: Point; icon: ReactNode }[] = [{ point: 'OLD', icon: <OldSave /> }, { point: 'DUP', icon: <Asks /> }];
 /** What plays by itself until somebody picks a moment. */
@@ -17,20 +17,17 @@ const STEP = 560, REST = 4200;
 const pays = (point: Point, arm: Arm) => tally(pick('all', arm, point)).twice > 0;
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Every recorded run of one lane: a row for each framework, a dot for each run. */
+/** Every recorded run of one lane: a row for each framework that has it, a dot for each run. */
 function Dots({ arm, point, framework }: { arm: Arm; point: Point; framework: string }) {
-  const t = tally(pick('all', arm, point));
+  const t = tally(pick('all', arm, point)), rows = FRAMEWORKS.map((f) => ({ id: f.id, runs: pick(f.id, arm, point) })).filter((f) => f.runs.length);
   return (
     <a className="dots" href={`#/runs?point=${point}&arm=${arm}`} title={`${t.twice} of ${t.runs} runs paid twice. Open them`} aria-label={`${t.twice} of ${t.runs} runs paid twice. Open them`}>
-      <svg viewBox="0 0 200 70" aria-hidden="true">
-        {FRAMEWORKS.map((f, y) => {
-          const runs = pick(f.id, arm, point);
-          return (
-            <g key={f.id} opacity={f.id === framework ? 1 : 0.42}>
-              {Array.from({ length: 20 }, (_, x) => <circle key={x} cx={5 + x * 10} cy={5 + y * 10} r={3.6} className={!runs[x] ? 'none' : runs[x].paid > runs[x].owed ? 'twice' : 'once'} />)}
-            </g>
-          );
-        })}
+      <svg viewBox={`0 0 200 ${rows.length * 10}`} aria-hidden="true">
+        {rows.map((f, y) => (
+          <g key={f.id} opacity={f.id === framework ? 1 : 0.42}>
+            {f.runs.map((r, x) => <circle key={r.id} cx={5 + x * 10} cy={5 + y * 10} r={3.6} className={r.paid > r.owed ? 'twice' : 'once'} />)}
+          </g>
+        ))}
       </svg>
     </a>
   );
@@ -68,8 +65,8 @@ export function Results() {
         <p className="hint"><Bolt />Crash it anywhere</p>
         <div className="job">
           {JOB.map((x) => 'crash' in x
-            ? <button key={x.crash} type="button" className={`bolt ${pays(x.crash, 'unguarded') ? 'bad' : ''}`} aria-pressed={point === x.crash} aria-label={situationName(x.crash)} title={situationName(x.crash)} onClick={() => choose(x.crash)}><Bolt /></button>
-            : <div key={x.name} className="node">{x.node}<span>{x.name}</span></div>)}
+            ? <button key={x.crash} type="button" className={`bolt ${pays(x.crash, 'unguarded') ? 'bad' : ''}`} aria-pressed={point === x.crash} aria-label={situationName(x.crash)} data-tip={situationName(x.crash)} onClick={() => choose(x.crash)}><Bolt /></button>
+            : <div key={x.name} className="node">{x.node}<span className="long">{x.name}</span><span className="short">{x.short}</span></div>)}
         </div>
         <div className="others">
           {OTHERS.map((o) => <button key={o.point} type="button" aria-pressed={point === o.point} onClick={() => choose(o.point)}>{o.icon}{situationName(o.point)}</button>)}
@@ -82,7 +79,7 @@ export function Results() {
           {!still() && <button type="button" className="play" aria-label={playing ? 'Stop the examples' : 'Play the examples'} onClick={() => setPlaying((p) => !p)}>{playing ? <Pause /> : <Play />}</button>}
           <div className="heads" aria-hidden="true">
             <div className="cols" style={{ '--n': heads.length } as CSSProperties}>{heads.map((c, i) => <span key={i}>{c.name}</span>)}</div>
-            <span>7 frameworks × 20 runs</span>
+            <span>20 runs per framework</span>
           </div>
         </header>
         {PROTECTIONS.map((p) => {

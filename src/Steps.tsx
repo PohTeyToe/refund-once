@@ -7,7 +7,7 @@ const said = (run: Run, c: Cell): string => {
     case 'paid': return `${c.second ? 'Pays again' : 'Pays'}, ${money(run.owed)}`;
     case 'refused': case 'found': return 'Already paid, nothing sent';
     case 'crash': return 'Crash';
-    case 'restored': return 'An old save is put back';
+    case 'restored': return 'An old backup is restored';
     case 'up': return 'Restarts';
     case 'again': return 'The customer asks again';
     default: return c.second ? 'Tells the customer again' : 'Tells the customer';

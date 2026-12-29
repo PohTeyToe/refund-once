@@ -8,7 +8,7 @@ export const NAMES: Record<string, string> = {
   'two-workers': 'Two agents pay at once',
   'slow-service': 'Slow payment, then a crash',
   'other-amount': 'AI changes the amount',
-  'expired-key': 'Back 25 hours later',
+  'expired-key': 'ID expired, 25 hours later',
   'answer-lost': 'The answer gets lost',
   'service-down': 'Payments down for 3 seconds',
   'service-stays-down': 'Payments stay down',
@@ -16,8 +16,8 @@ export const NAMES: Record<string, string> = {
 };
 const CODE: Record<string, [string, string, string]> = {
   unguarded: ['await payments.refund(\n  { orderId, amount },\n);', '', ''],
-  key: ['await payments.refund(\n  { orderId, amount },\n  { idempotencyKey: ', '`refund:${orderId}:${toolCallId}`', ' },\n);'],
-  order: ['const earlier = await payments.findRefund({ orderId });\nif (earlier) return earlier;\n\nawait payments.refund(\n  { orderId, amount },\n  { idempotencyKey: ', '`refund:${orderId}`', ' },\n);'],
+  key: ['await payments.refund(\n  { orderId, amount },\n  {\n    idempotencyKey:\n      ', '`refund:${orderId}:${toolCallId}`', ',\n  },\n);'],
+  order: ['const earlier =\n  await payments.findRefund({ orderId });\nif (earlier) return earlier;\n\nawait payments.refund(\n  { orderId, amount },\n  {\n    idempotencyKey:\n      ', '`refund:${orderId}`', ',\n  },\n);'],
 };
 const SAYS: Record<string, ReactNode> = {
   unguarded: 'Runs twice, pays twice.',

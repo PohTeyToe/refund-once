@@ -21,7 +21,7 @@ export function Method() {
           <li>These crashes were chosen. They don’t show how often it happens to you, and a real AI might not ask again.</li>
           <li>The times depend on settings, such as how long a framework waits before it takes over. They are not a race.</li>
           <li>The AI and the payment service took a quarter of a second to answer. When both answered instantly, one ID per request also paid twice after a plain crash: 8 of 20 times on LangGraph, 20 of 20 on the Vercel AI SDK.</li>
-          <li>CrewAI doesn’t give its tools an ID for the request, so that protection can’t be built there. Its saves are always from before the request, so its “old save” runs repeat the plain crash.</li>
+          <li>CrewAI doesn’t give its tools an ID for the request, so that protection can’t be built there. Its saves are always from before the request, so its “old backup” runs repeat the plain crash.</li>
           <li>Partial refunds weren’t tested.</li>
         </ul>
       </details>

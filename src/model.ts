@@ -37,7 +37,7 @@ export const PROTECTIONS = (['unguarded', 'key', 'order'] as Arm[]).map((id) => 
 export const SITUATIONS: { id: Point; name: string }[] = [
   { id: 'K2', name: 'Crash right after paying' },
   { id: 'KP', name: 'Crash while paying' },
-  { id: 'OLD', name: 'Old save comes back' },
+  { id: 'OLD', name: 'Old backup restored' },
   { id: 'DUP', name: 'Customer asks twice' },
   { id: 'K1', name: 'Crash just before paying' },
   { id: 'KM', name: 'Crash before anything is saved' },
@@ -83,7 +83,7 @@ const COLUMNS: Record<Point, Column[]> = {
   K2: [PAYS, CRASH, UP, AGAIN, TELLS],
   K3: [PAYS, CRASH, UP, TELLS],
   KR: [PAYS, TELLS, CRASH, UP, TELLS_AGAIN],
-  OLD: [PAYS, CRASH, col('Old save', 'restored'), UP, AGAIN, TELLS],
+  OLD: [PAYS, CRASH, col('Old backup', 'restored'), UP, AGAIN, TELLS],
   DUP: [PAYS, TELLS, col('Asks again', 'again'), AGAIN, TELLS_AGAIN],
 };
 export const columns = (point: Point) => COLUMNS[point];
@@ -109,7 +109,7 @@ export function why(point: Point, arm: Arm): string {
         : 'After the restart the code finds the refund for this order and doesn’t pay.';
   if (point === 'OLD')
     return arm === 'order' ? 'The AI asks for a new refund, but the order is the same. The code finds the refund and doesn’t pay.'
-      : `The old save is from before the refund. The AI asks for it again${guarded ? ' under a new ID' : ''}, and the money goes out twice.`;
+      : `The backup is from before the refund. The AI asks for it again${guarded ? ' under a new ID' : ''}, and the money goes out twice.`;
   if (point === 'DUP')
     return arm === 'order' ? 'The second message is about the same order. The code finds the refund and doesn’t pay.'
       : guarded ? 'The second message is a new request with a new ID, so it’s paid again.' : 'The agent treats the second message as a new refund and pays again.';

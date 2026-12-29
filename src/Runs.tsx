@@ -44,7 +44,7 @@ export function Runs() {
               <Fragment key={r.id}>
                 <tr className={open === r.id ? 'open' : ''} onClick={() => setOpen(open === r.id ? null : r.id)}>
                   <th scope="row"><button type="button" aria-expanded={open === r.id}>{frameworkName(r.config)}</button><small>{ARM_NAMES[r.arm]}</small></th>
-                  <td className="what">{situationName(r.point)}</td>
+                  <td className="what">{situationName(r.point)}<small>{ARM_NAMES[r.arm]}</small></td>
                   <td className="track"><Steps run={r} /></td>
                   <td className={`num ${r.paid > r.owed ? 'bad' : ''}`}>{money(r.paid)}</td>
                 </tr>
