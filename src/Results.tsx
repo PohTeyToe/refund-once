@@ -1,20 +1,20 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { columns, FRAMEWORKS, frameworkName, pick, PROTECTIONS, situationName, SITUATIONS, tally, type Arm, type Point } from './model';
-import { Asks, Bill, Bolt, OldSave, Pause, Play, Saves, Tells } from './icons';
+import { columns, FRAMEWORKS, frameworkName, HARMLESS, pick, PROTECTIONS, situationName, SITUATIONS, tally, type Arm, type Point } from './model';
+import { Asks, Bill, Bolt, OldSave, Replay, Restarts } from './icons';
 import { Steps } from './Steps';
 
-/** The agent's job from left to right, with the moments where it was crashed. KM ends like K1 and is only in All runs. */
-const JOB: ({ node: ReactNode; name: string; short: string } | { crash: Point })[] = [
-  { node: <Asks />, name: 'Customer asks', short: 'Asks' }, { crash: 'K1' }, { crash: 'KP' },
-  { node: <Bill />, name: 'Money sent', short: 'Paid' }, { crash: 'K2' }, { node: <Saves />, name: 'Refund saved', short: 'Saved' }, { crash: 'K3' },
-  { node: <Tells />, name: 'Customer told', short: 'Told' }, { crash: 'KR' },
+/** The scoreboard's columns: the four ways to pay twice, then every other crash in one. */
+const WAYS: { points: Point[]; name: string; short: string; icon: ReactNode }[] = [
+  { points: ['K2'], name: 'Crash right after paying', short: 'Crash after paying', icon: <Bolt /> },
+  { points: ['KP'], name: 'Crash while paying', short: 'Crash while paying', icon: <Bill /> },
+  { points: ['OLD'], name: 'Old backup restored', short: 'Old backup', icon: <OldSave /> },
+  { points: ['DUP'], name: 'Customer asks twice', short: 'Asks twice', icon: <Asks /> },
+  { points: HARMLESS, name: 'Crash at another moment', short: 'Other crash', icon: <Restarts /> },
 ];
-const OTHERS: { point: Point; icon: ReactNode }[] = [{ point: 'OLD', icon: <OldSave /> }, { point: 'DUP', icon: <Asks /> }];
-/** What plays by itself until somebody picks a moment. */
-const EXAMPLES: Point[] = ['K2', 'OLD', 'K1', 'DUP'];
-const STEP = 560, REST = 4200;
+const STEP = 480;
+const n = (x: number) => x.toLocaleString('en-US');
 
-const pays = (point: Point, arm: Arm) => tally(pick('all', arm, point)).twice > 0;
+const count = (arm: Arm, points: Point[]) => tally(points.flatMap((p) => pick('all', arm, p)));
 /** What the address asks for, as in #/?point=OLD&framework=crewai. Back and reload keep the choice. */
 const asked = () => {
   const q = new URLSearchParams(window.location.hash.split('?')[1]);
@@ -22,97 +22,86 @@ const asked = () => {
 };
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Every recorded run of one lane: a row for each framework that has it, a dot for each run. */
-function Dots({ arm, point, framework }: { arm: Arm; point: Point; framework: string }) {
-  const t = tally(pick('all', arm, point)), rows = FRAMEWORKS.map((f) => ({ id: f.id, runs: pick(f.id, arm, point) })).filter((f) => f.runs.length);
-  return (
-    <a className="dots" href={`#/runs?point=${point}&arm=${arm}`} title={`${t.twice} of ${t.runs} runs paid twice. Open them`} aria-label={`${t.twice} of ${t.runs} runs paid twice. Open them`}>
-      <svg viewBox={`0 0 200 ${rows.length * 10}`} aria-hidden="true">
-        {rows.map((f, y) => (
-          <g key={f.id} opacity={f.id === framework ? 1 : 0.42}>
-            {f.runs.map((r, x) => <circle key={r.id} cx={5 + x * 10} cy={5 + y * 10} r={3.6} className={r.paid > r.owed ? 'twice' : 'once'} />)}
-          </g>
-        ))}
-      </svg>
-    </a>
-  );
-}
-
 export function Results() {
   const [first] = useState(asked);
   const [point, setPoint] = useState<Point>(first.point ?? 'K2');
   const [framework, setFramework] = useState(first.framework ?? 'langgraph');
   const [round, setRound] = useState(0);
-  const [playing, setPlaying] = useState(() => !still() && !first.point && !first.framework);
   const heads = columns(point);
   // Kept with what it belongs to, so a new choice starts empty and not with the end of the last one.
   const now = `${point} ${framework} ${round}`;
   const [at, setAt] = useState({ now, seen: 0 });
   const seen = still() ? 99 : at.now === now ? at.seen : 0;
 
-  // The marks appear one after the other. After a rest the next example follows, until somebody picks one.
+  // The marks appear one after the other, once for each choice.
   useEffect(() => {
     if (still()) return;
     let shown = 0;
     const timer = window.setInterval(() => { shown += 1; setAt({ now, seen: shown }); if (shown > heads.length) window.clearInterval(timer); }, STEP);
     return () => window.clearInterval(timer);
   }, [now]);
-  const next = () => setPoint((p) => EXAMPLES[(EXAMPLES.indexOf(p) + 1) % EXAMPLES.length]);
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setInterval(() => { if (!document.hidden) next(); }, STEP * 6 + REST);
-    return () => window.clearInterval(timer);
-  }, [playing]);
 
-  const pickOne = (p: Point, f: string) => {
-    setPlaying(false); setPoint(p); setFramework(f); setRound((r) => r + 1);
+  const choose = (p: Point, f: string) => {
+    setPoint(p); setFramework(f); setRound((r) => r + 1);
     window.history.replaceState(null, '', `#/?point=${p}&framework=${f}`);
   };
-  const play = () => { if (!playing) next(); setPlaying(!playing); };
-  const all = PROTECTIONS.reduce((n, p) => n + pick('all', p.id, point).length, 0);
+  const best = tally(pick('all', 'order'));
 
   return (
     <div className="results">
       <h1>Will your AI agent refund a customer twice?</h1>
+      <p className="answer">Not with <a href="#/fix">one ID per order</a>: {n(best.twice)} of {n(best.runs)} test runs paid twice.</p>
 
-      <section className="pickers" aria-label="What goes wrong">
-        <p className="hint"><Bolt />Crash it anywhere</p>
-        <div className="job">
-          {JOB.map((x) => 'crash' in x
-            ? <button key={x.crash} type="button" className={`bolt ${pays(x.crash, 'unguarded') ? 'bad' : ''}`} aria-pressed={point === x.crash} aria-label={situationName(x.crash)} data-tip={situationName(x.crash)} onClick={() => pickOne(x.crash, framework)}><Bolt /></button>
-            : <div key={x.name} className="node">{x.node}<span className="long">{x.name}</span><span className="short">{x.short}</span></div>)}
-        </div>
-        <div className="others">
-          {OTHERS.map((o) => <button key={o.point} type="button" aria-pressed={point === o.point} onClick={() => pickOne(o.point, framework)}>{o.icon}{situationName(o.point)}</button>)}
-        </div>
-      </section>
+      <table className="board">
+        <thead>
+          <tr>
+            <td />
+            {WAYS.map((w) => (
+              <th key={w.name} scope="col">
+                <button type="button" aria-pressed={w.points.includes(point)} aria-label={w.name} onClick={() => choose(w.points[0], framework)}>
+                  {w.icon}<span className="long">{w.name}</span><span className="short">{w.short}</span>
+                </button>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {PROTECTIONS.map((p) => (
+            <tr key={p.id}>
+              <th scope="row">{p.name}</th>
+              {WAYS.map((w) => {
+                const twice = count(p.id, w.points).twice > 0;
+                return <td key={w.name} className={w.points.includes(point) ? 'here' : ''} onClick={() => choose(w.points[0], framework)}><span className={twice ? 'twice' : 'once'}><span className="long">{twice ? 'Paid twice' : 'Paid once'}</span><span className="short">{twice ? 'Twice' : 'Once'}</span></span></td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
       <section className="lanes" aria-label={situationName(point)}>
         <header>
-          <h2 aria-live={playing ? 'off' : 'polite'}>{situationName(point)}</h2>
-          {!still() && <button type="button" className="play" aria-label={playing ? 'Stop the examples' : 'Play the examples'} onClick={play}>{playing ? <Pause /> : <Play />}</button>}
+          <h2 aria-live="polite">{situationName(point)}</h2>
+          {!still() && <button type="button" className="play" onClick={() => setRound((r) => r + 1)}><Replay />Replay</button>}
+          <label>Recorded on <select value={framework} onChange={(e) => choose(point, e.target.value)}>{FRAMEWORKS.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
           <div className="heads" aria-hidden="true">
             <div className="cols" style={{ '--n': heads.length } as CSSProperties}>{heads.map((c, i) => <span key={i}>{c.name}</span>)}</div>
-            <span>20 runs per framework</span>
           </div>
         </header>
         {PROTECTIONS.map((p) => {
-          const run = pick(framework, p.id, point)[0];
-          const times = run ? heads.slice(0, seen).filter((c, i) => c.step === 'paid' || (c.step === 'pays again?' && run.paid > run.owed && i < seen)).length : 0;
+          const run = pick(framework, p.id, point)[0], t = count(p.id, [point]);
+          const times = run ? heads.slice(0, seen).filter((c) => c.step === 'paid' || (c.step === 'pays again?' && run.paid > run.owed)).length : 0;
           const over = seen > heads.length;
           return (
             <div key={p.id} className={`lane ${over && run ? (run.paid > run.owed ? 'twice' : 'once') : ''}`}>
-              <h3>{p.name}{p.id === 'order' && <a href="#/fix">See the fix</a>}</h3>
+              <h3>{p.name}</h3>
               {run ? <Steps run={run} seen={seen} /> : <p className="cannot">Not tested on {frameworkName(framework)}</p>}
-              <p className="end">{run && <><strong>${(times * run.owed) / 100}</strong><span>{run.paid > run.owed ? 'Paid twice' : 'Paid once'}</span></>}</p>
-              <Dots arm={p.id} point={point} framework={framework} />
+              <p className="end">
+                {run && <><strong>${(times * run.owed) / 100}</strong>
+                <a href={`#/runs?point=${point}&arm=${p.id}`} aria-label={`Paid ${t.twice ? 'twice' : 'once'} in all ${t.runs} runs. Open them`}><span className="long">{t.twice ? 'Twice' : 'Once'} in all {t.runs} runs</span><span className="short">All {t.runs} runs</span></a></>}
+              </p>
             </div>
           );
         })}
-        <p className="same">The same in all {all} runs, on every framework</p>
-        <div className="frameworks" role="group" aria-label="Framework">
-          {FRAMEWORKS.map((f) => <button key={f.id} type="button" aria-pressed={framework === f.id} onClick={() => pickOne(point, f.id)}>{f.name}</button>)}
-        </div>
       </section>
       <p className="small">Made-up shop, scripted AI, real crashes. <a href="#/method">How it was tested</a></p>
     </div>

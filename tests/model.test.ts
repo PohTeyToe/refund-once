@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { cells, FRAMEWORKS, pick, RUNS, SITUATIONS, tally, why, type Arm, type Point } from '../src/model.ts';
+import { cells, FRAMEWORKS, HARMLESS, pick, RUNS, SITUATIONS, tally, why, type Arm, type Point } from '../src/model.ts';
 
 const { cells: results, meta } = JSON.parse(readFileSync(new URL('../data/frameworks/results.json', import.meta.url), 'utf8'));
 
@@ -45,4 +45,14 @@ test('every framework ends the same way in a situation, so one run stands for it
   for (const { id } of SITUATIONS)
     for (const arm of ['unguarded', 'key', 'order'] as Arm[])
       assert.equal(new Set(FRAMEWORKS.flatMap((f) => pick(f.id, arm, id).map((r) => r.paid > r.owed))).size, 1, `${id} ${arm}`);
+});
+
+test('the scoreboard says what the runs say', () => {
+  for (const { id } of SITUATIONS) for (const arm of ['unguarded', 'key', 'order'] as Arm[]) { const t = tally(pick('all', arm, id)); assert.ok(t.twice === 0 || t.twice === t.runs, `${id} ${arm}`); }
+  const twice = (arm: Arm, point: Point) => tally(pick('all', arm, point)).twice;
+  assert.equal(tally(pick('all', 'order')).twice, 0);
+  for (const arm of ['unguarded', 'key', 'order'] as Arm[]) for (const p of HARMLESS) assert.equal(twice(arm, p), 0, `${arm} ${p}`);
+  assert.deepEqual(SITUATIONS.map((s) => s.id).filter((p) => !HARMLESS.includes(p)).sort(), ['DUP', 'K2', 'KP', 'OLD']);
+  for (const p of ['K2', 'KP', 'OLD', 'DUP'] as Point[]) assert.ok(twice('unguarded', p) > 0, p);
+  assert.deepEqual((['K2', 'KP', 'OLD', 'DUP'] as Point[]).map((p) => twice('key', p) > 0), [false, false, true, true]);
 });

@@ -41,6 +41,8 @@ export const SITUATIONS: { id: Point; name: string }[] = [
   { id: 'K3', name: 'Crash after saving the refund' },
   { id: 'KR', name: 'Crash after the reply' },
 ];
+/** The crashes that never paid twice, whatever the protection. The scoreboard shows them as one. */
+export const HARMLESS: Point[] = ['K1', 'KM', 'K3', 'KR'];
 export const situationName = (id: Point) => (id === 'K0' ? 'Nothing goes wrong' : SITUATIONS.find((s) => s.id === id)!.name);
 
 const { configs, arms, points, steps } = data as { configs: string[]; arms: Arm[]; points: Point[]; steps: Step[] };
