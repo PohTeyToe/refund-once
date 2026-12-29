@@ -1,7 +1,5 @@
 # Refund Once
 
-[![A black cat sits on two banknotes at a refund counter, holding the plug it has just pulled. Behind the counter a robot hangs its head in the dark, and the till says: Paid twice.](public/share.png)](https://refund-once.vercel.app)
-
 An AI agent pays a refund, then its process crashes. When it comes back, does the customer get paid
 twice? This project kills a small refund agent on purpose at six points around the payment and the
 reply, restarts it, and counts what a mock payment service paid out. Built by Abdallah Safi ([github.com/PohTeyToe](https://github.com/PohTeyToe)).
@@ -126,44 +124,19 @@ It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
 
 ## The page
 
-A cat brings a toy back to a refund counter. The robot pays, then writes it on its list. Pull its plug in between and it wakes up, finds
-nothing written and pays again. Every part of the picture stands for something in the tests:
+The first screen is a crash replay. Pick the Mastra release, the setup (one process or split workers), what fails (the
+API, a worker, or 150 ms of 503s), where it dies (K1, K2 or K3 on the track, and KM on 1.91.0) and whether the
+idempotency key plus ledger is on. The page then replays one real logged run for that case,
+time-lapsed: payments, the SIGKILL, failed step requests, the Postgres snapshot rows, the restart and
+how it ends. The run shown is the first one in the case with its most common ending, and the page
+says how many runs ended that way (`data/replays.json` and `data/1.91.0/replays.json`, built by `bench/harness/replays.ts` from the
+logs in `data/raw/`; `tests/replay.test.ts` checks every replay ends as its run record says).
 
-| In the picture | In the tests |
-| --- | --- |
-| The robot | The agent, and the process that is killed |
-| Its list | The saved progress of the run |
-| The till, which remembers even in the dark | The payment service |
-| The number on the toy's tag | The order |
-| The number of the visit, a new one every time the cat comes | The tool call id |
-| “Did I already pay in this visit?” | The key from the tool call id |
-| “Did I already pay for this toy?” | The key from the order, asking the payment service first |
-| Bringing the same toy again | The customer sending the same message twice |
-
-1. **The film** plays by itself and goes differently each round. The plug, the switch and the cat can be touched at any time; after six quiet
-   seconds it goes on. By itself it never shows more than was measured: one crash a round. Whoever pulls the plug a second time in the
-   same round is told that this wasn't measured.
-2. **The seven** stand in a row with a cat each. Choose what they ask themselves before they pay, and all seven go through the two accidents,
-   one after the other: unplugged right after paying, then the same toy again. Each cat sits on one banknote for every run in which its robot
-   paid twice (20 runs per accident). Until somebody chooses, they go through the three questions by themselves. CrewAI doesn't give
-   its tools the tool call id, so that question wasn't tested there: its stall is closed, with no pile and no count. A screen reader also gets a table.
-3. **For programmers**, folded (`#programmers` opens it): the exact counts, what is limited, the restart from older saved state, the crash with
-   instant answers, and the fix in a few lines. The code is the idea only: `refundOrder` in `bench/src/agent/refund.ts` also keeps a ledger row,
-   compares the amounts and waits out an outage before it leaves the order for a person.
-
-Not on the page, but in the tables above: the key that expires after 24 hours, and the guard with a ledger, which ended like the plain key
-wherever agents ran.
-
-The counts come from `data/frameworks/` when the page is built (`src/page-data.ts`), and the sentences from the counts (`src/answers.ts`).
-`tests/counter.test.ts` pulls the film's plug at every twentieth of a second and fails if the cat ever walks off with another number of
-payments than was measured at that crash point. The movement is drawn, not timed. A framework listed in `CONFIGS` in `src/guards.ts` joins the page once its runs are in
-`data/frameworks/`; the row is laid out for seven.
-
-People who ask their system for less motion get the same story as three pictures, and the seven answer without moving.
-
-The live agent above isn't used by the page. It also refuses a second refund of an order it already paid, for as long as its function
-instance keeps its in-memory store (`bench/src/agent/tools.ts`). The bench's store runs over HTTP and never takes that path. In that agent the
-scripted model reads the order id from the text. An unknown id, or no id, gets a reply asking for the order number and no refund.
+Below it, "Send your own refund request" posts the visitor's text to the deployed agent and lights the
+same six steps from the stream. The scripted model reads the order id from the text. An unknown id,
+or no id, gets a reply asking for the order number and no refund. The deployed copy also refuses a
+second refund of an order it already paid, for as long as its function instance keeps its in-memory
+store (`bench/src/agent/tools.ts`; the bench's store runs over HTTP and never takes that path).
 
 ## Mastra 1.89.0: the run was lost (332 runs, 2026-12-12)
 
@@ -230,7 +203,7 @@ Both sets were repeated from the published code on GitHub's machines on 2026-12-
 
 | Path | What |
 | --- | --- |
-| `src/`, `index.html`, `public/` | The page: plain TypeScript on canvas, built with Vite. `counter.ts` is what happens at a counter, `film.ts` the rounds at the top, `row.ts` the seven, `answers.ts` what is said about them, `draw.ts` the drawing, piece by piece, `stage.ts` puts a counter on the page and paints again only what has changed and `main.ts` ties it together |
+| `src/`, `index.html` | The page, built with Vite and React. `guards.ts` builds the two guard tables of this README |
 | `data/` | Results, raw run logs, versions, findings for 1.89.0. See `data/SOURCES.md` |
 | `data/1.91.0/` | The same files for the rerun |
 | `data/frameworks/` | The runs on the seven frameworks with four guards, and `cases.json` |
@@ -242,7 +215,7 @@ Both sets were repeated from the published code on GitHub's machines on 2026-12-
 | `bench/src/vercel/` | The same agent with `VercelDeployer` (scripted model, no key, no database) |
 | `bench/payments/` | The mock store and payment service |
 | `bench/harness/` | The harness (`run.ts`), the cases for the refund code alone (`cases.ts`), run attribution (`attribution.ts`), the analysis (`analyze.ts`; `publish.ts` stops it replacing a bigger set), the replay picker (`replays.ts`, Node builtins only: `node bench/harness/replays.ts data`), a local server for the Vercel build |
-| `bench/test/`, `tests/` | Tests: run attribution, the mock store and its key rules (`cd bench && npm test`); this README's tables and the page's numbers against `data/` (`npm test`), and every story on the page in a real browser (`npm run check:page`) |
+| `bench/test/`, `tests/` | Tests: run attribution, the mock store and its key rules (`cd bench && npm test`); this README's tables and the page's replays against `data/` (`npm test`) |
 | `bench/releases/1.91.0/` | The package versions of the rerun |
 | `bench/docker-compose.yml`, `bench/scripts/` | Postgres and Redis per stack; `run-all.sh` runs all 20 stacks, `rerun-api-crash.sh` the review-round rerun, `run-frameworks.sh` the seven frameworks |
 
@@ -254,8 +227,8 @@ npm run build
 npm run preview        # http://localhost:7000
 ```
 
-`npm run dev` also serves on port 7000. The page makes no calls at all.
-`npm run build && npm run check:page` plays it in Chrome; `BROWSER=firefox` or `webkit` uses Playwright's.
+`npm run dev` also serves on port 7000. The page makes no model calls. Its "Send to the live agent"
+button calls `https://refund-once-agent.vercel.app` (set `VITE_AGENT_URL` to point it elsewhere).
 
 ## Run the bench
 
