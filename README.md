@@ -224,7 +224,7 @@ npm run build
 npm run preview        # http://localhost:7000
 ```
 
-`npm run dev` also serves on port 7000. The page makes no calls at all.
+`npm run dev` also serves on port 7000. The page's only calls are for its font, from Google.
 
 ## Run the bench
 
@@ -276,7 +276,7 @@ on each push. What it takes to add a framework is at the top of `bench/others/st
 - Real: the Mastra packages, Postgres, Redis Streams, the processes, the kills, every log line and
   count.
 - Mock: the store, its six orders and customers, the amounts, the payment service (`orders.json` is
-  flagged `mock: true`, and the page says so). The payment mock allows a second full refund of the
+  flagged `mock: true`). The payment mock allows a second full refund of the
   same order. Stripe would refuse that for one charge, but not a second partial refund, a payout or a store credit.
   Its idempotency keys follow Stripe's rules: forgotten after 24 hours, refused with another amount, 409 while the first request runs. The model is scripted
   (`MockLanguageModelV2`), which takes provider variability out of the numbers.

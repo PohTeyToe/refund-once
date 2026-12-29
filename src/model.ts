@@ -10,12 +10,9 @@ export type Run = {
   arm: Arm;
   point: Point;
   n: number;
-  order: string;
   owed: number;
   paid: number;
   steps: { t: number; step: Step }[];
-  /** From the crash to the end of the run, in ms. Null: it didn't crash. */
-  recovered: number | null;
 };
 
 export const FRAMEWORKS = [
@@ -40,22 +37,20 @@ export const SITUATIONS: { id: Point; name: string }[] = [
   { id: 'OLD', name: 'Old backup restored' },
   { id: 'DUP', name: 'Customer asks twice' },
   { id: 'K1', name: 'Crash just before paying' },
-  { id: 'KM', name: 'Crash before anything is saved' },
+  { id: 'KM', name: 'Crash before the request is saved' },
   { id: 'K3', name: 'Crash after saving the refund' },
   { id: 'KR', name: 'Crash after the reply' },
 ];
 export const situationName = (id: Point) => (id === 'K0' ? 'Nothing goes wrong' : SITUATIONS.find((s) => s.id === id)!.name);
 
 const { configs, arms, points, steps } = data as { configs: string[]; arms: Arm[]; points: Point[]; steps: Step[] };
-export const RUNS: Run[] = (data.runs as [number, number, number, number, number, number, number[]][]).map(([c, a, p, n, order, owed, flat], id) => {
+export const RUNS: Run[] = (data.runs as [number, number, number, number, number, number, number[]][]).map(([c, a, p, n, , owed, flat], id) => {
   const mine: Run['steps'] = [];
   for (let i = 0; i < flat.length; i += 2) mine.push({ t: flat[i], step: steps[flat[i + 1]] });
-  const crash = mine.find((s) => s.step === 'crash');
   return {
-    id, config: configs[c], arm: arms[a], point: points[p], n, order: `A-${order}`, owed,
+    id, config: configs[c], arm: arms[a], point: points[p], n, owed,
     paid: owed * mine.filter((s) => s.step === 'paid').length,
     steps: mine,
-    recovered: crash ? mine[mine.length - 1].t - crash.t : null,
   };
 });
 
@@ -105,8 +100,8 @@ export function why(point: Point, arm: Arm): string {
   if (point === 'K0') return 'Nothing went wrong, so the customer is paid once.';
   if (point === 'K2' || point === 'KP')
     return arm === 'unguarded' ? 'The agent never saved that it had paid. After the restart it pays again.'
-      : guarded ? 'After the restart the agent sends the same ID, so the money isn’t sent again.'
-        : 'After the restart the code finds the refund for this order and doesn’t pay.';
+      : arm === 'key' ? 'After the restart the agent sends the same ID, so the money isn’t sent again.'
+        : 'After the restart the code finds the earlier refund and doesn’t pay.';
   if (point === 'OLD')
     return arm === 'order' ? 'The AI asks for a new refund, but the order is the same. The code finds the refund and doesn’t pay.'
       : `The backup is from before the refund. The AI asks for it again${guarded ? ' under a new ID' : ''}, and the money goes out twice.`;

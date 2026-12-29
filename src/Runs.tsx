@@ -5,10 +5,10 @@ import { Steps } from './Steps';
 const PAGE = 40;
 
 /** What the address asks for, as in #/runs?framework=crewai&point=K2. */
-const asked = (name: string) => new URLSearchParams(window.location.hash.split('?')[1]).get(name) ?? '';
+const asked = (name: string, known: string[]) => known.find((k) => k === new URLSearchParams(window.location.hash.split('?')[1]).get(name)) ?? '';
 
 export function Runs() {
-  const [framework, setFramework] = useState(() => asked('framework')), [point, setPoint] = useState(() => asked('point')), [arm, setArm] = useState(() => asked('arm')), [end, setEnd] = useState(() => asked('end'));
+  const [framework, setFramework] = useState(() => asked('framework', FRAMEWORKS.map((f) => f.id))), [point, setPoint] = useState(() => asked('point', [...SITUATIONS.map((s) => s.id), 'K0'])), [arm, setArm] = useState(() => asked('arm', Object.keys(ARM_NAMES))), [end, setEnd] = useState(() => asked('end', ['once', 'twice']));
   const [many, setMany] = useState(PAGE);
   const [open, setOpen] = useState<number | null>(null);
   const found = useMemo(
@@ -38,7 +38,7 @@ export function Runs() {
       </div>
       <div className="sheet">
         <table>
-          <thead className="hide"><tr><th>Framework</th><th>What happened</th><th>Paid</th></tr></thead>
+          <thead className="hide"><tr><th>Framework</th><th>What went wrong</th><th>Steps</th><th>Paid</th></tr></thead>
           <tbody>
             {found.slice(0, many).map((r) => (
               <Fragment key={r.id}>
@@ -54,7 +54,7 @@ export function Runs() {
           </tbody>
         </table>
         {found.length === 0 && <p className="empty">No run matches. Set one of them back.</p>}
-        {found.length > many && <button type="button" className="more" onClick={() => setMany((m) => m + PAGE)}>Show more</button>}
+        {found.length > many && <button type="button" className="more" onClick={() => setMany((m) => m * 3)}>Show more</button>}
       </div>
     </div>
   );

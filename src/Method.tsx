@@ -1,10 +1,12 @@
 import { FRAMEWORKS, RUNS } from './model';
 
+const n = (x: number) => x.toLocaleString('en-US');
+
 export function Method() {
   return (
     <div className="method">
       <h1>How it was tested</h1>
-      <p className="lead">{RUNS.length.toLocaleString('en-US')} refunds, each killed at a chosen moment and started again. Then the payment service says how often it paid.</p>
+      <p className="lead">{n(RUNS.length)} refunds. {n(RUNS.filter((r) => r.steps.some((s) => s.step === 'crash')).length)} were killed at a chosen moment and started again. Then the payment service says how often it paid.</p>
       <div className="two">
         <section className="card">
           <h2>Real</h2>
@@ -12,7 +14,7 @@ export function Method() {
         </section>
         <section className="card">
           <h2>Made up</h2>
-          <ul><li>The shop and the money</li><li>The payment service, with Stripe’s rules for IDs</li><li>The AI, a script that always asks again</li></ul>
+          <ul><li>The shop and the money</li><li>The payment service. Its IDs work like Stripe’s</li><li>The AI, a script that always asks again</li></ul>
         </section>
       </div>
       <details>
@@ -21,12 +23,14 @@ export function Method() {
           <li>These crashes were chosen. They don’t show how often it happens to you, and a real AI might not ask again.</li>
           <li>The times depend on settings, such as how long a framework waits before it takes over. They are not a race.</li>
           <li>The AI and the payment service took a quarter of a second to answer. When both answered instantly, one ID per request also paid twice after a plain crash: 8 of 20 times on LangGraph, 20 of 20 on the Vercel AI SDK.</li>
-          <li>CrewAI doesn’t give its tools an ID for the request, so that protection can’t be built there. Its saves are always from before the request, so its “old backup” runs repeat the plain crash.</li>
-          <li>Partial refunds weren’t tested.</li>
+          <li>Stripe itself refuses a second full refund of the same charge. This payment service doesn’t, like a payout or store credit.</li>
+          <li>CrewAI doesn’t hand its tools an ID for the request, so that protection wasn’t built or tested there. Its “old backup” runs repeat the plain crash.</li>
+          <li>On Temporal and the OpenAI Agents SDK, “old backup restored” is a reset of the run to before the refund.</li>
+          <li>Temporal, DBOS and the Workflow SDK have their own answer to a customer who asks twice. It wasn’t tested, and neither were partial refunds.</li>
         </ul>
       </details>
       <details>
-        <summary>Versions, December 27 and 28, 2026</summary>
+        <summary>Versions, December 2026</summary>
         <ul>{FRAMEWORKS.map((f) => <li key={f.id}>{f.full}</li>)}</ul>
       </details>
       <p className="links">

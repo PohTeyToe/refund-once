@@ -13,9 +13,10 @@ const VIEWS = [
 const current = () => VIEWS.find((v) => v.hash === window.location.hash.split('?')[0]) ?? VIEWS[0];
 
 export function App() {
-  const [at, setAt] = useState(current);
+  const [at, setAt] = useState(current), [visit, setVisit] = useState(0);
   useEffect(() => {
-    const go = () => { setAt(current()); window.scrollTo(0, 0); };
+    // A new visit starts the view again, so it reads its part of the address.
+    const go = () => { setAt(current()); setVisit((v) => v + 1); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', go);
     return () => window.removeEventListener('hashchange', go);
   }, []);
@@ -29,7 +30,7 @@ export function App() {
         </nav>
         <a className="code" href="https://github.com/PohTeyToe/refund-once">Code on GitHub</a>
       </header>
-      <main><at.view /></main>
+      <main><at.view key={visit} /></main>
     </>
   );
 }

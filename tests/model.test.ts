@@ -6,7 +6,7 @@ import { cells, FRAMEWORKS, pick, RUNS, SITUATIONS, tally, why, type Arm, type P
 
 const { cells: results, meta } = JSON.parse(readFileSync(new URL('../data/frameworks/results.json', import.meta.url), 'utf8'));
 
-test('every cell has the runs, refunds, replies and recovery times of the full results', () => {
+test('every cell has the runs, refunds, replies and crashes of the full results', () => {
   assert.equal(RUNS.length, meta.totalRuns);
   for (const c of results) {
     const runs = pick(c.config, c.arm, c.point), where = `${c.config} ${c.arm} ${c.point}`;

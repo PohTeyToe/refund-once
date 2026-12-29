@@ -10,7 +10,7 @@ Temporal TypeScript SDK 1.28.0, CrewAI 1.15.56, Pydantic AI 2.84.0 with DBOS, th
 service take 250 ms to answer (0 in the `variant-instant` stacks; `variant-DOWN` stacks start with the payment service down for 8 or 30 s) and every run has an order of its own.
 It ran on GitHub Actions with `.github/workflows/measure.yml`; `results.json` lists the machines, the versions and the highest load.
 `frameworks/cases.json` comes from `bench/harness/cases.ts`: the refund code alone, no agent. `frameworks/raw.tar.gz` holds the raw
-logs of every run. The `variant-DOWN` stacks are from a [second run](https://github.com/PohTeyToe/refund-once/actions/runs/52198558041) an hour later: in the
+logs of every run, and `frameworks/runs.json` the steps and times of the 4,238 the page shows, from `bench/harness/page-runs.ts`. The `variant-DOWN` stacks are from a [second run](https://github.com/PohTeyToe/refund-once/actions/runs/52198558041) an hour later: in the
 first, a timer in the harness ended most of the 30 second outages early. `frameworks/cases-python.json` has the same cases on the Python port
 and `frameworks/crewai-flow.json` the check of CrewAI's Flows. The other `variant-instant` stacks besides LangGraph's and the two Agents SDK outages with
 other limits are from a [third run](https://github.com/PohTeyToe/refund-once/actions/runs/52203300783). `results.json` `meta.limits` has each framework's deadline and
@@ -29,7 +29,7 @@ settle time. To recompute `results.json`: unpack it, then `cd bench && npx tsx h
 | `runs/*.json` | The same run records, one file per stack | `bench/harness/analyze.ts` |
 | `results.json` | Scoreboard cells: counts, per-run refunds, recovery median and max, guard paths used, API-crash timings; the variant stack; the attribution check | `bench/harness/analyze.ts` |
 | `headline.json` | Split API crash totals and timings, and the K2 replay totals | `bench/harness/analyze.ts` |
-| `replays.json` | One real run per scoreboard cell (the first with the cell's most common ending), its events from `raw/`, and how many runs in the cell ended that way | `bench/harness/replays.ts` (added 2026-12-13) |
+| `replays.json` | One real run per scoreboard cell (the first with the cell's most common ending), its events from `raw/`, and how many runs in the cell ended that way | `bench/harness/replays.ts` (added 2026-12-13). The page showed them until 2026-12-28 |
 | `timelines.json` | The K2 timelines: one run of each case, events, payment log, ledger rows | `bench/harness/analyze.ts` |
 
 Stacks named `*-capture` are 6 extra guarded runs (single K2, split K2 worker, split K2 API) run

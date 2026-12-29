@@ -22,7 +22,7 @@ const CODE: Record<string, [string, string, string]> = {
 const SAYS: Record<string, ReactNode> = {
   unguarded: 'Runs twice, pays twice.',
   key: 'The same request pays once. A new request for the same order pays again.',
-  order: 'One refund per order, no matter who asks or what crashes.',
+  order: 'One refund per order, in every case tested.',
 };
 /** How a case ended for all of its 20 orders: one coin, two coins or none. */
 function Coins({ of }: { of: Count }) {
@@ -48,10 +48,11 @@ export function Fix() {
             <button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
           </div>
           <p className="says">{SAYS[arm]}</p>
-          <p className="small"><a href="https://github.com/PohTeyToe/refund-once/blob/main/bench/src/agent/refund.ts">Full code</a> For partial refunds, use the ID of the return.</p>
+          <p className="small">Shortened. The <a href="https://github.com/PohTeyToe/refund-once/blob/main/bench/src/agent/refund.ts">tested code</a> also keeps a ledger, checks the amount and waits out an outage. For partial refunds, use the ID of the return.</p>
         </section>
         <section>
           <h2>When the payment goes wrong</h2>
+          <p className="small">The tested code on its own, without an agent</p>
           <table className="cases">
             <thead><tr><td />{PROTECTIONS.map((p) => <th key={p.id} scope="col">{p.name}</th>)}</tr></thead>
             <tbody>
