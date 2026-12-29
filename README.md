@@ -124,19 +124,16 @@ It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
 
 ## The page
 
-The first screen is a crash replay. Pick the Mastra release, the setup (one process or split workers), what fails (the
-API, a worker, or 150 ms of 503s), where it dies (K1, K2 or K3 on the track, and KM on 1.91.0) and whether the
-idempotency key plus ledger is on. The page then replays one real logged run for that case,
-time-lapsed: payments, the SIGKILL, failed step requests, the Postgres snapshot rows, the restart and
-how it ends. The run shown is the first one in the case with its most common ending, and the page
-says how many runs ended that way (`data/replays.json` and `data/1.91.0/replays.json`, built by `bench/harness/replays.ts` from the
-logs in `data/raw/`; `tests/replay.test.ts` checks every replay ends as its run record says).
+- **Results**: what goes wrong against what protects, for one framework or all seven. Each field opens one of its recorded runs: what was
+  owed and paid, and when it paid, crashed, came back and replied. Until somebody touches it, it goes through four examples.
+- **All runs**: the 4,238 runs with filters. The address keeps them, as in `#/runs?framework=crewai&point=K2`.
+- **The fix**: the three protections in code, and the refund code alone when the payment service or the database fails.
+- **How it was tested**: what is real and what is made up.
 
-Below it, "Send your own refund request" posts the visitor's text to the deployed agent and lights the
-same six steps from the stream. The scripted model reads the order id from the text. An unknown id,
-or no id, gets a reply asking for the order number and no refund. The deployed copy also refuses a
-second refund of an order it already paid, for as long as its function instance keeps its in-memory
-store (`bench/src/agent/tools.ts`; the bench's store runs over HTTP and never takes that path).
+"Request key" is the key from the tool call id and "order key" the key from the order. All runs also has the request key with a ledger.
+The page counts from `data/frameworks/runs.json`, which `bench/harness/page-runs.ts` makes from the raw logs. `tests/model.test.ts` compares
+every field with `data/frameworks/results.json`. The page counts CrewAI's 20 runs from older saved state in their row; the table above leaves them out,
+because they repeat the row for a crash right after the payment.
 
 ## Mastra 1.89.0: the run was lost (332 runs, 2026-12-12)
 
@@ -203,10 +200,10 @@ Both sets were repeated from the published code on GitHub's machines on 2026-12-
 
 | Path | What |
 | --- | --- |
-| `src/`, `index.html` | The page, built with Vite and React. `guards.ts` builds the two guard tables of this README |
+| `src/`, `index.html` | The page, built with Vite and React. `model.ts` does the counting, `guards.ts` builds the two guard tables of this README |
 | `data/` | Results, raw run logs, versions, findings for 1.89.0. See `data/SOURCES.md` |
 | `data/1.91.0/` | The same files for the rerun |
-| `data/frameworks/` | The runs on the seven frameworks with four guards, and `cases.json` |
+| `data/frameworks/` | The runs on the seven frameworks with four guards, `cases.json`, and `runs.json` for the page |
 | `data/rerun-2026-12-27.json` | The published 1.89.0 and 1.91.0 counts next to a rerun of the same code |
 | `findings/` | Write-ups: what the tool call key misses, CrewAI, Pydantic AI, the Agents SDK and the AI SDK, the API crash (reported on #33137, fixed since) and a build failure (not filed) |
 | `bench/src/agent/` | The agent, its three tools, the scripted model, the guards (`refund.ts`) and their ledgers, the kill hooks |
@@ -215,7 +212,7 @@ Both sets were repeated from the published code on GitHub's machines on 2026-12-
 | `bench/src/vercel/` | The same agent with `VercelDeployer` (scripted model, no key, no database) |
 | `bench/payments/` | The mock store and payment service |
 | `bench/harness/` | The harness (`run.ts`), the cases for the refund code alone (`cases.ts`), run attribution (`attribution.ts`), the analysis (`analyze.ts`; `publish.ts` stops it replacing a bigger set), the replay picker (`replays.ts`, Node builtins only: `node bench/harness/replays.ts data`), a local server for the Vercel build |
-| `bench/test/`, `tests/` | Tests: run attribution, the mock store and its key rules (`cd bench && npm test`); this README's tables and the page's replays against `data/` (`npm test`) |
+| `bench/test/`, `tests/` | Tests: run attribution, the mock store and its key rules (`cd bench && npm test`); this README's tables and the page's counts against `data/` (`npm test`) |
 | `bench/releases/1.91.0/` | The package versions of the rerun |
 | `bench/docker-compose.yml`, `bench/scripts/` | Postgres and Redis per stack; `run-all.sh` runs all 20 stacks, `rerun-api-crash.sh` the review-round rerun, `run-frameworks.sh` the seven frameworks |
 
@@ -227,8 +224,7 @@ npm run build
 npm run preview        # http://localhost:7000
 ```
 
-`npm run dev` also serves on port 7000. The page makes no model calls. Its "Send to the live agent"
-button calls `https://refund-once-agent.vercel.app` (set `VITE_AGENT_URL` to point it elsewhere).
+`npm run dev` also serves on port 7000. The page makes no calls at all.
 
 ## Run the bench
 

@@ -1,6 +1,6 @@
 # Data sources
 
-Everything the page shows comes from the files in this folder except `frameworks/`, which is here for the README and the write-ups. Retrieved or generated on 2026-12-12, on
+Everything the page shows comes from `frameworks/` in this folder. The older sets are here for the README and the write-ups. Retrieved or generated on 2026-12-12, on
 Mastra 1.89.0, except `1.91.0/`: the same files from the same harness, run on 2026-12-26 on core 1.91.0
 and redis-streams 0.11.1 (versions logged by each stack in `stack_ready`, and in `results.json` `meta.packages`).
 That set adds the KM kill point and has no capture or variant stacks.
