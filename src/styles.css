@@ -84,13 +84,13 @@ main { max-width: 1440px; margin: 0 auto; padding: 24px 40px 20px; }
 .play:hover { background: #d3eadd; }
 .play svg { font-size: 17px; }
 .heads { flex: 0 0 100%; }
-.heads, .lane { display: grid; grid-template-columns: 158px minmax(0, 1fr) 204px 142px; gap: 0 16px; align-items: center; }
+.heads, .lane { display: grid; grid-template-columns: 158px minmax(0, 1fr) 210px 142px; gap: 0 14px; align-items: center; }
 .heads { margin: 10px 0 4px; font-size: 15px; font-weight: 600; color: var(--soft); }
-.cols { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), 1fr); text-align: center; }
+.cols { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); text-align: center; }
 .heads > span { grid-column: 3; }
 .lane { min-height: 96px; border-top: 1px solid #dcebe3; }
 .lane h3 { font-size: 16.5px; line-height: 1.2; font-weight: 750; }
-.steps { list-style: none; padding: 0; isolation: isolate; display: grid; grid-template-columns: repeat(var(--n), 1fr); }
+.steps { list-style: none; padding: 0; isolation: isolate; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
 .steps li { position: relative; display: grid; justify-items: center; align-content: center; min-height: 62px; }
 .steps li::before { content: ''; position: absolute; top: 29px; right: 50%; width: 100%; height: 4px; background: var(--green); transform: scaleX(0); transform-origin: left; transition: transform 0.35s linear; }
 .steps li:first-child::before { content: none; }
@@ -222,7 +222,7 @@ details ul { margin: 6px 0 8px; }
   main { padding: 18px 18px 26px; }
   .money { grid-template-columns: 150px minmax(0, 1fr); }
   .board thead td { width: 150px; }
-  .board tbody th { font-size: 14px; }
+  .board tbody th { font-size: 14px; white-space: normal; }
   .board button { font-size: 15px; }
   .lanes { padding: 14px 16px 8px; }
   .heads { grid-template-columns: minmax(0, 1fr); }
@@ -301,8 +301,9 @@ details ul { margin: 6px 0 8px; }
   .lead { font-size: 18px; }
 }
 @media (max-width: 360px) {
-  .board tbody th { font-size: 12px; }
+  .board tbody th { font-size: 11.5px; padding: 0 0 5px; }
   .board tbody td > span, .board button { font-size: 14px; }
   .bank svg { display: none; }
+  .heads { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
