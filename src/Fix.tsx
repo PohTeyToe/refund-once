@@ -1,73 +1,66 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import data from '../data/frameworks/cases.json' with { type: 'json' };
 import { PROTECTIONS, type Arm } from './model';
 
 type Count = { orders: number; once: number; twice: number; never: number; forAPerson: number };
 const CASES = (data as { cases: { id: string; arms: Record<string, Count> }[] }).cases;
-const NAMES: Record<string, string> = {
-  'two-workers': 'Two copies of the agent pay at the same moment',
-  'slow-service': 'The payment service is slow and the agent crashes while waiting',
-  'other-amount': 'The AI asks again with a different amount',
-  'expired-key': 'The agent comes back 25 hours later, when the key has expired',
-  'answer-lost': 'The payment goes through, but the answer gets lost',
-  'service-down': 'The payment service is down for 3 seconds',
-  'service-stays-down': 'The payment service stays down',
-  'ledger-down': 'The database fails right after the payment',
+export const NAMES: Record<string, string> = {
+  'two-workers': 'Two agents pay at once',
+  'slow-service': 'Slow payment, then a crash',
+  'other-amount': 'AI changes the amount',
+  'expired-key': 'Back 25 hours later',
+  'answer-lost': 'The answer gets lost',
+  'service-down': 'Payments down for 3 seconds',
+  'service-stays-down': 'Payments stay down',
+  'ledger-down': 'Database fails after paying',
 };
-const CODE: Record<string, string> = {
-  unguarded: `await payments.refund({ orderId, amount });`,
-  key: `await payments.refund(
-  { orderId, amount },
-  { idempotencyKey: \`refund:\${orderId}:\${toolCallId}\` },
-);`,
-  order: `const earlier = await payments.findRefund({ orderId });
-if (earlier) return earlier;
-
-await payments.refund(
-  { orderId, amount },
-  { idempotencyKey: \`refund:\${orderId}\` },
-);`,
+const CODE: Record<string, [string, string, string]> = {
+  unguarded: ['await payments.refund(\n  { orderId, amount },\n);', '', ''],
+  key: ['await payments.refund(\n  { orderId, amount },\n  { idempotencyKey: ', '`refund:${orderId}:${toolCallId}`', ' },\n);'],
+  order: ['const earlier = await payments.findRefund({ orderId });\nif (earlier) return earlier;\n\nawait payments.refund(\n  { orderId, amount },\n  { idempotencyKey: ', '`refund:${orderId}`', ' },\n);'],
 };
-const SAYS: Record<string, string> = {
-  unguarded: 'If this line runs twice, the customer is paid twice.',
-  key: 'Stops a repeat of the same request. A new request for the same order still pays again. With an AI and a payment service that answer instantly, it also paid twice after a plain crash: 8 of 20 times on LangGraph and 20 of 20 on the Vercel AI SDK.',
-  order: 'One refund per order, no matter who asks, how often, or after which crash.',
+const SAYS: Record<string, ReactNode> = {
+  unguarded: 'Runs twice, pays twice.',
+  key: 'The same request pays once. A new request for the same order pays again.',
+  order: 'One refund per order, no matter who asks or what crashes.',
 };
-const word = (c: Count) => (c.never ? 'Not paid' : c.twice ? 'Paid twice' : 'Paid once');
+/** How a case ended for all of its 20 orders: one coin, two coins or none. */
+function Coins({ of }: { of: Count }) {
+  const end = of.never ? 'Not paid' : of.twice ? 'Paid twice' : 'Paid once';
+  return <span className="coins" title={of.never && of.forAPerson ? `${end}, left for a person` : end}><span className="hide">{end}</span>{of.never ? <i className="none" /> : <><i className={of.twice ? 'twice' : ''} />{of.twice > 0 && <i className="twice" />}</>}</span>;
+}
 
 export function Fix() {
   const [arm, setArm] = useState<Arm>('order');
   const [copied, setCopied] = useState(false);
-  const copy = () => navigator.clipboard.writeText(CODE[arm]).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1600); }, () => {});
+  const code = CODE[arm];
+  const copy = () => navigator.clipboard.writeText(code.join('')).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1600); }, () => {});
   return (
     <div className="fix">
-      <h1>Make the key from the order, not from the AI’s request</h1>
-      <div className="cols"><section>
-      <div className="tabs" role="group" aria-label="Protection">
-        {PROTECTIONS.map((p) => <button key={p.id} type="button" aria-pressed={arm === p.id} onClick={() => { setArm(p.id); setCopied(false); }}>{p.name}</button>)}
+      <h1>Give the refund one ID per order</h1>
+      <div className="two">
+        <section>
+          <div className="tabs" role="group" aria-label="Protection">
+            {PROTECTIONS.map((p) => <button key={p.id} type="button" aria-pressed={arm === p.id} onClick={() => { setArm(p.id); setCopied(false); }}>{p.name}</button>)}
+          </div>
+          <div className="snippet">
+            <pre><code>{code[0]}{code[1] && <mark>{code[1]}</mark>}{code[2]}</code></pre>
+            <button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+          </div>
+          <p className="says">{SAYS[arm]}</p>
+          <p className="small"><a href="https://github.com/PohTeyToe/refund-once/blob/main/bench/src/agent/refund.ts">Full code</a> For partial refunds, use the ID of the return.</p>
+        </section>
+        <section>
+          <h2>When the payment goes wrong</h2>
+          <table className="cases">
+            <thead><tr><td />{PROTECTIONS.map((p) => <th key={p.id} scope="col">{p.name}</th>)}</tr></thead>
+            <tbody>
+              {CASES.map((c) => <tr key={c.id}><th scope="row">{NAMES[c.id] ?? c.id}</th>{PROTECTIONS.map((p) => <td key={p.id} className={arm === p.id ? 'here' : ''}><Coins of={c.arms[p.id]} /></td>)}</tr>)}
+            </tbody>
+          </table>
+          <p className="legend" aria-hidden="true"><span className="coins"><i /></span>Paid once<span className="coins"><i className="twice" /><i className="twice" /></span>Paid twice<span className="coins"><i className="none" /></span>Not paid</p>
+        </section>
       </div>
-      <div className="snippet">
-        <pre><code>{CODE[arm]}</code></pre>
-        <button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
-      </div>
-      <p className="says">{SAYS[arm]}</p>
-      <p className="small">Shortened. The tested version also writes each refund down first, compares the amounts and waits out an outage: <a href="https://github.com/PohTeyToe/refund-once/blob/main/bench/src/agent/refund.ts">refund.ts</a>. If you give partial refunds, use the number of the return instead of the order.</p>
-      </section><section>
-      <h2>When the payment itself goes wrong</h2>
-      <p>The same three without an AI, on 20 orders each.</p>
-      <div className="scroll">
-        <table className="cases">
-          <thead><tr><th scope="col">What goes wrong</th>{PROTECTIONS.map((p) => <th key={p.id} scope="col">{p.name}</th>)}</tr></thead>
-          <tbody>
-            {CASES.map((c) => (
-              <tr key={c.id}><th scope="row">{NAMES[c.id] ?? c.id}</th>
-                {PROTECTIONS.map((p) => { const x = c.arms[p.id]; return <td key={p.id} className={x.twice ? 'twice' : x.never ? 'never' : 'once'}>{word(x)}{x.never > 0 && x.forAPerson > 0 ? ', left for a person' : ''}</td>; })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      </section></div>
     </div>
   );
 }

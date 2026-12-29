@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { FRAMEWORKS, pick, RUNS, SITUATIONS, tally, verdict, why, type Arm, type Point } from '../src/model.ts';
+import { cells, FRAMEWORKS, pick, RUNS, SITUATIONS, tally, why, type Arm, type Point } from '../src/model.ts';
 
-const { cells, meta } = JSON.parse(readFileSync(new URL('../data/frameworks/results.json', import.meta.url), 'utf8'));
+const { cells: results, meta } = JSON.parse(readFileSync(new URL('../data/frameworks/results.json', import.meta.url), 'utf8'));
 
 test('every cell has the runs, refunds, replies and recovery times of the full results', () => {
   assert.equal(RUNS.length, meta.totalRuns);
-  for (const c of cells) {
+  for (const c of results) {
     const runs = pick(c.config, c.arm, c.point), where = `${c.config} ${c.arm} ${c.point}`;
     assert.equal(runs.length, c.runs, where);
     assert.equal(tally(runs).twice, c.paidTwice, where);
@@ -33,7 +33,16 @@ test('the reason under a run fits how it ended', () => {
     }
 });
 
-test('the answer under the question is the measured one', () => {
-  assert.match(verdict('all'), /all seven frameworks paid twice in 560 of 1,120 tests\. With an order key, never\./);
-  for (const f of FRAMEWORKS) assert.match(verdict(f.id), /paid twice in 80 of 160 tests\. With an order key, never\./);
+test('the marks of a run are all of its recorded steps', () => {
+  for (const r of RUNS) {
+    const drawn = cells(r), where = `${r.config} ${r.arm} ${r.point} ${r.n}`;
+    assert.deepEqual(drawn.map((c) => `${c.step} ${c.t}`).sort(), r.steps.filter((s) => s.step !== 'done').map((s) => `${s.step} ${s.t}`).sort(), where);
+    assert.equal(drawn.some((c) => c.step === 'paid' && c.second), r.paid > r.owed, where);
+  }
+});
+
+test('every framework ends the same way in a situation, so one run stands for its lane', () => {
+  for (const { id } of SITUATIONS)
+    for (const arm of ['unguarded', 'key', 'order'] as Arm[])
+      assert.equal(new Set(FRAMEWORKS.flatMap((f) => pick(f.id, arm, id).map((r) => r.paid > r.owed))).size, 1, `${id} ${arm}`);
 });

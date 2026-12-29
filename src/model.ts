@@ -29,22 +29,20 @@ export const FRAMEWORKS = [
 ];
 export const frameworkName = (id: string) => FRAMEWORKS.find((f) => f.id === id)!.name;
 
-export const PROTECTIONS: { id: Arm; name: string; what: string }[] = [
-  { id: 'unguarded', name: 'No protection', what: 'The agent just sends the refund.' },
-  { id: 'key', name: 'Request key', what: 'Every request from the AI has an ID. The same ID is only paid once.' },
-  { id: 'order', name: 'Order key', what: 'The order number is the ID, and the code first asks if it was refunded.' },
-];
-export const ARM_NAMES: Record<Arm, string> = { unguarded: 'No protection', key: 'Request key', guarded: 'Request key and ledger', order: 'Order key' };
+export const ARM_NAMES: Record<Arm, string> = {
+  unguarded: 'No protection', key: 'One ID per request', guarded: 'One ID per request, and a ledger', order: 'One ID per order',
+};
+export const PROTECTIONS = (['unguarded', 'key', 'order'] as Arm[]).map((id) => ({ id, name: ARM_NAMES[id] }));
 
 export const SITUATIONS: { id: Point; name: string }[] = [
   { id: 'K2', name: 'Crash right after paying' },
-  { id: 'KP', name: 'Crash while the payment goes through' },
-  { id: 'OLD', name: 'Crash and restart from an old save' },
-  { id: 'DUP', name: 'No crash, the customer asks twice' },
+  { id: 'KP', name: 'Crash while paying' },
+  { id: 'OLD', name: 'Old save comes back' },
+  { id: 'DUP', name: 'Customer asks twice' },
   { id: 'K1', name: 'Crash just before paying' },
-  { id: 'KM', name: 'Crash before the request is saved' },
-  { id: 'K3', name: 'Crash after the refund is saved' },
-  { id: 'KR', name: 'Crash right after replying' },
+  { id: 'KM', name: 'Crash before anything is saved' },
+  { id: 'K3', name: 'Crash after saving the refund' },
+  { id: 'KR', name: 'Crash after the reply' },
 ];
 export const situationName = (id: Point) => (id === 'K0' ? 'Nothing goes wrong' : SITUATIONS.find((s) => s.id === id)!.name);
 
@@ -72,13 +70,34 @@ export const money = (cents: number) => `$${(cents / 100).toLocaleString('en-US'
 export const dollars = (cents: number) => `$${Math.round(cents / 100).toLocaleString('en-US')}`;
 export const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 
-/** One sentence under the question, for the chosen framework. */
-export function verdict(framework: string): string {
-  const tests = (arm: Arm) => tally(pick(framework, arm).filter((r) => r.point !== 'K0'));
-  const [none, order] = [tests('unguarded'), tests('order')];
-  const who = framework === 'all' ? 'all seven frameworks' : frameworkName(framework), n = (x: number) => x.toLocaleString('en-US');
-  return `If it crashes right after paying, it can forget that it paid. Without protection ${who} paid twice in ${n(none.twice)} of ${n(none.runs)} tests. With an order key, ${order.twice ? `in ${n(order.twice)}` : 'never'}.`;
-}
+/** The steps of a situation in the order they are drawn, the same for every protection. */
+type Column = { name: string; step: Step | 'pays again?'; nth: number };
+const col = (name: string, step: Column['step'], nth = 0): Column => ({ name, step, nth });
+const PAYS = col('Pays', 'paid'), CRASH = col('Crash', 'crash'), UP = col('Restarts', 'up'), AGAIN = col('Pays again?', 'pays again?');
+const TELLS = col('Tells customer', 'reply'), TELLS_AGAIN = col('Tells again', 'reply', 1);
+const COLUMNS: Record<Point, Column[]> = {
+  K0: [PAYS, TELLS],
+  KM: [CRASH, UP, PAYS, TELLS],
+  K1: [CRASH, UP, PAYS, TELLS],
+  KP: [CRASH, col('Money arrives', 'paid'), UP, AGAIN, TELLS],
+  K2: [PAYS, CRASH, UP, AGAIN, TELLS],
+  K3: [PAYS, CRASH, UP, TELLS],
+  KR: [PAYS, TELLS, CRASH, UP, TELLS_AGAIN],
+  OLD: [PAYS, CRASH, col('Old save', 'restored'), UP, AGAIN, TELLS],
+  DUP: [PAYS, TELLS, col('Asks again', 'again'), AGAIN, TELLS_AGAIN],
+};
+export const columns = (point: Point) => COLUMNS[point];
+
+export type Cell = { step: Step; t: number; second: boolean };
+/** The recorded steps of one run, one for each column. */
+export const cells = (run: Run): Cell[] =>
+  columns(run.point).map((c) => {
+    const hit = c === AGAIN
+      ? run.steps.find((s) => s.step === 'refused' || s.step === 'found') ?? run.steps.filter((s) => s.step === 'paid')[1]
+      : run.steps.filter((s) => s.step === c.step)[c.nth];
+    if (!hit) throw new Error(`Run ${run.id} has no step for "${c.name}"`);
+    return { ...hit, second: c.nth > 0 || (c === AGAIN && hit.step === 'paid') };
+  });
 
 /** Why a run ended the way it did. */
 export function why(point: Point, arm: Arm): string {
@@ -89,11 +108,11 @@ export function why(point: Point, arm: Arm): string {
       : guarded ? 'After the restart the agent sends the same ID, so the money isn’t sent again.'
         : 'After the restart the code finds the refund for this order and doesn’t pay.';
   if (point === 'OLD')
-    return arm === 'order' ? 'The AI asks again under a new ID, but the order is the same. The code finds the refund and doesn’t pay.'
-      : `The old save is from before the AI asked for the refund. It asks again${guarded ? ' under a new ID, the key doesn’t match' : ''} and the money goes out twice.`;
+    return arm === 'order' ? 'The AI asks for a new refund, but the order is the same. The code finds the refund and doesn’t pay.'
+      : `The old save is from before the refund. The AI asks for it again${guarded ? ' under a new ID' : ''}, and the money goes out twice.`;
   if (point === 'DUP')
     return arm === 'order' ? 'The second message is about the same order. The code finds the refund and doesn’t pay.'
-      : guarded ? 'The second message is a new request with a new ID, so the key doesn’t match and it’s paid again.' : 'The agent treats the second message as a new refund and pays again.';
+      : guarded ? 'The second message is a new request with a new ID, so it’s paid again.' : 'The agent treats the second message as a new refund and pays again.';
   if (point === 'KR') return 'The money goes out once, but the customer gets the same reply twice. No protection here covers the reply.';
   if (point === 'K3') return 'The refund was saved before the crash, so the agent only has to reply.';
   return 'Nothing had been paid when it crashed, so the refund after the restart is the first one.';

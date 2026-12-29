@@ -124,15 +124,15 @@ It streams `lookup_order`, `issue_refund` and `reply`, then the final text.
 
 ## The page
 
-- **Results**: what goes wrong against what protects, for one framework or all seven. Each field opens one of its recorded runs: what was
-  owed and paid, and when it paid, crashed, came back and replied. Until somebody touches it, it goes through four examples.
-- **All runs**: the 4,238 runs with filters. The address keeps them, as in `#/runs?framework=crewai&point=K2`.
+- **Results**: pick the moment of the crash and watch one recorded run under each of three protections. The dots are all runs of that moment.
+  Until somebody picks one, it goes through four examples.
+- **All runs**: the 4,238 runs with filters, each with its steps and times. The address keeps the filters, as in `#/runs?framework=crewai&point=K2`.
 - **The fix**: the three protections in code, and the refund code alone when the payment service or the database fails.
 - **How it was tested**: what is real and what is made up.
 
-"Request key" is the key from the tool call id and "order key" the key from the order. All runs also has the request key with a ledger.
+"One ID per request" is the key from the tool call id, "one ID per order" the key from the order. All runs also has the first one with a ledger.
 The page counts from `data/frameworks/runs.json`, which `bench/harness/page-runs.ts` makes from the raw logs. `tests/model.test.ts` compares
-every field with `data/frameworks/results.json`. The page counts CrewAI's 20 runs from older saved state in their row; the table above leaves them out,
+every count with `data/frameworks/results.json`. The page counts CrewAI's 20 runs from older saved state; the table above leaves them out,
 because they repeat the row for a crash right after the payment.
 
 ## Mastra 1.89.0: the run was lost (332 runs, 2026-12-12)
